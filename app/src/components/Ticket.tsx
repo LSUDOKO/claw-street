@@ -34,7 +34,7 @@ export default function Ticket({ game }: { game: Game }) {
   const pnl = open ? call.side * p.ppm : 0;
 
   return (
-    <section aria-label="Order ticket" className="panel px-3 py-3 lg:px-4 lg:py-4">
+    <section aria-label="Order ticket" className="panel px-3 py-3 short:py-2 lg:px-4 lg:py-4">
       {open ? (
         <>
           <div className="flex items-center gap-2">
@@ -42,8 +42,8 @@ export default function Ticket({ game }: { game: Game }) {
             <span className="ml-auto text-right leading-tight"><span className="text-xs text-mute">Entry</span><br /><b>{px(call.entry)}</b></span>
           </div>
           <div className={`mt-1 flex items-center gap-3 ${tone(pnl)}`}>
-            <PriceLine asset={call.asset} entry={call.entry} className="h-9 min-w-0 flex-1 lg:h-20" />
-            <p className="display w-32 text-right text-3xl"><span aria-hidden className="text-base">{arrow(pnl)}</span> {signed(pnl / 1e4, 3)}%</p>
+            <PriceLine asset={call.asset} entry={call.entry} className="h-9 min-w-0 short:h-6 flex-1 lg:h-20" />
+            <p className="display text-right text-3xl whitespace-nowrap short:text-2xl lg:text-2xl xl:text-3xl"><span aria-hidden className="text-base">{arrow(pnl)}</span> {signed(pnl / 1e4, 3)}%</p>
           </div>
         </>
       ) : stage === "resolving" ? <p className="display text-2xl">No market call this turn</p> : (
@@ -54,7 +54,7 @@ export default function Ticket({ game }: { game: Game }) {
               return (
                 <button key={a} role="radio" aria-checked={asset === a} onClick={(e) => { setAsset(a); e.currentTarget.blur(); }}
                   className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl border-2 px-1 ${asset === a ? "border-jacket bg-pit" : "border-transparent bg-pit/50 hover:border-rail"}`}>
-                  <AssetMark asset={a} size={20} />
+                  <span className="lg:max-xl:hidden"><AssetMark asset={a} size={20} /></span>
                   <span className="text-left leading-tight"><b>{SYMBOLS[a]}</b><br /><span className={`text-xs ${tone(m)}`}>{arrow(m)}{signed(m / 1e4, 3)}</span></span>
                 </button>
               );
@@ -64,15 +64,15 @@ export default function Ticket({ game }: { game: Game }) {
           <div className="mt-1.5 grid grid-cols-2 gap-1.5">
             {[-1, 1].map((side) => (
               <button key={side} disabled={!canControl || !!busy} onClick={(e) => { e.currentTarget.blur(); void callMarket(asset, side); }}
-                className={`btn min-h-12 ${side > 0 ? "btn-lime" : "btn-pink"}`}>
+                className={`btn min-h-12 short:min-h-10 ${side > 0 ? "btn-lime" : "btn-pink"}`}>
                 <span className="display text-2xl">{side > 0 ? "▲ Long" : "▼ Short"}</span>
-                <kbd className="text-xs font-normal max-lg:hidden">{side > 0 ? "E" : "Q"}</kbd>
+                <kbd className="text-xs font-normal max-xl:hidden">{side > 0 ? "E" : "Q"}</kbd>
               </button>
             ))}
           </div>
         </>
       )}
-      <div className="mt-2.5 border-t border-rail pt-2.5">
+      <div className="mt-2.5 border-t border-rail pt-2.5 short:mt-1.5 short:pt-1.5">
         <GripGauge aim={p.aim} boost={p.boost} grip={p.grip} />
         <p className="mt-2 text-xs text-mute max-lg:hidden">
           {p.capsule === null ? "Nothing under the claw yet. Put it over a capsule." : open ? "Every 0.001% your way adds 0.3 points of grip, up to 15." : "Right on your call, the claw grips harder. Wrong, it weakens."}

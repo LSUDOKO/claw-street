@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant short (@media (max-height: 760px) and (max-width: 1023px));
 
 /* Night-carnival arcade: plum glass panels, polished gold rims, hot magenta and slime lime. */
 @theme inline {
@@ -110,6 +111,7 @@ button:disabled { cursor: not-allowed; }
 .chip.sealed { background: linear-gradient(180deg, #e3ff9f, var(--color-up)); }
 .chip.aimed { background: #fff; box-shadow: 0 0 0 2px var(--color-magenta), 0 0 14px var(--color-magenta); }
 .chute-tag { position: absolute; left: 0; top: 0; font-family: var(--font-display); font-size: 14px; color: var(--color-up); white-space: nowrap; -webkit-text-stroke: 3px var(--color-ink); paint-order: stroke fill; }
+@media (max-height: 760px) and (max-width: 1023px) { .cabinet { padding: 7px; } .chip { font-size: 9px !important; padding: 0 3px !important; border-width: 1px !important; } }
 @media (max-width: 639px) { .chip { font-size: 11px; padding: 0 5px; border-width: 1.5px; } }
 
 .toast { animation: rise 200ms ease-out both; }

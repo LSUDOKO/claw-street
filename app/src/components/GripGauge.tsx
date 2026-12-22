@@ -21,7 +21,7 @@ export default function GripGauge({ aim, boost, grip, roll }: { aim: number; boo
         {[GRIP_FLOOR_BPS, GRIP_CEIL_BPS].map((v) => <i key={v} aria-hidden className="absolute -bottom-1 h-1 w-px bg-chalk" style={{ left: pc(v) }} />)}
         {roll !== undefined && (
           <div className="absolute -inset-y-1.5 w-[3px] -translate-x-1/2 bg-chalk ring-2 ring-ink" style={{ left: pc(roll) }}>
-            <span className="absolute top-full left-1/2 mt-0.5 -translate-x-1/2 text-xs font-bold whitespace-nowrap">roll {(roll / 100).toFixed(1)}</span>
+            <span className={`absolute top-full mt-0.5 text-xs font-bold whitespace-nowrap ${roll > 9000 ? "right-0" : roll < 1000 ? "left-0" : "left-1/2 -translate-x-1/2"}`}>roll {(roll / 100).toFixed(1)}</span>
           </div>
         )}
       </div>
@@ -30,5 +30,5 @@ export default function GripGauge({ aim, boost, grip, roll }: { aim: number; boo
 }
 
 const Part = ({ label, value, big }: { label: string; value: React.ReactNode; big?: boolean }) => (
-  <div><p className="text-xs text-mute">{label}</p><p className={`display mt-1 ${big ? "text-3xl" : "text-2xl"}`}>{value}</p></div>
+  <div className="short:flex short:items-baseline short:gap-1.5"><p className="text-xs text-mute">{label}</p><p className={`display mt-1 ${big ? "text-3xl short:text-2xl" : "text-2xl short:text-lg"}`}>{value}</p></div>
 );

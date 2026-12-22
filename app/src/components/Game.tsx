@@ -73,7 +73,7 @@ export default function Game() {
               {toast && <p key={toast.text} className={`toast rounded-2xl border-2 border-current bg-pit/95 px-3 py-2 font-extrabold ${toast.tone}`}>{toast.text}</p>}
             </div>
           </div>
-          <div className="flex min-h-10 items-center justify-between border-t-2 border-ink bg-steel pl-3">
+          <div className="flex min-h-10 items-center short:min-h-7 justify-between border-t-2 border-ink bg-steel pl-3">
             <p className="text-xs text-mute">Devnet demo tokens, no real value</p>
             {player.me && (
               <div className="flex self-stretch" role="group" aria-label="Camera">

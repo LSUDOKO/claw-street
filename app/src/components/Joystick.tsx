@@ -61,7 +61,7 @@ export default function Joystick({ vec, disabled }: { vec: React.RefObject<{ x: 
   return (
     <div
       ref={pad} role="application" aria-label="Claw stick. Drag it, or use the arrow keys or W A S D." aria-disabled={disabled}
-      className={`relative m-2 size-28 shrink-0 touch-none rounded-full select-none ${disabled ? "opacity-60 grayscale" : ""}`}
+      className={`relative m-2 size-28 short:size-20 shrink-0 touch-none rounded-full select-none ${disabled ? "opacity-60 grayscale" : ""}`}
       style={{ background: "radial-gradient(circle at 50% 45%, #2a0b48, #14041f 62%, #0a0213)", boxShadow: "0 0 0 5px var(--color-brass), 0 0 0 8px var(--color-ink), inset 0 6px 16px rgba(0,0,0,.7), 0 0 28px 6px rgba(255,207,58,.25)" }}
       onPointerDown={(e) => { if (disabled) return; pointer.current = e.pointerId; e.currentTarget.setPointerCapture(e.pointerId); move(e); }}
       onPointerMove={move} onPointerUp={end} onPointerCancel={end}
@@ -69,7 +69,7 @@ export default function Joystick({ vec, disabled }: { vec: React.RefObject<{ x: 
       <svg viewBox="0 0 100 100" className="absolute inset-0" aria-hidden>
         {[0, 90, 180, 270].map((a) => <path key={a} d="M50 7l6 8H44z" fill="var(--color-brass)" transform={`rotate(${a} 50 50)`} />)}
       </svg>
-      <div className="pointer-events-none absolute inset-0 m-auto size-12 rounded-full"
+      <div className="pointer-events-none absolute inset-0 m-auto size-12 rounded-full short:size-9"
         style={{ transform: `translate(${knob.x * 26}px, ${-knob.z * 26}px)`, background: "radial-gradient(circle at 35% 30%, #ffc2ec, #ff2fb2 40%, #8a0a5f)", boxShadow: "0 0 0 3px var(--color-ink), 0 5px 0 #4d0535, 0 9px 16px rgba(0,0,0,.55)" }} />
     </div>
   );
