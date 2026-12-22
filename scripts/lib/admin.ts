@@ -18,7 +18,7 @@ export async function openFloor(authority: Keypair) {
   const er = await erConn(authority);
   const pe = program(er, authority) as any;
   const cab = await pe.account.cabinetState.fetch(cabinetPda());
-  const specs = cab.capsules.map((c: any, i: number) => (c.active ? -1 : i)).filter((i: number) => i >= 0).map(specFor);
+  const specs = cab.capsules.map((c: any, i: number) => (c.active ? -1 : i)).filter((i: number) => i >= 0).map((i: number) => specFor(i));
   if (!specs.length) return null;
   const ix = await pe.methods.openFloor(specs.map((s: any) => ({ ...s, usd: new anchor.BN(s.usd) }))).accountsPartial({
     authority: authority.publicKey, config: configPda(), cabinet: cabinetPda(), dark: darkPda(), ...allFeeds,
