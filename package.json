@@ -11,8 +11,9 @@
     "latency": "tsx scripts/latency.ts",
     "arena": "tsx scripts/arena.ts",
     "setup": "tsx scripts/setup_devnet.ts",
-    "ev": "tsx scripts/ev_simulation.ts",
-    "moves": "tsx scripts/market_moves.ts",
+    "lift": "tsx scripts/lift.ts",
+    "odds": "tsx scripts/odds.ts",
+    "robots": "tsx scripts/robots.ts",
     "round": "tsx scripts/round.ts",
     "export": "tsx scripts/export_app_config.ts"
   },

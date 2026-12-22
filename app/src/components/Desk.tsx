@@ -3,22 +3,22 @@
 import { useState } from "react";
 import { FAUCET_URL, type Game } from "@/lib/useGame";
 import { FLOOR, FLOORS, NO_TURN, SYMBOLS, explorerTx, short } from "@/lib/chain";
-import { ago, px, signed, tone, usd } from "@/lib/format";
-import { useMarket } from "@/lib/market";
+import { ago, signed, tone, usd } from "@/lib/format";
 import { movePpm } from "@/lib/math";
 import Crew from "./Crew";
 import FaceOffs from "./FaceOffs";
+import GripGauge from "./GripGauge";
 import Floors, { useBusyFloors } from "./Floors";
 import HowTo from "./HowTo";
 import ResultCard from "./ResultCard";
 import Ticket from "./Ticket";
 
-/** Round 37 in docs/ROUNDS.md, held only because of the call: label, signature, on the rollup. */
+/** Round 16 in the Pit, second by second in the README: label, signature, on the rollup. */
 const REAL_ROUND: [string, string, boolean][] = [
-  ["call", "4kiw6AwYSEY1ZvWVFLVpTxdtcB5jG5fWodNEqLMbMVEmkeNbeS3di2K9pn37Dr5ZeYSQgg5WfhaZGrnZHCUWbwHH", true],
-  ["drop", "4R8fFVyequFawe7RCyKQ2TirAGvpadFC8rYCeSpMWUHNzfmBqi52UAb238Kg5j3GnBoNNNXRUCbyNhBRKA9beoeC", true],
-  ["trade", "5GvL7hBnRcg4h1rpgt74N9FJ4i8eKoqy5ZAzxvNxTfJP5FdNjoYZVgFUP2UZjxqfDyqERurc5jJXpwyC3U49PNVk", true],
-  ["payout on Solana", "4kq1z7gJZLmXRXBXsFYwSPDJfE5cEtnGcUetCb2JmYwZQNsYEyULuaffrvPGELkxhZPrxgJJRodTJNJ7k6dKYjDr", false],
+  ["lift", "2wVktumr5rboHuE6yaEqXoiQWHTqFMEbnPFjWgVkQYHPx9PvfLnfuEWfLpbt5d7tdYR6aheC5hwt3AcLe2qGg1nJ", true],
+  ["landing", "4SWJV8TNnMyZPViD8jniXf8JN6AcHfDuyVYAStVUiHXwTsmj4xyEwMBKhmTJu3CkSG56yoqChJCpSANWzyTZNtXG", true],
+  ["trade", "31YJzZj3pS4wSnqThDWuPZ4fjDF8iqMed63AKqztLuz3me7teW355vDoK3F4LbEFzVqjdx2H98e9e9ABpqDWp5L7", true],
+  ["payout on Solana", "22btMdofP8KUJGJ6PY9PusnPmvHoSWK2bZxXsvP7Y1UjMpvBVAJZhHRNMJNKpq91jXhzow6cPGw1smvsBvRUuuH1", false],
 ];
 
 const GO = "btn btn-go min-h-14 text-xl";
@@ -72,7 +72,7 @@ function Intro({ game }: { game: Game }) {
       <h1 className="flex flex-col items-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/art/logo.webp" alt="Claw Street" width={900} height={723} className="stamp-in h-[clamp(130px,25dvh,250px)] w-auto drop-shadow-[0_10px_16px_rgba(0,0,0,.6)]" />
-        <span className="display title-stroke mt-1 text-[1.35rem] leading-tight lg:text-[1.6rem]">Call the market. Work the claw. Own what you grab.</span>
+        <span className="display title-stroke mt-1 text-[1.35rem] leading-tight lg:text-[1.6rem]">Grab it. Trade it up. Own it.</span>
       </h1>
       <Crew className="mx-auto h-[clamp(96px,16dvh,180px)] w-[min(100%,calc(clamp(96px,16dvh,180px)*2.1))]" />
       <dl className="panel grid grid-cols-3 px-2 py-2">
@@ -83,7 +83,7 @@ function Intro({ game }: { game: Game }) {
         <img src="/art/trophy.webp" alt="" className="-my-2 h-8 w-auto" /><span className="flex-1 truncate">{short(win.player)} won {usd(win.usd)} in {SYMBOLS[win.mintIdx]}</span><span className="text-xs">{ago(game.now - win.ts)}</span></p>}
       <Floors className="overflow-hidden rounded-xl border-2 border-rail bg-pit/80" />
       <button className="btn btn-go min-h-16 text-3xl" disabled={!!game.busy} onClick={() => void game.playAsGuest()}>Play as guest</button>
-      <p className="-mt-1 text-xs text-chalk">{FLOOR.id === 3 ? "Right call in the Pit: 55% at best. Wrong call: 25%." : "No wallet needed. Devnet demo tokens, no real value."}</p>
+      <p className="-mt-1 text-xs text-chalk">{FLOOR.id === 3 ? "The Pit starts you at 40% grip at best. The market has to do the rest." : "No wallet needed. Devnet demo tokens, no real value."}</p>
       {open ? (
         <div className="flex flex-wrap justify-center gap-2">
           {wallets.length ? wallets.map((w) => (
@@ -94,7 +94,7 @@ function Intro({ game }: { game: Game }) {
           )) : <p>No Solana wallet found in this browser. Playing as guest works everywhere.</p>}
         </div>
       ) : <button className="min-h-11 self-center underline" onClick={() => setOpen(true)}>Connect a wallet instead</button>}
-      <p className="text-xs text-mute max-lg:hidden short:hidden">A grab the market won, on chain: {REAL_ROUND.map(([label, sig, er]) => <a key={label} className="ml-1.5 inline-block py-1 text-chalk underline" href={explorerTx(sig, er)} target="_blank" rel="noreferrer">{label}</a>)}</p>
+      <p className="text-xs text-mute max-lg:hidden short:hidden">A lift from 40% to 100%, on chain: {REAL_ROUND.map(([label, sig, er]) => <a key={label} className="ml-1.5 inline-block py-1 text-chalk underline" href={explorerTx(sig, er)} target="_blank" rel="noreferrer">{label}</a>)}</p>
     </div>
   );
 }
@@ -174,20 +174,18 @@ function Ready({ game }: { game: Game }) {
       </p>
       {queued && <button className="min-h-11 self-center underline" disabled={!!busy} onClick={() => void game.leaveQueue()}>Leave the line and keep my credit</button>}
       {free && <a className="btn w-full" href={free.id === 1 ? "/" : `/?floor=${free.id}`}>{free.name} is free. Play there</a>}
-      {occupied && cab.call.asset > 0 && <Watching game={game} />}
+      {occupied && game.lift && <Watching game={game} />}
       <FaceOffs game={game} />
     </>
   );
 }
 
 function Watching({ game }: { game: Game }) {
-  const { quotes } = useMarket();
-  const { call, turnOwner } = game.cab!;
-  const q = quotes[call.asset];
-  const pnl = q ? call.side * movePpm(call.entry, q.price) : 0;
+  const l = game.lift!, ppm = l.entry > 0n ? l.side * movePpm(l.entry, l.price) : 0;
   return (
-    <p className="panel px-3 py-2">
-      <b>{short(turnOwner)}</b> is {call.side > 0 ? "long ▲" : "short ▼"} {SYMBOLS[call.asset]} from {px(call.entry)} <b className={tone(pnl)}>{signed(pnl / 1e4, 3)}%</b>
-    </p>
+    <div className="panel px-3 py-2">
+      <p className="mb-2"><b>{short(game.cab!.turnOwner)}</b> is {l.side > 0 ? "long ▲" : "short ▼"} {SYMBOLS[l.asset]} <b className={tone(ppm)}>{signed(ppm / 1e4, 3)}%</b> with a prize in the claw</p>
+      <GripGauge aim={l.start / 100} grip={l.grip / 100} />
+    </div>
   );
 }

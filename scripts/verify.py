@@ -15,6 +15,8 @@ DECIMALS = [6, 9, 8, 8]  # dUSDC, dSOL, dBTC, dETH
 # Borsh layouts of the events (programs/claw-street/src/events.rs). 32s is a public key.
 LAYOUT = {
     "DropInitiated": ("<32sQiiHHBbQQihQ", "player round x z capsule align asset side entry exit ppm boost nonce"),
+    "LiftStarted": ("<32sQQHiiHHBb", "player round nonce capsule x z align start asset side"),
+    "LiftStep": ("<QQqIB", "nonce price at grip status"),
     "Traded": ("<32sBBQQQQQ", "player src dst amount_in amount_out usd price_src price_dst"),
     "FaceOffOpened": ("<32sIBbB", "player id asset side house"),
     "FaceOffStarted": ("<IBQq", "id asset entry entry_at"),
@@ -53,6 +55,15 @@ def ppm(entry, now):
     return toward_zero((now - entry) * 1_000_000, entry)
 
 
+def lift_step(grip, side, before, price, seconds):
+    """The rule of the Lift. Grip runs from 0 to 1,000,000."""
+    width = max(1200 * (20 - seconds) // 20 if seconds < 20 else 0, 60)
+    step = toward_zero(side * (price - before) * 10**12, before * width)
+    room = min(grip, 10**6 - grip)
+    grip += max(-room, min(room, step))
+    return 0 if grip <= 5000 else 10**6 if grip >= 995_000 else grip
+
+
 def main():
     lists = json.loads(FILE.read_text())
     count, wrong = {}, []
@@ -64,12 +75,25 @@ def main():
 
     with ThreadPoolExecutor(20) as pool:
         for name, sigs in lists.items():
-            offers, nonces = {}, set()
+            offers, nonces, lift = {}, set(), None
             for kind, e, sig in (x for events in pool.map(fetch, sigs) for x in events):
                 if kind == "DropInitiated":
                     nonces.add(e["nonce"])
                     move = ppm(e["entry"], e["exit"]) if e["asset"] else 0
-                    check("drops", e["ppm"] == move and e["boost"] == max(-1500, min(1500, e["side"] * move * 3)), sig)
+                    check("drops from before the lift", e["ppm"] == move and e["boost"] == max(-1500, min(1500, e["side"] * move * 3)), sig)
+                elif kind == "LiftStarted":
+                    nonces.add(e["nonce"])
+                    lift = {**e, "grip": e["start"] * 100, "price": 0, "at": 0}
+                    count["lifts"] = count.get("lifts", 0) + 1
+                elif kind == "LiftStep":
+                    if not lift["price"] and e["price"]:
+                        lift["entry_at"], want = e["at"], lift["grip"]
+                    elif e["at"] > lift["at"]:
+                        want = lift_step(lift["grip"], lift["side"], lift["price"], e["price"], e["at"] - lift["entry_at"])
+                    else:
+                        want = lift["grip"]
+                    check("price steps of the lifts", e["nonce"] == lift["nonce"] and e["grip"] == want, sig)
+                    lift.update(price=e["price"], at=e["at"], grip=e["grip"])
                 elif kind == "Traded":
                     usd = e["amount_in"] * e["price_src"] // (100 * 10 ** DECIMALS[e["src"]]) * 9950 // 10000
                     check("trades", e["usd"] == usd and e["amount_out"] == usd * 100 * 10 ** DECIMALS[e["dst"]] // e["price_dst"], sig)
@@ -83,7 +107,7 @@ def main():
                     diff = (e["exit"] - o["entry"]) * o["side"]
                     winner = (1 if gain > 100 else 2) if o["house"] else (1 if diff > 0 else 2 if diff < 0 else 3)
                     check("face-offs", e["outcome"] == winner and e["entry"] == o["entry"], sig)
-            # The program numbers its drops and face-offs, so a hole in a series would be a game left out of the list.
+            # The program numbers its drops, lifts and face-offs, so a hole in a series would be a game left out of the list.
             for series in (nonces, set(offers)):
                 for i in range(1, max(series, default=0) + 1):
                     check("numbers in the series", i in series, f"{name} {i}")

@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { type Cabinet, NO_TURN, SEALED, SYMBOLS } from "@/lib/chain";
+import { type Cabinet, LIFT, type Lift, SEALED, SYMBOLS } from "@/lib/chain";
 import { BPS, CHUTE_KEEP_OUT, CHUTE_X, CHUTE_Z, GRID, HELD, SLIP, movePpm, unitsToUsd } from "@/lib/math";
 import { arrow, px, signed, usd } from "@/lib/format";
 import { history, market } from "@/lib/market";
@@ -22,10 +22,12 @@ const CAMS = {
   top: { pos: new THREE.Vector3(0, 15.2, 1.2), look: new THREE.Vector3(0, 0, 0.1) },
 };
 const REST_Y = 3.9, DROP_Y = 1.35, CEIL = 7.1, TOP = 5.9;
+/** A hanging prize rises with its grip: just off the floor at 0%, at the rail at 100%. */
+const hangY = (grip: number) => DROP_Y + 0.35 + (grip / LIFT.FULL) * 3.1;
 const UP = "#a6ff2e", DOWN = "#ff9cc4", GOLD = "#ffcf3a", MAGENTA = "#ff2fb2", INK = "#1a0630", CHALK = "#ffffff";
 const PLUSH_H = 3.1, SEALED_H = 2.35; // in capsule radii
 
-type Props = { cabinet: Cabinet | null; claw: { x: number; z: number }; view: View; anim: Anim; range: { max: number; min: number } | null; reduced: boolean };
+type Props = { cabinet: Cabinet | null; claw: { x: number; z: number }; view: View; anim: Anim; range: { max: number; min: number } | null; reduced: boolean; lift: Lift | null; asset: number };
 type Entry = { g: THREE.Group; toy: THREE.Sprite; h: number; target: THREE.Vector3; key: string; id: number };
 
 function canvasTexture(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
@@ -105,10 +107,10 @@ const plateTexture = (font: string) => canvasTexture(2048, 190, (g) => {
   for (let x = 32; x < 2048; x += 64) for (const y of [14, 176]) { g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); }
 });
 
-/** The back wall: big price, change since entry, and the live line. */
-function drawBoard(g: CanvasRenderingContext2D, font: string, cab: Cabinet | null) {
+/** The back wall: big price, change since entry, and the live line. While a prize hangs, its grip fills the bottom edge. */
+function drawBoard(g: CanvasRenderingContext2D, font: string, lift: Lift | null, pick: number) {
   const W = g.canvas.width, H = g.canvas.height;
-  const call = cab?.call.asset && cab.turnOwner !== NO_TURN ? cab.call : null, asset = call?.asset ?? 1;
+  const call = lift && lift.entry > 0n ? lift : null, asset = lift?.asset ?? pick;
   g.fillStyle = "#0d0218"; g.fillRect(0, 0, W, H);
   g.strokeStyle = "rgba(196,160,255,.14)"; g.lineWidth = 2;
   for (let i = 1; i < 12; i++) { g.beginPath(); g.moveTo((i * W) / 12, 0); g.lineTo((i * W) / 12, H); g.stroke(); }
@@ -123,6 +125,11 @@ function drawBoard(g: CanvasRenderingContext2D, font: string, cab: Cabinet | nul
   if (call) {
     g.textAlign = "right"; g.fillStyle = color;
     g.fillText(`${arrow(ppm)} ${signed(ppm / 1e4, 3)}%`, W - 40, 128);
+  }
+  if (lift) {
+    const f = lift.grip / LIFT.FULL;
+    g.fillStyle = "rgba(255,255,255,.14)"; g.fillRect(0, H - 26, W, 26);
+    g.fillStyle = lift.grip >= lift.start ? UP : DOWN; g.fillRect(0, H - 26, W * f, 26);
   }
   if (h.length < 2) return;
   const entry = call ? Number(call.entry) / 1e8 : null;
@@ -239,7 +246,7 @@ export default function Cabinet3D(props: Props) {
     [track, fill, dot].forEach((m, i) => { m.renderOrder = 5 + i; });
 
     const entries = new Map<number, Entry>(), labels = new Map<number, HTMLDivElement>();
-    let held: { t0: number; g: THREE.Group; r: number } | null = null;
+    let held: { id: number; g: THREE.Group; r: number } | null = null;
     const chuteLabel = document.createElement("div");
     chuteLabel.className = "chute-tag"; chuteLabel.textContent = "Prize chute";
     ov.appendChild(chuteLabel);
@@ -262,11 +269,14 @@ export default function Cabinet3D(props: Props) {
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      const { cabinet, claw: cp, view, anim, range, reduced } = st.current;
+      const { cabinet, claw: cp, view, anim, range, reduced, lift } = st.current;
       const ease = reduced ? 1 : 1 - Math.exp(-dt * 8);
       const quotes = market().quotes;
 
       if (view === "tour") { const a = reduced ? 0.4 : Math.sin(now / 5200) * 0.42; goal.set(Math.sin(a) * 12.8, 8.2, Math.cos(a) * 12.8); camAt.copy(CAMS.floor.look); }
+      else if (lift && view === "floor" && !reduced && anim.phase === "hold") { // move in on the hanging prize, with the price wall behind it
+        camAt.set(claw.position.x * 0.75, 2.5, claw.position.z * 0.5); goal.set(claw.position.x * 0.6, 4.6, claw.position.z + 8.2);
+      }
       else { goal.copy(CAMS[view].pos); camAt.copy(CAMS[view].look); }
       goal.sub(camAt).multiplyScalar(far).add(camAt);
       const glide = reduced ? 1 : 1 - Math.exp(-dt * 4.5);
@@ -300,11 +310,14 @@ export default function Cabinet3D(props: Props) {
         e.target.set(wx(c.x), 0, wz(c.z));
       });
       const t = (now - anim.t0) / 1000;
+      const hung = lift && anim.phase === "hold" ? cabinet?.capsules[cabinet.dropCapsule] : undefined, hanging = !!hung;
       for (const [i, e] of entries) {
+        e.g.visible = !(hanging && cabinet?.dropCapsule === i); // it is in the claw
         if (!live.has(i)) { tray.remove(e.g); entries.delete(i); labels.get(i)?.remove(); labels.delete(i); continue; }
         // A slipped capsule leaves the floor for a moment before it slides away
-        const hop = !reduced && anim.phase === "lift" && anim.outcome === SLIP && anim.capsule?.id === e.id && t < 0.6 ? Math.sin((t / 0.6) * Math.PI) * 1.1 : 0;
-        const y = e.g.position.y;
+        const hop = !reduced && !anim.hung && anim.phase === "lift" && anim.outcome === SLIP && anim.capsule?.id === e.id && t < 0.6 ? Math.sin((t / 0.6) * Math.PI) * 1.1 : 0;
+        const fell = anim.hung && anim.phase === "lift" && anim.outcome === SLIP && anim.capsule?.id === e.id && t < 0.05;
+        const y = fell && !reduced ? Math.max(0, claw.position.y - 1) : e.g.position.y; // it falls from where it hung
         e.g.position.lerp(e.target, ease);
         e.g.position.y = hop || Math.max(0, y - dt * 7);
         // Feet on the pad from the front, centred on it from above, so the aim ring always meets the prize
@@ -318,36 +331,39 @@ export default function Cabinet3D(props: Props) {
       // Claw: drop 0.9 s, hold until the roll, lift 0.9 s, then carry a prize to the chute
       const drop = anim.phase === "drop" ? Math.min(1, t / 0.9) : anim.phase === "hold" ? 1 : anim.phase === "lift" ? Math.max(0, 1 - t / 0.9) : 0;
       const dropE = drop * drop * (3 - 2 * drop);
-      const won = anim.phase === "lift" && anim.outcome === HELD ? anim.capsule : undefined;
+      const won = anim.phase === "lift" && anim.outcome === HELD ? anim.capsule : undefined, inClaw = won ?? hung;
       const carry = won ? Math.max(0, Math.min(1, (t - 0.8) / 0.7)) : 0, carryE = carry * carry * (3 - 2 * carry);
       goal.set(wx(cp.x) + (chute.position.x - wx(cp.x)) * carryE, 0, wz(cp.z) + (chute.position.z - wz(cp.z)) * carryE);
       const follow = carry > 0 ? 1 : ease;
-      claw.position.set(claw.position.x + (goal.x - claw.position.x) * follow, REST_Y + (DROP_Y - REST_Y) * dropE, claw.position.z + (goal.z - claw.position.z) * follow);
-      claw.rotation.z = reduced ? 0 : Math.max(-0.25, Math.min(0.25, (goal.x - claw.position.x) * 0.6)) + (anim.phase === "idle" ? Math.sin(now / 620) * 0.03 : 0);
+      // Grip is height: the price carries the prize up and down
+      const y = hung ? claw.position.y + (hangY(lift!.grip) - claw.position.y) * (reduced ? 1 : 1 - Math.exp(-dt * 5))
+        : anim.hung && anim.phase === "lift" ? claw.position.y + (REST_Y - claw.position.y) * ease : REST_Y + (DROP_Y - REST_Y) * dropE;
+      claw.position.set(claw.position.x + (goal.x - claw.position.x) * follow, y, claw.position.z + (goal.z - claw.position.z) * follow);
+      claw.rotation.z = reduced ? 0 : Math.max(-0.25, Math.min(0.25, (goal.x - claw.position.x) * 0.6)) + (hung ? Math.sin(now / 210) * 0.07 * (1.15 - lift!.grip / LIFT.FULL) : anim.phase === "idle" ? Math.sin(now / 620) * 0.03 : 0);
       const letGo = won && t > 1.55;
       const shut = letGo ? 0 : anim.phase === "hold" || anim.phase === "lift" ? 1 : anim.phase === "drop" ? Math.max(0, (t - 0.75) / 0.15) : 0;
-      for (const p of prongs) p.rotation.x = -0.62 + 0.62 * Math.min(1, shut) - (won && !letGo ? 0.12 : 0);
+      for (const p of prongs) p.rotation.x = -0.62 + 0.62 * Math.min(1, shut) - (inClaw && !letGo ? 0.12 : 0);
       const len = CEIL - claw.position.y;
       rail.visible = trolley.visible = cable.visible = view !== "top"; // from above they would cover the prizes
       rail.position.z = claw.position.z; trolley.position.set(claw.position.x, CEIL, claw.position.z);
       cable.scale.y = len; cable.position.set(claw.position.x, claw.position.y + len / 2, claw.position.z);
-      if (won) {
-        if (held?.t0 !== anim.t0) {
+      if (inClaw) {
+        if (held?.id !== inClaw.id) {
           if (held) scene.remove(held.g);
-          held = { t0: anim.t0, r: won.radius / U, g: buildPrize(won.kind, won.mintIdx, won.radius / U, P).g };
+          held = { id: inClaw.id, r: inClaw.radius / U, g: buildPrize(inClaw.kind, inClaw.mintIdx, inClaw.radius / U, P).g };
           scene.add(held.g);
         }
         const fall = letGo ? (t - 1.55) ** 2 * 30 : 0;
         held.g.position.set(claw.position.x, Math.max(-3, claw.position.y - 1 - held.r - fall), claw.position.z);
+        held.g.rotation.z = claw.rotation.z;
       } else if (held) { scene.remove(held.g); held = null; }
 
-      const p = cabinet && range ? predict(cabinet, cp, range, quotes) : null;
+      const p = cabinet && range ? predict(cabinet, cp, range) : null;
       aim.visible = anim.phase === "idle" || anim.phase === "drop";
       aim.position.x = claw.position.x; aim.position.z = claw.position.z;
-      fill.geometry.setDrawRange(0, Math.round((64 * (p?.grip ?? 0)) / BPS) * 6);
-      (fill.material as THREE.MeshBasicMaterial).color.set(!p?.boost ? GOLD : p.boost > 0 ? UP : DOWN);
+      fill.geometry.setDrawRange(0, Math.round((64 * (p?.aim ?? 0)) / BPS) * 6);
 
-      if (now - slow > 250) { slow = now; drawBoard(board.getContext("2d")!, font, cabinet); boardTex.needsUpdate = true; }
+      if (now - slow > 250) { slow = now; drawBoard(board.getContext("2d")!, font, lift, st.current.asset); boardTex.needsUpdate = true; }
       renderer.render(scene, cam);
       // Reading a pixel waits for the GPU, so tags and picture appear together
       if (art && warm < 3 && cabinet && ++warm === 3) {
@@ -372,7 +388,7 @@ export default function Cabinet3D(props: Props) {
         const cls = `chip${sealed ? " sealed" : ""}${p?.capsule === it.i ? " aimed" : ""}`;
         const text = sealed ? "Sealed" : q ? usd(unitsToUsd(c.mintIdx, c.amount, q.price)) : SYMBOLS[c.mintIdx];
         if (lab.className !== cls) lab.className = cls;
-        lab.hidden = sealed && W < 500 && p?.capsule !== it.i; // the capsule already shows a question mark
+        lab.hidden = hanging || sealed && W < 500 && p?.capsule !== it.i; // the capsule already shows a question mark
         if (lab.hidden) continue;
         if (lab.textContent !== text) { lab.textContent = text; }
         const w = lab.offsetWidth, h = lab.offsetHeight, x = Math.max(2, Math.min(W - w - 2, it.x - w / 2));

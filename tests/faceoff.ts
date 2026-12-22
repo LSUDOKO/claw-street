@@ -68,7 +68,7 @@ await rejects("Winnings are paid once", "NothingToClaim", () => winner.claimFace
 await rejects("The loser cannot collect", "NothingToClaim", () => loser.claimFace());
 
 const house = await A.openFace(1, 1, true);
-id = (await arena()).slots.find((x: any) => x.status === 2 && x.house && x.a.equals(A.wallet.publicKey)).id;
+id = (await arena()).slots.find((x: any) => [2, 3].includes(x.status) && x.house && x.a.equals(A.wallet.publicKey)).id;
 s = await done(id);
 rec("The house wins ties and moves of 100 ppm or less", s.outcome === (s.movePpm > 100 ? 1 : 2), ppm(s), house.sig);
 if (s.outcome === 1) await A.claimFace();

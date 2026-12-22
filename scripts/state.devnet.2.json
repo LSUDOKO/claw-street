@@ -29,5 +29,8 @@
   },
   "initArenaSig": "bMSU1Ju4PGqNiqb34S4AVjb7RH6MzW44ghaGefcMxebKbWxuWNCs8ezU3KJvCitjaw2srSru3KfdvjZRYEW6BPm",
   "delegateArenaSig": "3Km17hzkieS4st9DzYBsCYp4GzmxM8HpBu4u9bwqMGwkQWaHoDJUJBdtuxA11iTWFs38bbanf8GECVF5RpswrVcY",
-  "arena": "9uj1Vr7RgbcRje4sUUDaYDcHoehc2bXM6mx4orwJuXFW"
+  "arena": "9uj1Vr7RgbcRje4sUUDaYDcHoehc2bXM6mx4orwJuXFW",
+  "delegateLiftSig": "5utk5348DjR6dFQQenygQW2LS8bX4ucTJ6cQCQJR2y2cbtCrBGfsEeq6zoGaJP6uSVvhYbd3WbZYUdx6mddq5S2m",
+  "initLiftSig": "5utk5348DjR6dFQQenygQW2LS8bX4ucTJ6cQCQJR2y2cbtCrBGfsEeq6zoGaJP6uSVvhYbd3WbZYUdx6mddq5S2m",
+  "lift": "5ydk3EWdFJwjg3Nq3CXeCD8m3CrpBLeLo6D5GK2gMa7s"
 }

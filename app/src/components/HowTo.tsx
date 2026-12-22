@@ -1,7 +1,7 @@
 const STEPS = [
-  ["Call the market", "Go long or short on SOL, BTC or ETH. The live oracle price locks as your entry.", "/art/btc.webp"],
-  ["Work the claw", "Steer over a capsule while your call moves the grip up or down.", "/art/emblem.webp"],
-  ["Drop", "Random roll under your grip? You hold it. The prize is a live position: trade it or cash out.", "/art/trophy.webp"],
+  ["Work the claw", "Steer over a capsule. The better your aim, the stronger your starting grip.", "/art/emblem.webp"],
+  ["Trade and drop", "Go long or short on SOL, BTC or ETH. The claw closes and your trade opens.", "/art/btc.webp"],
+  ["The price lifts it", "Right, and the grip climbs to 100%: it's yours. Wrong, and it falls to 0%. No dice.", "/art/trophy.webp"],
 ];
 
 export default function HowTo() {

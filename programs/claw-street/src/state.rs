@@ -38,13 +38,13 @@ pub struct Capsule {
     pub slip_count: u8,
 }
 
-/// The player's open market call. One per turn; `asset == 0` means no call.
+/// The trade a lift hangs on. `asset == 0` means the drop was a plain roll.
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Default, InitSpace, Debug)]
 pub struct Call {
     pub asset: u8,
     /// +1 long, -1 short.
     pub side: i8,
-    /// Oracle price locked when the call was opened (USD x 1e8).
+    /// Oracle price the trade started from (USD x 1e8).
     pub entry: u64,
     pub opened_at: i64,
 }
@@ -68,7 +68,7 @@ pub struct LastResult {
     pub claw_x: i32,
     pub claw_z: i32,
     pub align_err_bps: u16,
-    /// Final grip: aim plus market boost.
+    /// Final grip: aim plus what the market added or took.
     pub grip_bps: u16,
     pub boost_bps: i16,
     pub call: Call,
@@ -275,6 +275,30 @@ pub struct PlayerProfile {
     pub won_usd: u64,
     pub best_ppm: i32,
     pub trades: u32,
+}
+
+/// The capsule hanging from the claw. One per cabinet, public, delegated to the ER.
+#[account]
+#[derive(Default, InitSpace)]
+pub struct Lift {
+    pub cabinet_id: u8,
+    pub bump: u8,
+    pub status: u8,
+    pub asset: u8,
+    /// +1 long, -1 short.
+    pub side: i8,
+    /// The drop this lift belongs to (`CabinetState::vrf_nonce`).
+    pub nonce: u64,
+    pub opened_at: i64,
+    pub entry: u64,
+    pub entry_at: i64,
+    /// Last price used, and when the oracle published it.
+    pub price: u64,
+    pub price_at: i64,
+    /// Grip from aim, and grip now, in millionths.
+    pub start: u32,
+    pub grip: u32,
+    pub steps: u32,
 }
 
 /// One face-off. `at` is when it was opened, then matched, then the publish time of its entry price.

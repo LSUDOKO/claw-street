@@ -68,4 +68,6 @@ pub enum ClawError {
     FaceOffBusy,
     #[msg("That face-off is no longer open")]
     FaceOffGone,
+    #[msg("No capsule under the claw, or no lift to land")]
+    NothingToLift,
 }

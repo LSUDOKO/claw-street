@@ -73,8 +73,23 @@ pub mod claw_street {
     pub fn move_claw(ctx: Context<MoveClaw>, dx: i32, dz: i32, seq: u32) -> Result<()> {
         play::move_claw(ctx, dx, dz, seq)
     }
-    pub fn call_market(ctx: Context<CallMarket>, asset: u8, side: i8) -> Result<()> {
-        play::call_market(ctx, asset, side)
+    pub fn lift_claw(ctx: Context<LiftClaw>, asset: u8, side: i8) -> Result<()> {
+        lift::lift_claw(ctx, asset, side)
+    }
+    pub fn tick_lift(ctx: Context<TickLift>) -> Result<()> {
+        lift::tick_lift(ctx)
+    }
+    pub fn land_lift(ctx: Context<LandLift>, client_seed: u8) -> Result<()> {
+        lift::land_lift(ctx, client_seed)
+    }
+    pub fn init_lift(ctx: Context<InitLift>) -> Result<()> {
+        lift::init_lift(ctx)
+    }
+    pub fn delegate_lift(ctx: Context<DelegateLift>) -> Result<()> {
+        lift::delegate_lift(ctx)
+    }
+    pub fn schedule_lift<'info>(ctx: Context<'info, ScheduleLift<'info>>, interval_ms: i64, iterations: i64) -> Result<()> {
+        lift::schedule_lift(ctx, interval_ms, iterations)
     }
     pub fn drop_claw(ctx: Context<DropClaw>, client_seed: u8) -> Result<()> {
         play::drop_claw(ctx, client_seed)

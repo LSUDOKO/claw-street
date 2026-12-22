@@ -53,6 +53,7 @@ export const cabinetPda = pda([s("cabinet"), Buffer.from([CABINET_ID])]);
 export const darkPda = pda([s("darkpool"), Buffer.from([CABINET_ID])]);
 export const vaultPda = pda([s("vault"), Buffer.from([CABINET_ID])]);
 export const arenaPda = pda([s("arena"), Buffer.from([CABINET_ID])]);
+export const liftPda = pda([s("lift"), Buffer.from([CABINET_ID])]);
 export const faucetPda = pda([s("faucet")]);
 export const playerPda = (w: PublicKey) => pda([s("player"), Buffer.from([CABINET_ID]), w.toBuffer()]);
 
@@ -159,7 +160,7 @@ export type LastResult = {
 };
 export type Cabinet = {
   clawX: number; clawZ: number; capsules: Capsule[]; turnOwner: string; turnStartedAt: number; turnExpiresAt: number; round: number;
-  pendingVrf: boolean; dropAt: number; queue: string[]; call: Call; tiltRef: bigint; tilts: number; plays: number; wins: number; slips: number; misses: number;
+  pendingVrf: boolean; nonce: number; dropAt: number; dropCapsule: number; queue: string[]; call: Call; tiltRef: bigint; tilts: number; plays: number; wins: number; slips: number; misses: number;
   last: LastResult;
   recentWins: { player: string; mintIdx: number; amount: bigint; usd: bigint; kind: number; ts: number }[];
   board: { player: string; wonUsd: bigint; wins: number; bestPpm: number }[];
@@ -173,7 +174,7 @@ export function decodeCabinet(data: Buffer): Cabinet {
   for (let i = 0; i < c.qLen; i++) q.push(c.queue[(c.qHead + i) % c.queue.length].toBase58());
   const L = c.last;
   return {
-    clawX: c.clawX, clawZ: c.clawZ, round: Number(c.round), pendingVrf: c.pendingVrf, dropAt: Number(c.dropAt),
+    clawX: c.clawX, clawZ: c.clawZ, round: Number(c.round), pendingVrf: c.pendingVrf, nonce: Number(c.vrfNonce), dropCapsule: c.dropCapsule, dropAt: Number(c.dropAt),
     capsules: c.capsules.map((k: any) => ({ ...k, amount: big(k.amount), usd: big(k.usd) })),
     turnOwner: c.turnOwner.toBase58(), turnStartedAt: Number(c.turnStartedAt), turnExpiresAt: Number(c.turnExpiresAt), queue: q,
     call: call(c.call), tiltRef: big(c.tiltRef), tilts: Number(c.tilts),
@@ -199,6 +200,13 @@ export const FACE = { OPEN: 1, MATCHED: 2, LIVE: 3, DONE: 4, A_WINS: 1, B_WINS: 
 export function decodeArena(data: Buffer): FaceOff[] {
   const a: any = program.coder.accounts.decode("arena", data);
   return a.slots.filter((x: any) => x.status > 0).map((x: any) => ({ ...x, a: x.a.toBase58(), b: x.b.toBase58(), at: Number(x.at), entry: big(x.entry), exit: big(x.exit), doneAt: Number(x.doneAt) }));
+}
+/** The prize hanging from the claw. `start` and `grip` are in millionths; `nonce` ties it to the cabinet's pending drop. */
+export type Lift = { status: number; asset: number; side: number; nonce: number; openedAt: number; entry: bigint; price: bigint; priceAt: number; start: number; grip: number; steps: number };
+export const LIFT = { WAIT: 1, LIVE: 2, OUT: 3, LOST: 4, LANDED: 5, FULL: 1_000_000, DELAY: 2, MAX_SECS: 32 } as const;
+export function decodeLift(data: Buffer): Lift {
+  const l: any = program.coder.accounts.decode("lift", data);
+  return { ...l, nonce: Number(l.nonce), openedAt: Number(l.openedAt), entry: big(l.entry), price: big(l.price), priceAt: Number(l.priceAt) };
 }
 /** Grip range (capsule centre, capsule edge) from the on-chain config. */
 export async function loadGripRange(): Promise<{ max: number; min: number }> {
@@ -236,7 +244,9 @@ export const ix = {
   }).instruction(),
   joinQueue: (signer: PublicKey, w: PublicKey) => M.joinQueue().accountsPartial({ signer, profile: playerPda(w), config: configPda, cabinet: cabinetPda }).instruction(),
   moveClaw: (signer: PublicKey, w: PublicKey, dx: number, dz: number, seq: number) => M.moveClaw(dx, dz, seq).accountsPartial({ signer, profile: playerPda(w), cabinet: cabinetPda }).instruction(),
-  callMarket: (signer: PublicKey, w: PublicKey, asset: number, side: number) => M.callMarket(asset, side).accountsPartial({ signer, profile: playerPda(w), cabinet: cabinetPda, feed: FEEDS[asset - 1] }).instruction(),
+  liftClaw: (signer: PublicKey, w: PublicKey, asset: number, side: number) => M.liftClaw(asset, side).accountsPartial({ signer, profile: playerPda(w), config: configPda, cabinet: cabinetPda, lift: liftPda, solFeed: FEEDS[0], btcFeed: FEEDS[1], ethFeed: FEEDS[2] }).instruction(),
+  tickLift: () => M.tickLift().accountsPartial({ config: configPda, cabinet: cabinetPda, lift: liftPda, solFeed: FEEDS[0], btcFeed: FEEDS[1], ethFeed: FEEDS[2] }).instruction(),
+  landLift: (signer: PublicKey, owner: PublicKey, seed: number) => M.landLift(seed).accountsPartial({ signer, profile: playerPda(owner), config: configPda, cabinet: cabinetPda, lift: liftPda, oracleQueue: VRF_QUEUE }).instruction(),
   dropClaw: (signer: PublicKey, w: PublicKey, seed: number) => M.dropClaw(seed).accountsPartial({
     signer, profile: playerPda(w), config: configPda, cabinet: cabinetPda, solFeed: FEEDS[0], btcFeed: FEEDS[1], ethFeed: FEEDS[2], oracleQueue: VRF_QUEUE,
   }).instruction(),
@@ -290,7 +300,6 @@ const PLAIN: Record<string, string> = {
   stillQueued: "Finish your turn before cashing out.",
   vaultInsolvent: "The vault can't cover that much of this asset right now. Trade a smaller amount or pick another asset.",
   stalePrice: "The oracle price is stale. Try again in a second.",
-  callAlreadyOpen: "One call per turn. Yours is already open.",
   slippage: "The price moved more than 1% while trading. Try again.",
   nothingToTrade: "You don't hold enough of that asset.",
   faceOffBusy: "You are already in a face-off. One at a time.",

@@ -1,8 +1,8 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import type { Game } from "@/lib/useGame";
-import { FEEDS, PROGRAM_ID, SYMBOLS, arenaPda, cabinetPda, darkPda, erPublic, explorerAddr, explorerTx, short, vaultPda } from "@/lib/chain";
-import { BPS, HELD, boostBps, boostedGrip, gripBps, movePpm, outcome } from "@/lib/math";
+import { FEEDS, PROGRAM_ID, SYMBOLS, arenaPda, cabinetPda, darkPda, erPublic, explorerAddr, explorerTx, liftPda, short, vaultPda } from "@/lib/chain";
+import { BPS, HELD, gripBps, movePpm, outcome } from "@/lib/math";
 import { px, signed } from "@/lib/format";
 
 /** Everything the page claims, with the evidence next to it. */
@@ -26,23 +26,22 @@ export default function ProofDrawer({ game }: { game: Game }) {
   let check = null;
   if (L && L.ts > 0) {
     // Recompute the drop from its on-chain inputs with the same integer math as the program.
-    const ppm = L.call.asset ? movePpm(L.call.entry, L.exit) : 0;
-    const boost = L.call.asset ? boostBps(L.call.side, ppm) : 0;
-    const touched = L.alignErrBps < BPS;
-    const grip = touched && range ? boostedGrip(gripBps(L.alignErrBps, range.max, range.min), boost) : L.gripBps;
-    const ok = outcome(L.alignErrBps, grip, L.rollBps) === L.outcome && (!touched || grip === L.gripBps);
+    // A lift ends at 0% or 100% unless it ran out of time; `docs/AUDIT.md` replays its price steps one by one.
+    const ppm = L.call.asset ? movePpm(L.call.entry, L.exit) : 0, touched = L.alignErrBps < BPS;
+    const aim = touched && range ? gripBps(L.alignErrBps, range.max, range.min) : L.gripBps - L.boostBps;
+    const ok = outcome(L.alignErrBps, L.gripBps, L.rollBps) === L.outcome && ppm === L.movePpm && (!touched || aim + L.boostBps === L.gripBps);
     check = (
       <div className="border-b border-rail pb-3">
         <h3 className="font-bold">Last drop, round {L.round}</h3>
         <p className="text-mute">
-          {touched ? `Aim ${((grip - boost) / 100).toFixed(1)}, market ${signed(boost / 100, 1)}, grip ${(L.gripBps / 100).toFixed(1)}. Rolled ${(L.rollBps / 100).toFixed(1)}: ${L.outcome === HELD ? "held" : "slipped"}.` : "No capsule under the claw: missed."}
+          {touched ? `Aim ${(aim / 100).toFixed(1)}, market ${signed(L.boostBps / 100, 1)}, grip ${(L.gripBps / 100).toFixed(1)}. ${L.gripBps > 0 && L.gripBps < BPS ? `Rolled ${(L.rollBps / 100).toFixed(1)}: ` : "No dice: "}${L.outcome === HELD ? "held" : "slipped"}.` : "No capsule under the claw: missed."}
           {L.call.asset > 0 && ` ${SYMBOLS[L.call.asset]} went from ${px(L.call.entry)} to ${px(L.exit)}.`}
         </p>
         <p className={!ok ? "down" : range ? "up" : "text-mute"}>{ok && !range ? "Partly checked: still loading this cabinet's aim range from Solana." : ok ? "✓ Recomputed in your browser and it matches the chain." : "✕ The recomputed result does not match the chain."}</p>
       </div>
     );
   }
-  const links: [string, string][] = [["Program", PROGRAM_ID.toBase58()], ["Cabinet", cabinetPda.toBase58()], ["Face-offs", arenaPda.toBase58()], ["Prize vault", vaultPda.toBase58()], ["SOL price feed", FEEDS[0].toBase58()]];
+  const links: [string, string][] = [["Program", PROGRAM_ID.toBase58()], ["Cabinet", cabinetPda.toBase58()], ["Lift", liftPda.toBase58()], ["Face-offs", arenaPda.toBase58()], ["Prize vault", vaultPda.toBase58()], ["SOL price feed", FEEDS[0].toBase58()]];
   return (
     <section aria-label="Proof" className="space-y-3 px-3 py-3">
       <div className="border-b border-rail pb-3">

@@ -25,6 +25,10 @@ for (const [i, p] of [[0, m.PRICE_ONE], [1, SOL], [2, 4_478_303_374_793n], [3, 1
 assert.equal(m.boostBps(1, 100), 300); assert.equal(m.boostBps(-1, 100), -300); assert.equal(m.boostBps(0, 1e5), 0); assert.equal(m.boostBps(1, 2 ** 31 - 1), 1500);
 assert.equal(m.movePpm(0n, SOL), 0); assert.equal(m.boostedGrip(9000, 1500), 9500); assert.equal(m.boostedGrip(1000, -1500), 500);
 assert.equal(m.tiltStep(299), 0); assert.equal(m.tiltStep(300), 12); assert.equal(m.tiltStep(-300), -12); assert.equal(m.tiltStep(1e6), 40);
+const lift = (t: number, side = 1, grip = 500_000) => m.liftStep(grip, side, 1_000_000_000n, 1_000_020_000n, t);
+assert.deepEqual([lift(0), lift(0, -1), lift(10), lift(19), lift(30)], [516_666, 483_334, 533_333, 833_333, 833_333]);
+assert.equal(lift(30, 1, 800_000), m.LIFT_FULL); assert.equal(lift(30, -1, 800_000), 600_000); // a step is capped by the nearer end
+assert.equal(lift(0, -1, 20_000), 0); assert.equal(m.liftStep(500_000, 1, 0n, SOL, 0), 500_000);
 const marks = [m.PRICE_ONE, SOL, 1n, 1n], back = m.quote(0, 1, m.quote(1, 0, 10n ** 9n, marks), marks);
 assert(back < 10n ** 9n && back > 98n * 10n ** 7n);
 console.log("math.ts port: all vectors match math.rs and market.rs");

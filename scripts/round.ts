@@ -1,7 +1,7 @@
-// Play real rounds on devnet, end to end: session, market call, aim, drop, trade, one-signature payout.
+// Play real rounds on devnet, end to end: session, aim, lift, trade, one-signature payout.
 //   npx tsx scripts/round.ts                      # play until a grab (max 8 turns), then trade and settle
 //   WALLET=keys/playerB.json TURNS=3 npx tsx scripts/round.ts
-//   ALL=1 HOLD_MS=9000 npx tsx scripts/round.ts # play every turn, even after a grab
+//   ALL=1 npx tsx scripts/round.ts # play every turn, even after a grab
 // Appends every signature to docs/ROUNDS.md.
 import fs from "fs";
 import path from "path";
@@ -10,7 +10,7 @@ import { ROOT, base, loadKeypair, loadState, explorer, readMarks, sleep } from "
 import { Player, MINT_KEYS, OUTCOME } from "./lib/client.ts";
 import * as m from "./lib/math.ts";
 
-const MAX = Number(process.env.TURNS ?? 8), HOLD = Number(process.env.HOLD_MS ?? 6000);
+const MAX = Number(process.env.TURNS ?? 8);
 const st = loadState();
 const me = new Player(loadKeypair(process.env.WALLET ?? "keys/playerA.json"), st);
 await me.connect();
@@ -30,17 +30,14 @@ for (let t = 1; t <= MAX && (process.env.ALL || !won); t++) {
   let cab = await me.cabinet();
   while (!cab.turnOwner.equals(me.wallet.publicKey)) { await sleep(700); cab = await me.cabinet(); }
   const asset = 1 + (t % 3), side = t % 2 ? 1 : -1;
-  const c = await me.call(asset, side as 1 | -1);
   const target = cab.capsules.filter((k: any) => k.active).sort((a: any, b: any) => Number(b.usd) - Number(a.usd))[0];
   await me.moveTo(target.x, target.z, { x: cab.clawX, z: cab.clawZ });
-  await sleep(HOLD);
-  const d = await me.drop();
-  const { last: L, ms } = await me.waitResult(Number(cab.round));
-  const held = L.outcome === 1, alone = m.outcome(L.alignErrBps, L.gripBps - L.boostBps, L.rollBps);
+  const { start, land, last: L, ms, lift } = await me.playLift(asset, side as 1 | -1), held = L.outcome === 1;
   won ||= held;
-  const text = `${side > 0 ? "LONG" : "SHORT"} ${MINT_KEYS[asset].slice(1)} ${L.movePpm} ppm, boost ${L.boostBps} bps, grip ${L.gripBps}, roll ${L.rollBps}: **${OUTCOME[L.outcome]}**${held ? ` ${Number(L.amount) / 10 ** m.DECIMALS[L.mintIdx]} ${MINT_KEYS[L.mintIdx]} ($${(Number(L.usd) / 1e6).toFixed(2)})` : ""}, VRF result seen after ${ms} ms, without the call: ${OUTCOME[alone]}`;
+  const secs = Number(lift.priceAt) - Number(lift.entryAt);
+  const text = `${side > 0 ? "LONG" : "SHORT"} ${MINT_KEYS[asset].slice(1)} from ${Number(lift.entry) / 1e8} to ${Number(lift.price) / 1e8}, grip ${(lift.start / 1e4).toFixed(1)}% to ${(lift.grip / 1e4).toFixed(1)}% in ${secs} s and ${lift.steps} prices${lift.grip > 0 && lift.grip < m.LIFT_FULL ? `, roll ${L.rollBps / 100}` : ""}: **${OUTCOME[L.outcome]}**${held ? ` ${Number(L.amount) / 10 ** m.DECIMALS[L.mintIdx]} ${MINT_KEYS[L.mintIdx]} ($${(Number(L.usd) / 1e6).toFixed(2)}), VRF result seen after ${ms} ms` : ""}`;
   console.log(`round ${cab.round}: ${text}`);
-  lines.push(`| ${cab.round} | ${text} | [call](${explorer(c.sig, "er")}) | [drop](${explorer(d.sig, "er")}) |`);
+  lines.push(`| ${cab.round} | ${text} | [lift](${explorer(start.sig, "er")}) | ${land ? `[landing](${explorer(land.sig, "er")})` : "settled by the price tick"} |`);
 }
 if (won) {
   const p = await me.profileEr();
@@ -67,5 +64,5 @@ console.log(paid ? "PAID on L1 by the Magic Action:" : "NOT PAID by the action (
 const file = path.join(ROOT, "docs", "ROUNDS.md");
 fs.mkdirSync(path.dirname(file), { recursive: true });
 if (!fs.existsSync(file)) fs.writeFileSync(file, "# Devnet rounds\n\nReal rounds written by `npx tsx scripts/round.ts`. Rollup links open the explorer against the MagicBlock TEE endpoint.\n");
-fs.appendFileSync(file, `\n## ${new Date().toISOString()} · player \`${me.wallet.publicKey.toBase58()}\`\n\n| Round | Result | Market call | Drop |\n|---|---|---|---|\n${lines.join("\n")}\n\n${me.log.filter((l) => !/move_claw|call_market|drop_claw|join_queue/.test(l.step)).map((l) => `- ${l.step}: [${l.sig.slice(0, 12)}…](${explorer(l.sig, l.layer)})`).join("\n")}\n${settle ? `- L1 settlement${paid ? " with Magic Action payout" : ""}: [${settle.signature.slice(0, 12)}…](${explorer(settle.signature)})\n` : ""}`);
+fs.appendFileSync(file, `\n## ${new Date().toISOString()} · player \`${me.wallet.publicKey.toBase58()}\`\n\n| Round | Result | Lift | Landing |\n|---|---|---|---|\n${lines.join("\n")}\n\n${me.log.filter((l) => !/move_claw|lift_claw|land_lift|drop_claw|join_queue/.test(l.step)).map((l) => `- ${l.step}: [${l.sig.slice(0, 12)}…](${explorer(l.sig, l.layer)})`).join("\n")}\n${settle ? `- L1 settlement${paid ? " with Magic Action payout" : ""}: [${settle.signature.slice(0, 12)}…](${explorer(settle.signature)})\n` : ""}`);
 process.exit(paid && (won || MAX < 8) ? 0 : 1);

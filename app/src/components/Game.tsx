@@ -71,7 +71,7 @@ export default function Game() {
           <div className="cabinet m-1 flex min-h-0 flex-1 flex-col"><div className="bulbs" aria-hidden>{BULBS}</div>
           <div className="cabinet-inner flex min-h-0 flex-1 flex-col">
           <div className="relative min-h-0 flex-1">
-            <Cabinet3D cabinet={cab} claw={game.claw} view={view} anim={game.anim} range={game.range} reduced={reduced} />
+            <Cabinet3D cabinet={cab} claw={game.claw} view={view} anim={game.anim} range={game.range} reduced={reduced} lift={game.lift} asset={game.pick.asset} />
             {!cab && <p className="absolute inset-x-0 top-1/2 text-center text-mute">{game.offline ? "Can't reach the machine right now. Retrying…" : "Connecting to the machine…"}</p>}
             <div aria-live="polite" className="pointer-events-none absolute inset-x-2 top-2 flex justify-center">
               {toast && <p key={toast.text} className={`toast rounded-2xl border-2 border-current bg-pit/95 px-3 py-2 font-extrabold ${toast.tone}`}>{toast.text}</p>}
@@ -92,6 +92,7 @@ export default function Game() {
         {playing && <div className="order-3 lg:hidden"><Deck game={game} /></div>}
 
         <aside className={`flex min-h-0 flex-col gap-3 max-lg:flex-1 p-1 ${intro ? "hidden" : tab === "floor" ? "max-lg:hidden" : ""}`}>
+          {toast && <p role="status" className={`toast rounded-2xl border-2 border-current bg-pit/95 px-3 py-2 text-center font-extrabold lg:hidden ${toast.tone}`}>{toast.text}</p>}
           <div className={on("portfolio")}><Portfolio game={game} /></div>
           <div className={`panel flex min-h-0 flex-1 flex-col overflow-hidden ${tab === "portfolio" ? "max-lg:hidden" : ""}`}>
             <div className="flex border-b border-rail max-lg:hidden" role="tablist">
@@ -114,8 +115,8 @@ export default function Game() {
       <dialog ref={help} onClick={(e) => { if (e.target === help.current) help.current.close(); }} className="panel m-auto w-[min(440px,calc(100vw-24px))] p-5 text-chalk">
         <h2 className="display title-stroke mb-3 text-3xl">How it works</h2>
         <HowTo />
-        <p className="mt-3 text-mute">Grip is your aim plus your trade. The market can move it 15 points either way. When SOL moves 0.03%, the floor can tilt and slide every capsule.</p>
-        <p className="mt-2 text-mute">On Floors 1 and 2, good aim alone gives up to 80% grip. In the Pit it gives 40% at most, so the market call decides far more: 55% if you are right, 25% if you are wrong. Pit turns last 60 seconds and cost 0.6 dUSDC.</p>
+        <p className="mt-3 text-mute">Aim sets your starting grip. After that no dice are rolled: every second the oracle price moves the grip, up if your trade is winning and down if it is losing. 100% wins the prize, 0% drops it. Nothing decided after 30 seconds? Then the VRF rolls once against the grip you have left.</p>
+        <p className="mt-2 text-mute">On Floors 1 and 2, perfect aim starts you at 80%. In the Pit it starts you at 40%, so you need the market more. Pit turns last 60 seconds and cost 0.6 dUSDC. When SOL moves 0.03%, the floor can tilt and slide every capsule.</p>
         <p className="mt-2 text-mute">In a face-off you stake one play against another player on the other side of the same price. After 20 seconds the price alone decides, and the winner takes both plays.</p>
         <p className="mt-2 text-mute">Sealed capsules hide a prize worth between $0.35 and $20 until someone wins them.</p>
         <p className="mt-2 text-mute">Everything runs on Solana devnet with demo tokens. Nothing here has real value.</p>

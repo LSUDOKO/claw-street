@@ -54,6 +54,7 @@ export const configPda = (id = CABINET_ID) => pda([seed("config"), Buffer.from([
 export const cabinetPda = (id = CABINET_ID) => pda([seed("cabinet"), Buffer.from([id])]);
 export const darkPda = (id = CABINET_ID) => pda([seed("darkpool"), Buffer.from([id])]);
 export const arenaPda = (id = CABINET_ID) => pda([seed("arena"), Buffer.from([id])]);
+export const liftPda = (id = CABINET_ID) => pda([seed("lift"), Buffer.from([id])]);
 export const vaultPda = (id = CABINET_ID) => pda([seed("vault"), Buffer.from([id])]);
 export const playerPda = (w: PublicKey, id = CABINET_ID) => pda([seed("player"), Buffer.from([id]), w.toBuffer()]);
 export const faucetPda = () => pda([seed("faucet")]);

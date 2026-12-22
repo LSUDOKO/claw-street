@@ -3,16 +3,18 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Connection, LAMPORTS_PER_SOL, PublicKey, type TransactionInstruction } from "@solana/web3.js";
 import {
-  FACE, type AppSigner, type Cabinet, type Capsule, type FaceOff, type LastResult, type Sent, NO_TURN, PLAY_PRICE, floorKey, PROGRAM_ID, SYMBOLS, base, decodeProfile, erFor, erPublic, explain,
+  FACE, LIFT, type AppSigner, type Cabinet, type Capsule, type FaceOff, type LastResult, type Sent, NO_TURN, PLAY_PRICE, floorKey, PROGRAM_ID, SYMBOLS, base, decodeProfile, erFor, erPublic, explain,
   arenaPda, decodeArena, ix, keypairSigner, loadGripRange, missingAtaIxs, playerPda, readWallet, send, sendBatch, short,
 } from "./chain";
 import { HELD, SLIP, movePpm, quoteTrade } from "./math";
 import { amountOf, arrow, signed, usd } from "./format";
 import { chainNow, market } from "./market";
 import { newSession } from "./burner";
+import { predict } from "./predict";
 import { sfx } from "./sound";
 import { useArena } from "./useArena";
 import { useCabinet } from "./useCabinet";
+import { useLift } from "./useLift";
 import { usePlayer } from "./usePlayer";
 
 const SESSION_SECS = 4 * 3600;
@@ -23,7 +25,7 @@ const QUIET_SECS = 2.5;
 export const FAUCET_URL = "https://faucet.solana.com";
 
 export type View = "floor" | "top" | "tour";
-export type Anim = { phase: "idle" | "drop" | "hold" | "lift"; t0: number; outcome?: number; capsule?: Capsule };
+export type Anim = { phase: "idle" | "drop" | "hold" | "lift"; t0: number; outcome?: number; capsule?: Capsule; hung?: boolean };
 export type ProofItem = { label: string; sig: string; er: boolean; ms?: number };
 export type Outcome = { last: LastResult; mine: boolean };
 export type Step = { label: string; state: "todo" | "now" | "done"; ms?: number };
@@ -47,6 +49,7 @@ export function useGame() {
   const [toast, setToast] = useState<Toast | null>(null);
   const [steps, setSteps] = useState<Step[] | null>(null);
   const [result, setResult] = useState<Outcome | null>(null);
+  const [pick, setPick] = useState({ asset: 1, side: 1 });
   const [proof, setProof] = useState<ProofItem[]>([]);
   const [now, setNow] = useState(0);
   const vec = useRef({ x: 0, z: 0 });
@@ -74,7 +77,7 @@ export function useGame() {
   const onResult = useCallback((before: Cabinet, after: Cabinet) => {
     const L = after.last, mine = L.player === meRef.current;
     setClaw({ x: L.clawX, z: L.clawZ });
-    setAnim({ phase: "lift", t0: performance.now(), outcome: L.outcome, capsule: before.capsules.find((c) => c.active && c.id === L.capsuleId) });
+    setAnim({ phase: "lift", t0: performance.now(), outcome: L.outcome, hung: L.call.asset > 0, capsule: before.capsules.find((c) => c.active && c.id === L.capsuleId) });
     setTimeout(() => setAnim(idle()), L.outcome === HELD ? 2100 : 1000);
     if (L.outcome === HELD) sfx.win(); else if (L.outcome === SLIP) sfx.slip(); else sfx.miss();
     if (mine) { setResult({ last: L, mine }); void refresh(); }
@@ -84,6 +87,10 @@ export function useGame() {
     }
   }, [refresh, mention]);
   const { cab, offline } = useCabinet(onResult, droppedAt);
+  // The lift belongs to the pending drop, or it is an old one.
+  const lifted = useLift(), lift = cab?.pendingVrf && lifted?.nonce === cab.nonce ? lifted : null;
+  const liftRef = useRef(lift);
+  liftRef.current = lift;
   const cabRef = useRef(cab);
   cabRef.current = cab;
 
@@ -168,7 +175,7 @@ export function useGame() {
     const t = setInterval(async () => {
       const c = cabRef.current, at = chainNow();
       if (!c || Date.now() < next) return;
-      const stuck = c.pendingVrf && at > c.dropAt + 31;
+      const stuck = c.pendingVrf && at > c.dropAt + 31; // never true while a prize hangs: `dropAt` is set when it lands
       const expired = c.turnOwner !== NO_TURN && !c.pendingVrf && at > c.turnExpiresAt + 8;
       if (!stuck && !expired) return;
       next = Date.now() + 5000 + Math.random() * 2000;
@@ -180,6 +187,33 @@ export function useGame() {
     }, 1000);
     return () => clearInterval(t);
   }, [actor, log, refresh]);
+
+  // ───── A lift: the scheduler feeds it prices. Land a finished one, and step in if the scheduler goes quiet ─────
+  useEffect(() => {
+    if (!actor) return;
+    let next = 0, outAt = 0;
+    const t = setInterval(async () => {
+      const l = liftRef.current, c = cabRef.current;
+      if (l?.status !== LIFT.OUT) outAt = 0; else outAt ||= Date.now();
+      if (!l || !c || Date.now() < next) return;
+      const mine = c.turnOwner === meRef.current;
+      const land = l.status === LIFT.OUT && (mine || Date.now() - outAt > 4000);
+      const quiet = (l.status === LIFT.WAIT || l.status === LIFT.LIVE) && chainNow() > Math.max(l.openedAt + LIFT.DELAY, l.priceAt) + QUIET_SECS;
+      if (!land && !quiet) return;
+      next = Date.now() + (land ? 2500 : 1000);
+      try {
+        const i = land ? await ix.landLift(actor.publicKey, new PublicKey(c.turnOwner), Math.floor(Math.random() * 256)) : await ix.tickLift();
+        log(land ? (mine ? "Land the prize, refill by VRF" : "Land another player's lift") : "Read the next price", await send(await erFor(actor), [i], actor, 400_000), true);
+      } catch { /* somebody else sent it first */ }
+    }, 250);
+    return () => clearInterval(t);
+  }, [actor, log]);
+  // Hear the price: a tick up or down for every step of a lift.
+  const heardGrip = useRef(0);
+  useEffect(() => {
+    if (lift && lift.status === LIFT.LIVE && lift.steps > 1 && lift.grip !== heardGrip.current) sfx.tick(lift.grip / LIFT.FULL);
+    heardGrip.current = lift?.grip ?? 0;
+  }, [lift]);
 
   // ───── Face-offs: results, and plays that are owed ─────
   const faces = useArena((f) => {
@@ -298,10 +332,6 @@ export function useGame() {
     sfx.clink();
   });
   const cancelFace = (id: number) => act("Withdrawing", async (a, w) => { log("Withdraw face-off, play returned", await send(await erFor(a), [await ix.cancelFace(a.publicKey, w, id)], a), true); });
-  const callMarket = (asset: number, side: number) => act("Placing your call", async (a, w) => {
-    log(`Call ${side > 0 ? "long" : "short"} ${SYMBOLS[asset]}`, await send(await erFor(a), [await ix.callMarket(a.publicKey, w, asset, side)], a), true);
-    sfx.clink();
-  });
   const drop = () => {
     if (!canControl) return;
     return act("Dropping", async (a, w) => {
@@ -310,8 +340,16 @@ export function useGame() {
       droppedAt.current = performance.now();
       setAnim({ phase: "drop", t0: performance.now() });
       sfx.servo();
-      try { log("Drop claw, request the roll", await send(await erFor(a), [await ix.dropClaw(a.publicKey, w, Math.floor(Math.random() * 256))], a, 400_000), true); }
-      catch (e) { setAnim(idle()); throw e; }
+      const er = await erFor(a).catch((e) => { setAnim(idle()); throw e; });
+      const roll = async () => log("Drop claw, request the roll", await send(er, [await ix.dropClaw(a.publicKey, w, Math.floor(Math.random() * 256))], a, 400_000), true);
+      try {
+        if (cab && range && predict(cab, claw, range).capsule === null) await roll(); // nothing below: a plain miss
+        else log(`Lift: ${pick.side > 0 ? "long" : "short"} ${SYMBOLS[pick.asset]}`, await send(er, [await ix.liftClaw(a.publicKey, w, pick.asset, pick.side)], a, 400_000), true);
+      } catch (e) {
+        // The capsule moved out from under the claw while we dropped.
+        if (/NothingToLift|0x1791|"Custom":6033/.test(String((e as Error)?.message))) await roll().catch((x) => { setAnim(idle()); throw x; });
+        else { setAnim(idle()); throw e; }
+      }
       // The result can land before this confirmation: only move on from the drop itself.
       setAnim((x) => (x.phase === "drop" ? { phase: "hold", t0: performance.now() } : x));
       sfx.drumroll();
@@ -375,8 +413,8 @@ export function useGame() {
 
   return {
     player, cab, offline, claw, anim, view, setView, range, busy, error, setError, needsSol, toast, steps, result, setResult, proof, latency, now, vec,
-    stage, myTurn, queuePos, turnLeft, canControl, spent, claimable: !player.delegated && !!profile?.pending.some((v) => v > 0n),
-    faces, openFace, joinFace, cancelFace, leaveQueue, playAsGuest, deposit, join, callMarket, drop, trade, cashOut, claimAll: () => run("Claiming", claim),
+    stage, lift, pick, setPick, myTurn, queuePos, turnLeft, canControl, spent, claimable: !player.delegated && !!profile?.pending.some((v) => v > 0n),
+    faces, openFace, joinFace, cancelFace, leaveQueue, playAsGuest, deposit, join, drop, trade, cashOut, claimAll: () => run("Claiming", claim),
   };
 }
 export type Game = ReturnType<typeof useGame>;
