@@ -16,6 +16,7 @@
 | Prices come from the on-chain oracle, pinned and fresh | `market.rs` `read_price` | `tests/invariants.ts`: wrong feed and look-alike account are refused. Staleness: unit tests in `market.rs` |
 | One call per turn, so a losing call cannot be reopened | `play.rs` `call_market` | `tests/invariants.ts`: `CallAlreadyOpen` |
 | Only the VRF can resolve a drop, once | `play.rs` `vrf_grip_callback`: caller, pending flag and nonce | `npx tsx tests/forged_callback.ts`: refused even with a forged signature |
+| The market matters inside a 25-second turn | `market.rs` `boost_bps` | `npm run moves`: the middle 18-second SOL move is worth about 10 points of grip. [Results](docs/MOVES.md) |
 | The odds are fixed before the roll exists | `play.rs` `drop_core` stores `drop_boost_bps` | Compare the drop event with `last` on the cabinet |
 | The machine refills itself | `stock.rs` `refill`, called by the callback | Win a capsule: the callback that pays you also refills the slot. If the vault cannot cover a new prize, the slot stays empty |
 | A prize is shown only if the vault can pay it | `stock.rs` `place` and `free_units` | `tests/invariants.ts`: inventory against winnings and open capsules |
@@ -55,9 +56,16 @@ solana program dump -u devnet 8jhHEtXr1tyKVHp6LAz4ynrjQuJBSuqKqPSCTPNtZUsF oncha
 # 11159b88d2c8531e5c01284c3df8ae8757c353f27af1a9f69e402f6c3d8c6845
 ```
 
+## What is checked where
+
+- **The randomness** is checked on chain. MagicBlock's VRF program delivers the roll, and our callback accepts it only from that program.
+- **The result** is checked in your browser too. The Proof tab recomputes boost, grip and outcome from the inputs stored on chain. It does not re-check the VRF proof itself.
+- **The callback transaction** is hidden by the TEE, because it opens the dark pool. Its result is public on the cabinet account.
+
 ## What we do not claim
 
 - It is on devnet with demo tokens. There is no mainnet deployment and no real-money play.
 - There has been no external audit.
 - The operator can upgrade the program and can pull the cabinet back to Solana for recovery. That recovery step also ends the privacy of the capsules sealed at that moment.
+- The operator chose the first prizes in the cabinet, sealed ones included, under the same value caps. Every refill since is drawn by the VRF.
 - Rollup transactions need an explorer pointed at the MagicBlock endpoint. The links in the app do that for you.

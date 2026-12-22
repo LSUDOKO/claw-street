@@ -79,5 +79,7 @@ The rollup's own scheduler calls it every 5 seconds (`schedule_crank`). Any clie
 
 - If an oracle feed is older than 20 seconds, calls, drops and trades are refused. A turn that runs out this way costs its credit.
 - A VRF request that never returns can be cancelled by anyone after 30 seconds. The credit is refunded.
+- The first stocking of the empty cabinet is done by the authority (`open_floor`), under the same value caps and solvency rule. After that, every prize comes from the VRF.
+- The machine serves one player at a time. Others queue, 16 at most, and watch.
 - The authority key can undelegate the cabinet for recovery, which publishes the sealed capsules of that moment, and can upgrade the program.
 - All assets are demo tokens on devnet. The program has not been audited.
