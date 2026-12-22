@@ -67,7 +67,9 @@ On the left, SOL rose 0.129% during the call, which added the full 15 points: ai
 4. **Drop.** The program closes your call at the live price, adds the move to your aim, and asks the VRF for a roll. Roll under your grip and you hold the capsule.
 5. **Own it.** The capsule's dSOL, dBTC or dETH is yours. Trade between assets at the oracle price, or cash out everything with one signature.
 
-Holding on longer gives your call more room to run, but the clock is 25 seconds and the market can turn. Aim is skill, timing is judgement, and the last roll is luck you can verify.
+Holding on longer gives your call more room to run, but the clock is 25 seconds and the market can turn. Aim is skill, reading the market is judgement, and the last roll comes from the VRF, not from us.
+
+**Does the market really matter in 25 seconds?** Yes. Over about three hours of one-second prices, the middle 18-second move in SOL was worth 10.5 points of grip, and a third of the moves reached the 15-point cap ([measured moves](docs/MOVES.md), `npm run moves`). In simulation, the call changes the result of about 1 drop in 12. After each drop, the result card shows the grip you needed without your call, and says so when the call won or cost you the grab.
 
 ## Deployed on Solana devnet
 
@@ -95,7 +97,7 @@ Holding on longer gives your call more room to run, but the clock is 25 seconds 
 | | Up-or-down prediction game | Online claw machine | **Claw Street** |
 |---|---|---|---|
 | What the market does | sets the payout | nothing | **changes your grip while you aim** |
-| What decides the result | the price alone | settings you cannot see | **aim + timing + a verifiable roll** |
+| What decides the result | the price alone | settings you cannot see | **aim + timing + a VRF roll** |
 | What you win | a multiplier | a fixed prize | **a position you can hold or trade** |
 | Who restocks it | not applicable | an operator | **the program, from its own randomness** |
 
@@ -112,9 +114,9 @@ Holding on longer gives your call more room to run, but the clock is 25 seconds 
 
 | What the player feels | What makes it possible |
 |---|---|
-| The claw answers instantly, with no popups | Ephemeral Rollup transactions signed by a session key |
+| The claw follows your hand, with no popups and no fees | Ephemeral Rollup transactions signed by a session key. The app draws each step at once and the rollup confirms it |
 | Grip follows the live market | Pricing Oracle feeds read by the program inside the rollup |
-| A roll nobody can fake | VRF callback, [normally back in under a second](docs/ROUNDS.md) |
+| A roll nobody can fake | VRF callback, back after 176 ms and 321 ms in [the two timed rounds](docs/ROUNDS.md) |
 | Capsules nobody can peek into | A private permission inside the TEE rollup |
 | The machine moves on its own | The rollup's scheduler calling a permissionless heartbeat |
 | Winnings reach the wallet with one signature | Commit, undelegate and a Magic Action payout on Solana |
@@ -168,13 +170,16 @@ Accounts, formulas, solvency and known limits: [docs/ARCHITECTURE.md](docs/ARCHI
 
 ## The economics
 
-A play costs 1 dUSDC. Open capsules are filled with $0.50 to $0.95 of an asset. Sealed ones average about $1.01 and can hold $20.
+A play costs 1 dUSDC. Open capsules are filled with $0.50 to $0.95 of an asset. Sealed ones average about $1.01 and can hold $20 ([full odds](docs/EV.md#what-sealed-capsules-hold)).
 
 | Player, 100,000 simulated turns each | Grabs | Return per dollar played |
 |---|---|---|
-| Beginner, no call | 33.2% | 26.8% |
-| Skilled aim, no call | 67.4% | 67.7% |
-| Perfect aim, always-right call | 88.8% | 89.7% |
+| Beginner, no call | 33.1% | 27.0% |
+| Skilled aim, no call | 67.4% | 68.2% |
+| Skilled aim, coin-flip call | 67.3% | 67.5% |
+| Perfect aim, always-right call | 88.7% | 89.3% |
+
+Guessing the market gains nothing. Reading it does.
 
 The rest, plus a 0.5% trading spread, funds the vault. Method and full table: [docs/EV.md](docs/EV.md).
 
@@ -196,6 +201,7 @@ git clone https://github.com/LSUDOKO/claw-street && cd claw-street
 npm ci && npm test                 # shared math vectors
 cargo test -p claw-street --lib    # program unit tests
 npm run ev                         # payout simulation
+npm run moves                      # real price moves over one call
 
 cd app && npm ci && npm run dev    # web app against the live devnet cabinet
 ```
@@ -223,7 +229,8 @@ To deploy your own cabinet, build the program with `cargo build-sbf --arch v3`, 
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Accounts, turn flow, solvency, privacy, limits |
 | [docs/INVARIANTS.md](docs/INVARIANTS.md) | Latest devnet security run |
 | [docs/ROUNDS.md](docs/ROUNDS.md) | Real rounds with explorer links |
-| [docs/EV.md](docs/EV.md) | Payout simulation |
+| [docs/EV.md](docs/EV.md) | Payout simulation and sealed-capsule odds |
+| [docs/MOVES.md](docs/MOVES.md) | How far prices move during a call |
 
 ## Status
 
