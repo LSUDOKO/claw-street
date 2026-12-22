@@ -11,12 +11,12 @@ import HowTo from "./HowTo";
 import ResultCard from "./ResultCard";
 import Ticket from "./Ticket";
 
-/** Round 3 of the guest session in docs/ROUNDS.md: label, signature, on the rollup. */
+/** Round 37 in docs/ROUNDS.md, held only because of the call: label, signature, on the rollup. */
 const REAL_ROUND: [string, string, boolean][] = [
-  ["call", "q3mQGm8UZ6hMt3yWRV7gAiR1ogYwc8MYixbJo17qvQSMHBCfGD1kdo9CQch1QWWBEcS4EcS6Q9smKV9qYoqa9QA", true],
-  ["drop", "5TnfW5L6qfr6nWvXcsQZb9Jrkzu5aX2FeaYcbJJuKhoVqHKxfDDtsBz13ynkQgKP5hoR6g4ZJLF1KxdHbB69HFLT", true],
-  ["trade", "bceGTvC5THfkC5oUsLnmhnUq3DR4WnU6GnqBC1VrAKV2QDEknNQEDxoBujhs5ALj8SxqvyWKM13mKUa5XsGZdUi", true],
-  ["payout on Solana", "JuibNvHe9XByQRBQpLBQeEuTjHwQVurAsZMC71QdfPau8Hw2aWL8MMJru3rSsT4x5WxfCn2CviNs5xdKbp7ANBn", false],
+  ["call", "4kiw6AwYSEY1ZvWVFLVpTxdtcB5jG5fWodNEqLMbMVEmkeNbeS3di2K9pn37Dr5ZeYSQgg5WfhaZGrnZHCUWbwHH", true],
+  ["drop", "4R8fFVyequFawe7RCyKQ2TirAGvpadFC8rYCeSpMWUHNzfmBqi52UAb238Kg5j3GnBoNNNXRUCbyNhBRKA9beoeC", true],
+  ["trade", "5GvL7hBnRcg4h1rpgt74N9FJ4i8eKoqy5ZAzxvNxTfJP5FdNjoYZVgFUP2UZjxqfDyqERurc5jJXpwyC3U49PNVk", true],
+  ["payout on Solana", "4kq1z7gJZLmXRXBXsFYwSPDJfE5cEtnGcUetCb2JmYwZQNsYEyULuaffrvPGELkxhZPrxgJJRodTJNJ7k6dKYjDr", false],
 ];
 
 const GO = "btn btn-go min-h-14 text-xl";
@@ -91,7 +91,7 @@ function Intro({ game }: { game: Game }) {
           )) : <p>No Solana wallet found in this browser. Playing as guest works everywhere.</p>}
         </div>
       ) : <button className="min-h-11 self-center underline" onClick={() => setOpen(true)}>Connect a wallet instead</button>}
-      <p className="text-xs text-mute short:hidden">A real round on chain: {REAL_ROUND.map(([label, sig, er]) => <a key={label} className="ml-1.5 inline-block py-1 text-chalk underline" href={explorerTx(sig, er)} target="_blank" rel="noreferrer">{label}</a>)}</p>
+      <p className="text-xs text-mute short:hidden">A grab the market won, on chain: {REAL_ROUND.map(([label, sig, er]) => <a key={label} className="ml-1.5 inline-block py-1 text-chalk underline" href={explorerTx(sig, er)} target="_blank" rel="noreferrer">{label}</a>)}</p>
     </div>
   );
 }
