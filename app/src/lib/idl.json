@@ -262,45 +262,6 @@
       ]
     },
     {
-      "name": "call_market",
-      "discriminator": [
-        31,
-        4,
-        248,
-        27,
-        2,
-        7,
-        221,
-        157
-      ],
-      "accounts": [
-        {
-          "name": "signer",
-          "signer": true
-        },
-        {
-          "name": "profile"
-        },
-        {
-          "name": "cabinet",
-          "writable": true
-        },
-        {
-          "name": "feed"
-        }
-      ],
-      "args": [
-        {
-          "name": "asset",
-          "type": "u8"
-        },
-        {
-          "name": "side",
-          "type": "i8"
-        }
-      ]
-    },
-    {
       "name": "cancel_faceoff",
       "discriminator": [
         165,
@@ -1161,6 +1122,180 @@
       "args": []
     },
     {
+      "name": "delegate_lift",
+      "discriminator": [
+        198,
+        128,
+        244,
+        187,
+        181,
+        97,
+        40,
+        209
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "buffer_lift",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  117,
+                  102,
+                  102,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "lift"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                114,
+                241,
+                191,
+                72,
+                64,
+                108,
+                89,
+                45,
+                205,
+                197,
+                0,
+                252,
+                56,
+                60,
+                67,
+                156,
+                222,
+                173,
+                45,
+                210,
+                227,
+                15,
+                61,
+                229,
+                94,
+                4,
+                253,
+                41,
+                42,
+                72,
+                58,
+                254
+              ]
+            }
+          }
+        },
+        {
+          "name": "delegation_record_lift",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  108,
+                  101,
+                  103,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "lift"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "delegation_program"
+            }
+          }
+        },
+        {
+          "name": "delegation_metadata_lift",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  108,
+                  101,
+                  103,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110,
+                  45,
+                  109,
+                  101,
+                  116,
+                  97,
+                  100,
+                  97,
+                  116,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "lift"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "delegation_program"
+            }
+          }
+        },
+        {
+          "name": "lift",
+          "writable": true
+        },
+        {
+          "name": "owner_program",
+          "address": "8jhHEtXr1tyKVHp6LAz4ynrjQuJBSuqKqPSCTPNtZUsF"
+        },
+        {
+          "name": "delegation_program",
+          "address": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "delegate_player",
       "discriminator": [
         235,
@@ -1711,6 +1846,41 @@
       ]
     },
     {
+      "name": "init_lift",
+      "discriminator": [
+        238,
+        116,
+        235,
+        144,
+        168,
+        137,
+        35,
+        51
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "lift",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "init_player",
       "discriminator": [
         114,
@@ -1807,6 +1977,82 @@
       "args": []
     },
     {
+      "name": "land_lift",
+      "discriminator": [
+        248,
+        5,
+        153,
+        14,
+        114,
+        14,
+        117,
+        155
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "profile"
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "cabinet",
+          "writable": true
+        },
+        {
+          "name": "lift",
+          "writable": true
+        },
+        {
+          "name": "oracle_queue",
+          "writable": true
+        },
+        {
+          "name": "program_identity",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  100,
+                  101,
+                  110,
+                  116,
+                  105,
+                  116,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "vrf_program",
+          "address": "Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz"
+        },
+        {
+          "name": "slot_hashes",
+          "address": "SysvarS1otHashes111111111111111111111111111"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "client_seed",
+          "type": "u8"
+        }
+      ]
+    },
+    {
       "name": "leave_queue",
       "discriminator": [
         95,
@@ -1833,6 +2079,58 @@
         }
       ],
       "args": []
+    },
+    {
+      "name": "lift_claw",
+      "discriminator": [
+        222,
+        134,
+        207,
+        117,
+        139,
+        200,
+        107,
+        117
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "profile"
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "cabinet",
+          "writable": true
+        },
+        {
+          "name": "lift",
+          "writable": true
+        },
+        {
+          "name": "sol_feed"
+        },
+        {
+          "name": "btc_feed"
+        },
+        {
+          "name": "eth_feed"
+        }
+      ],
+      "args": [
+        {
+          "name": "asset",
+          "type": "u8"
+        },
+        {
+          "name": "side",
+          "type": "i8"
+        }
+      ]
     },
     {
       "name": "move_claw",
@@ -2216,6 +2514,67 @@
       ]
     },
     {
+      "name": "schedule_lift",
+      "discriminator": [
+        40,
+        100,
+        5,
+        215,
+        116,
+        136,
+        169,
+        159
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "cabinet",
+          "writable": true
+        },
+        {
+          "name": "lift",
+          "writable": true
+        },
+        {
+          "name": "sol_feed"
+        },
+        {
+          "name": "btc_feed"
+        },
+        {
+          "name": "eth_feed"
+        },
+        {
+          "name": "magic_program",
+          "address": "Magic11111111111111111111111111111111111111"
+        },
+        {
+          "name": "program",
+          "address": "8jhHEtXr1tyKVHp6LAz4ynrjQuJBSuqKqPSCTPNtZUsF"
+        }
+      ],
+      "args": [
+        {
+          "name": "interval_ms",
+          "type": "i64"
+        },
+        {
+          "name": "iterations",
+          "type": "i64"
+        }
+      ]
+    },
+    {
       "name": "seal_dark_pool",
       "discriminator": [
         152,
@@ -2466,6 +2825,42 @@
       "args": []
     },
     {
+      "name": "tick_lift",
+      "discriminator": [
+        112,
+        6,
+        47,
+        24,
+        191,
+        237,
+        15,
+        113
+      ],
+      "accounts": [
+        {
+          "name": "config"
+        },
+        {
+          "name": "cabinet",
+          "writable": true
+        },
+        {
+          "name": "lift",
+          "writable": true
+        },
+        {
+          "name": "sol_feed"
+        },
+        {
+          "name": "btc_feed"
+        },
+        {
+          "name": "eth_feed"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "trade",
       "discriminator": [
         178,
@@ -2668,6 +3063,19 @@
       ]
     },
     {
+      "name": "Lift",
+      "discriminator": [
+        173,
+        121,
+        168,
+        195,
+        214,
+        168,
+        60,
+        210
+      ]
+    },
+    {
       "name": "PlayerProfile",
       "discriminator": [
         82,
@@ -2693,19 +3101,6 @@
         48,
         139,
         200
-      ]
-    },
-    {
-      "name": "CallOpened",
-      "discriminator": [
-        80,
-        97,
-        83,
-        218,
-        46,
-        113,
-        128,
-        51
       ]
     },
     {
@@ -2875,6 +3270,32 @@
         181,
         148,
         93
+      ]
+    },
+    {
+      "name": "LiftStarted",
+      "discriminator": [
+        251,
+        45,
+        25,
+        140,
+        134,
+        5,
+        221,
+        10
+      ]
+    },
+    {
+      "name": "LiftStep",
+      "discriminator": [
+        166,
+        174,
+        114,
+        220,
+        9,
+        235,
+        77,
+        38
       ]
     },
     {
@@ -3121,6 +3542,11 @@
       "code": 6032,
       "name": "FaceOffGone",
       "msg": "That face-off is no longer open"
+    },
+    {
+      "code": 6033,
+      "name": "NothingToLift",
+      "msg": "No capsule under the claw, or no lift to land"
     }
   ],
   "types": [
@@ -3558,7 +3984,7 @@
     {
       "name": "Call",
       "docs": [
-        "The player's open market call. One per turn; `asset == 0` means no call."
+        "The trade a lift hangs on. `asset == 0` means the drop was a plain roll."
       ],
       "type": {
         "kind": "struct",
@@ -3577,44 +4003,13 @@
           {
             "name": "entry",
             "docs": [
-              "Oracle price locked when the call was opened (USD x 1e8)."
+              "Oracle price the trade started from (USD x 1e8)."
             ],
             "type": "u64"
           },
           {
             "name": "opened_at",
             "type": "i64"
-          }
-        ]
-      }
-    },
-    {
-      "name": "CallOpened",
-      "docs": [
-        "A player locked an oracle price and took a side."
-      ],
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "player",
-            "type": "pubkey"
-          },
-          {
-            "name": "round",
-            "type": "u64"
-          },
-          {
-            "name": "asset",
-            "type": "u8"
-          },
-          {
-            "name": "side",
-            "type": "i8"
-          },
-          {
-            "name": "entry",
-            "type": "u64"
           }
         ]
       }
@@ -4216,7 +4611,7 @@
           {
             "name": "grip_bps",
             "docs": [
-              "Final grip: aim plus market boost."
+              "Final grip: aim plus what the market added or took."
             ],
             "type": "u16"
           },
@@ -4270,6 +4665,167 @@
           {
             "name": "ts",
             "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Lift",
+      "docs": [
+        "The capsule hanging from the claw. One per cabinet, public, delegated to the ER."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "cabinet_id",
+            "type": "u8"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "status",
+            "type": "u8"
+          },
+          {
+            "name": "asset",
+            "type": "u8"
+          },
+          {
+            "name": "side",
+            "docs": [
+              "+1 long, -1 short."
+            ],
+            "type": "i8"
+          },
+          {
+            "name": "nonce",
+            "docs": [
+              "The drop this lift belongs to (`CabinetState::vrf_nonce`)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "opened_at",
+            "type": "i64"
+          },
+          {
+            "name": "entry",
+            "type": "u64"
+          },
+          {
+            "name": "entry_at",
+            "type": "i64"
+          },
+          {
+            "name": "price",
+            "docs": [
+              "Last price used, and when the oracle published it."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "price_at",
+            "type": "i64"
+          },
+          {
+            "name": "start",
+            "docs": [
+              "Grip from aim, and grip now, in millionths."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "grip",
+            "type": "u32"
+          },
+          {
+            "name": "steps",
+            "type": "u32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LiftStarted",
+      "docs": [
+        "A capsule was grabbed and the player went long or short. `grip_bps` comes from aim."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "player",
+            "type": "pubkey"
+          },
+          {
+            "name": "round",
+            "type": "u64"
+          },
+          {
+            "name": "nonce",
+            "type": "u64"
+          },
+          {
+            "name": "capsule_id",
+            "type": "u16"
+          },
+          {
+            "name": "x",
+            "type": "i32"
+          },
+          {
+            "name": "z",
+            "type": "i32"
+          },
+          {
+            "name": "align_err_bps",
+            "type": "u16"
+          },
+          {
+            "name": "grip_bps",
+            "type": "u16"
+          },
+          {
+            "name": "asset",
+            "type": "u8"
+          },
+          {
+            "name": "side",
+            "type": "i8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LiftStep",
+      "docs": [
+        "One oracle price and the grip after it, in millionths. The first one is the entry."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "nonce",
+            "type": "u64"
+          },
+          {
+            "name": "price",
+            "type": "u64"
+          },
+          {
+            "name": "at",
+            "type": "i64"
+          },
+          {
+            "name": "grip",
+            "type": "u32"
+          },
+          {
+            "name": "status",
+            "type": "u8"
           }
         ]
       }

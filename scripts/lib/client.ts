@@ -5,9 +5,10 @@ import { Keypair, PublicKey, SystemProgram, LAMPORTS_PER_SOL, Connection } from 
 import { createAssociatedTokenAccountIdempotentInstruction, getAssociatedTokenAddressSync, getAccount, TOKEN_PROGRAM_ID, ASSOCIATED_TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import { GetCommitmentSignature } from "@magicblock-labs/ephemeral-rollups-sdk";
 import {
-  base, program, erConn, sendTx, sleep, configPda, cabinetPda, arenaPda, vaultPda, playerPda, faucetPda,
+  base, program, erConn, sendTx, sleep, configPda, cabinetPda, arenaPda, liftPda, vaultPda, playerPda, faucetPda,
   FEEDS, allFeeds, VRF_EPHEMERAL_QUEUE, MAGIC_PROGRAM, MAGIC_CONTEXT, PROGRAM_ID,
 } from "./common.ts";
+import { LIFT } from "./math.ts";
 
 const BN = anchor.BN;
 export const MINT_KEYS = ["dUSDC", "dSOL", "dBTC", "dETH"] as const;
@@ -125,10 +126,36 @@ export class Player {
     await Promise.all(sends);
     return sends.length;
   }
-  /** Long (+1) or short (-1) SOL (1), BTC (2) or ETH (3): locks the oracle price for this turn. */
-  async call(asset: number, side: 1 | -1, signer: Keypair = this.session, feed = FEEDS[asset]) {
-    const ix = await this.pe.methods.callMarket(asset, side).accountsPartial({ signer: signer.publicKey, profile: this.profile, cabinet: cabinetPda(), feed }).instruction();
-    return this.rec("call_market", await sendTx(signer === this.session ? this.erS : this.er, [ix], [signer]), "er");
+  /** Close the claw on the capsule below and go long (+1) or short (-1) on SOL (1), BTC (2) or ETH (3). */
+  async lift(asset: number, side: 1 | -1, signer: Keypair = this.session, feeds: any = allFeeds) {
+    const ix = await this.pe.methods.liftClaw(asset, side).accountsPartial({ signer: signer.publicKey, profile: this.profile, config: configPda(), cabinet: cabinetPda(), lift: liftPda(), ...feeds }).instruction();
+    return this.rec("lift_claw", await sendTx(signer === this.session ? this.erS : this.er, [ix], [signer], { cu: 400_000 }), "er");
+  }
+  async liftState() { return this.pe.account.lift.fetch(liftPda()); }
+  async tickLift() {
+    const ix = await this.pe.methods.tickLift().accountsPartial({ config: configPda(), cabinet: cabinetPda(), lift: liftPda(), ...allFeeds }).instruction();
+    return this.rec("tick_lift", await sendTx(this.erS, [ix], [this.session]), "er");
+  }
+  /** Ask the VRF to land a finished lift. Anyone may send it for any player. */
+  async land(owner = this.profile, seed = Math.floor(Math.random() * 256)) {
+    const ix = await this.pe.methods.landLift(seed).accountsPartial({ signer: this.session.publicKey, profile: owner, config: configPda(), cabinet: cabinetPda(), lift: liftPda(), oracleQueue: VRF_EPHEMERAL_QUEUE }).instruction();
+    return this.rec("land_lift", await sendTx(this.erS, [ix], [this.session], { cu: 400_000 }), "er");
+  }
+  /** Wait while the rollup's scheduler feeds the lift its prices. This sends no tick of its own. */
+  async waitLift(nonce: number, timeoutMs = 50_000) {
+    for (const t0 = Date.now(); Date.now() - t0 < timeoutMs; await sleep(250)) {
+      const l = await this.liftState();
+      if (Number(l.nonce) === nonce && l.status >= LIFT.OUT) return l;
+    }
+    throw new Error("the scheduler never finished the lift");
+  }
+  /** One whole lift: grab, wait for the price to decide, land it if it is still in the claw. */
+  async playLift(asset: number, side: 1 | -1) {
+    const start = await this.lift(asset, side), cab = await this.cabinet();
+    const l = await this.waitLift(Number(cab.vrfNonce));
+    const land = l.status === LIFT.OUT ? await this.land() : null;
+    const { last, ms } = await this.waitResult(Number(cab.round));
+    return { start, land, last, ms, lift: l };
   }
   async drop(seed = Math.floor(Math.random() * 256), signer: Keypair = this.session) {
     const ix = await this.pe.methods.dropClaw(seed).accountsPartial({
