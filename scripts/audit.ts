@@ -108,6 +108,11 @@ for (let f = 0; f < 3; f++) {
       trades.push({ floor: f, sig: r.sig });
     }
   }
+  // Nothing left out: the program numbers its turns, VRF requests and face-offs, so a hole in a series is a missing game.
+  for (const [what, rows, name, key] of [["turn", cab, "TurnStarted", "round"], ["drop", cab, "DropInitiated", "vrf_nonce"], ["face-off", arena, "FaceOffOpened", "id"]] as const) {
+    const seen = new Set(rows.flatMap((r) => r.ev.filter((e) => e.name === name).map((e) => Number(e.data[key])))), last = Math.max(0, ...seen);
+    for (let i = 1; i <= last; i++) check(`No ${what} is missing from the numbered series`, seen.has(i), `${FLOORS[f]} ${what} ${i}`);
+  }
   const open = new Map<number, any>(), owed = new Map<string, number>(), owe = (k: string, n: number) => owed.set(k, (owed.get(k) ?? 0) + n);
   for (const r of arena) for (const { name, data: d } of r.ev) {
     if (name === "FaceOffOpened") open.set(d.id, { floor: f, id: d.id, asset: d.asset, side: d.side, house: d.house, a: d.player, matched: d.house ? r.t : 0 });
@@ -141,6 +146,8 @@ const iso = (t: number) => new Date(t * 1000).toISOString().slice(0, 16).replace
 const real = drops.filter((d) => d.asset), abs = real.map((d) => Math.abs(d.boost)).sort((a, b) => a - b), settled = duels.filter((d) => d.outcome !== VOID), house = settled.filter((d) => d.house), hw = house.filter((d) => d.outcome === A_WINS).length;
 if (SCAN) {
 fs.writeFileSync(INDEX, JSON.stringify(Object.fromEntries(tags.map(([tag], i) => [tag, logs[i].filter((r) => !r.err && r.ev.length).map((r) => r.sig)]))));
+const GAMES = new Set(["DropInitiated", "Traded", "FaceOffOpened", "FaceOffStarted", "FaceOffDone"]);
+fs.writeFileSync(path.join(ROOT, "docs/evidence/games.json"), JSON.stringify(Object.fromEntries(tags.map(([tag], i) => [tag, logs[i].filter((r) => !r.err && r.ev.some((e) => GAMES.has(e.name))).map((r) => r.sig)])), null, 1)); // for scripts/verify.py
 fs.writeFileSync(EVIDENCE, JSON.stringify({ at: new Date().toISOString(), rollup: ER_URL, transactions: total, checks: Object.fromEntries([...checks].map(([k, c]) => [k, { checked: c.n, failed: c.bad }])), clocks, drops, duels, trades }, null, 1));
 fs.writeFileSync(path.join(ROOT, "docs/AUDIT.md"), `# Every game, replayed
 
@@ -175,7 +182,7 @@ ${settled.slice(-25).reverse().map((d) => `| ${d.id} | ${FLOORS[d.floor]} | ${AS
 - **Independent players.** Nearly all of these games were played by us and our test browsers during the build.
 - **The oracle.** The prices are what MagicBlock's feed said at that moment. The audit does not compare them with an exchange.
 
-To see the checks fail, run \`npm run audit -- --tamper\`: it changes five numbers in the fetched records and has to report each one.
+A second verifier in plain Python, \`python3 scripts/verify.py\`, shares no code with this one and works the same results out again. To see the checks fail, run \`npm run audit -- --tamper\`: it changes five numbers in the fetched records and has to report each one.
 
 Raw data: [\`evidence/audit.json\`](evidence/audit.json). The transactions themselves: [\`evidence/transactions.json\`](evidence/transactions.json).
 `);

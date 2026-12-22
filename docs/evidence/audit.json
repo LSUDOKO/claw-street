@@ -1,38 +1,38 @@
 {
- "at": "2026-12-22T11:53:05.000Z",
+ "at": "2026-12-22T12:15:36.205Z",
  "rollup": "https://devnet-tee.magicblock.app",
- "transactions": 24198,
+ "transactions": 29146,
  "checks": {
   "A turn opens one call at most": {
-   "checked": 75,
+   "checked": 82,
    "failed": []
   },
   "Each claw step is at most 80 grid units each way": {
-   "checked": 1722,
+   "checked": 1792,
    "failed": []
   },
   "The price move of a drop recomputes from its entry and exit": {
-   "checked": 70,
+   "checked": 77,
    "failed": []
   },
   "The grip added or taken recomputes from that move": {
-   "checked": 70,
+   "checked": 77,
    "failed": []
   },
   "The entry price is the one locked by the call transaction": {
-   "checked": 68,
+   "checked": 75,
    "failed": []
   },
   "The claw drops where its last step left it": {
-   "checked": 62,
+   "checked": 68,
    "failed": []
   },
   "The drop comes from the player whose turn it is, before the clock runs out": {
-   "checked": 70,
+   "checked": 77,
    "failed": []
   },
   "No VRF request number is used twice": {
-   "checked": 70,
+   "checked": 77,
    "failed": []
   },
   "Each trade pays the oracle price less 0.5%, to the unit": {
@@ -40,23 +40,35 @@
    "failed": []
   },
   "Each floor tilt recomputes from the SOL price of the tilt before it": {
-   "checked": 1265,
+   "checked": 1422,
+   "failed": []
+  },
+  "No turn is missing from the numbered series": {
+   "checked": 89,
+   "failed": []
+  },
+  "No drop is missing from the numbered series": {
+   "checked": 77,
+   "failed": []
+  },
+  "No face-off is missing from the numbered series": {
+   "checked": 22,
    "failed": []
   },
   "The entry price was published 2 to 8 seconds after both sides were in": {
-   "checked": 13,
+   "checked": 18,
    "failed": []
   },
   "The winner of a face-off recomputes from its two prices": {
-   "checked": 13,
+   "checked": 18,
    "failed": []
   },
   "The exit price came 20 to 26 seconds after the entry price": {
-   "checked": 13,
+   "checked": 18,
    "failed": []
   },
   "Every payout is exactly what that player was owed, once": {
-   "checked": 13,
+   "checked": 15,
    "failed": []
   },
   "A drop without a call carries no price and no boost": {
@@ -68,9 +80,9 @@
   {
    "floor": 0,
    "what": "Face-off clock, every second",
-   "n": 5159,
+   "n": 6496,
    "from": 1797934176,
-   "to": 1797940374,
+   "to": 1797941711,
    "gap": 2,
    "stops": [
     {
@@ -84,9 +96,9 @@
   {
    "floor": 0,
    "what": "Heartbeat, every 5 seconds",
-   "n": 3177,
+   "n": 3444,
    "from": 1797923349,
-   "to": 1797940374,
+   "to": 1797941709,
    "gap": 6,
    "stops": [
     {
@@ -100,9 +112,9 @@
   {
    "floor": 1,
    "what": "Face-off clock, every second",
-   "n": 5084,
+   "n": 6422,
    "from": 1797934165,
-   "to": 1797940374,
+   "to": 1797941712,
    "gap": 2,
    "stops": [
     {
@@ -116,9 +128,9 @@
   {
    "floor": 1,
    "what": "Heartbeat, every 5 seconds",
-   "n": 1680,
+   "n": 1948,
    "from": 1797930832,
-   "to": 1797940370,
+   "to": 1797941710,
    "gap": 6,
    "stops": [
     {
@@ -132,9 +144,9 @@
   {
    "floor": 2,
    "what": "Face-off clock, every second",
-   "n": 5069,
+   "n": 6407,
    "from": 1797934183,
-   "to": 1797940374,
+   "to": 1797941712,
    "gap": 2,
    "stops": [
     {
@@ -148,9 +160,9 @@
   {
    "floor": 2,
    "what": "Heartbeat, every 5 seconds",
-   "n": 1662,
+   "n": 1929,
    "from": 1797930934,
-   "to": 1797940374,
+   "to": 1797941709,
    "gap": 6,
    "stops": [
     {
@@ -762,6 +774,19 @@
    "align": 10000
   },
   {
+   "floor": 0,
+   "sig": "4jmMDg44JJ42itHJKRuNS7KTXZFknBKXcVSez4k4Zk7Bt1bFiJb78XkppVVA5t6ZKZG5VtANTW4mh75L7BXSvdyi",
+   "t": 1797941646,
+   "round": 57,
+   "asset": 1,
+   "side": 1,
+   "entry": "5738400632",
+   "exit": "5738851077",
+   "ppm": 78,
+   "boost": 234,
+   "align": 10000
+  },
+  {
    "floor": 1,
    "sig": "25eHYgxLEJ1CWYgp4XKmUUWPeS5WBgCEoG21GU5Du13dfpHzyD9aNhcAZCAz95bpPPms2EhLhVPfULijp4CVBLJG",
    "t": 1797931142,
@@ -931,6 +956,71 @@
    "align": 3666
   },
   {
+   "floor": 1,
+   "sig": "xjCUSoF7XALcFxvRTciGb3uyVXesV4JjnthhicKsnhovTWocWb5KDA4JoiJyGK8Q5wqoXiP3xBKVwQUTuD8FbKF",
+   "t": 1797940567,
+   "round": 15,
+   "asset": 1,
+   "side": 1,
+   "entry": "5747062815",
+   "exit": "5746730890",
+   "ppm": -57,
+   "boost": -171,
+   "align": 3000
+  },
+  {
+   "floor": 1,
+   "sig": "4c4RbKPb7EKEcAe6aLGbAZXmF13u7DfPNpEZDCMJhQtsFTMcnbLfngNeQE1YJsG7Tctzvtm9TVimDzzRfVnUUeWt",
+   "t": 1797940590,
+   "round": 16,
+   "asset": 1,
+   "side": 1,
+   "entry": "5746682102",
+   "exit": "5745666325",
+   "ppm": -176,
+   "boost": -528,
+   "align": 7272
+  },
+  {
+   "floor": 1,
+   "sig": "3UNizDPFX3wRTB3we9zFGR6YFCjyxMM7nN5Qnq45Ph62bRT7CwYR4NbHF1Rzgw4K66UBa4pdoJPwwZxXL5gmSGno",
+   "t": 1797940651,
+   "round": 17,
+   "asset": 1,
+   "side": 1,
+   "entry": "5735138310",
+   "exit": "5736137115",
+   "ppm": 174,
+   "boost": 522,
+   "align": 10000
+  },
+  {
+   "floor": 1,
+   "sig": "2CqX3dAgK35rzWhhzZp9TnvfBhw62C8uxj1E8CSX8Qn2N8vCNs2bopAVubSA1nEPLsgc15ghS9J4f1wjmL1j6CKy",
+   "t": 1797940667,
+   "round": 18,
+   "asset": 1,
+   "side": 1,
+   "entry": "5736887462",
+   "exit": "5737312088",
+   "ppm": 74,
+   "boost": 222,
+   "align": 10000
+  },
+  {
+   "floor": 1,
+   "sig": "4o4rxMMtcyKc98419m977qxZGDyvZC8X8Zb1WvcuyR9kiuc9v2sMv2YqFYgdvfmP3NjSQdD66vX4cX3ZxYAHjNRw",
+   "t": 1797940680,
+   "round": 19,
+   "asset": 1,
+   "side": 1,
+   "entry": "5737770605",
+   "exit": "5736867858",
+   "ppm": -157,
+   "boost": -471,
+   "align": 3333
+  },
+  {
    "floor": 2,
    "sig": "51kwJUfKJXYHbw9TkymrpstgoTyaNiSKMyuz2sFKTF5EZTkUgHLvfaG6L2e21u8xMduigxoo3UEkoNFKgHVZa6F1",
    "t": 1797931204,
@@ -1072,6 +1162,19 @@
    "ppm": 0,
    "boost": 0,
    "align": 10000
+  },
+  {
+   "floor": 2,
+   "sig": "Y3P23D6NHaxA2ZQtoi5FnDgLxBW7DL23j538kXVyN28kTfY6vc7NFJrxeiujaqmDF6qWMrPso9XThfNuq5xMjv9",
+   "t": 1797940571,
+   "round": 13,
+   "asset": 1,
+   "side": 1,
+   "entry": "5747184780",
+   "exit": "5746930330",
+   "ppm": -44,
+   "boost": -132,
+   "align": 3666
   }
  ],
  "duels": [
@@ -1275,6 +1378,97 @@
    "outcome": 1,
    "doneAt": 1797939235,
    "sig": "5Ps5PKpUQQkG4iQTpzwgCUci5FDDwxje3LKXVdhKdedCCzKz8SvbiXsa3CUJfoKpRE27LcfMvz6Sc1wqtNbSiufb",
+   "by2": "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce"
+  },
+  {
+   "floor": 1,
+   "id": 13,
+   "asset": 1,
+   "side": 1,
+   "house": true,
+   "a": "AaMSr1853BKAdn2LANqgrovNNKMB3KsMHj6w6UaaJgbt",
+   "matched": 1797940596,
+   "entry": "5745126360",
+   "entryAt": 1797940599,
+   "by": "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce",
+   "exit": "5737692767",
+   "ppm": -1293,
+   "outcome": 2,
+   "doneAt": 1797940620,
+   "sig": "7szWiy7QPitVrynsv3b7odxqe412zJUEW84WbKrEhJ2sMATUbKwMMZEyT7mvEm9RboxAxeKuMVVhkSAD2cPXUqm",
+   "by2": "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce"
+  },
+  {
+   "floor": 1,
+   "id": 14,
+   "asset": 1,
+   "side": 1,
+   "house": true,
+   "a": "G2F6AyxsfiV67pGVaMyetkQ3CyRcUtrZ2aR3BUp6Dja2",
+   "matched": 1797940686,
+   "entry": "5734085399",
+   "entryAt": 1797940688,
+   "by": "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce",
+   "exit": "5733728161",
+   "ppm": -62,
+   "outcome": 2,
+   "doneAt": 1797940708,
+   "sig": "KT9yraKm9C5S5czWD4kxaioCxJnDSb2JZPjsCYxRmZuYidVRUqkqmjLKzw5BGAD5bwf2Q1vsD439sJEG2ZsmPrP",
+   "by2": "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce"
+  },
+  {
+   "floor": 1,
+   "id": 15,
+   "asset": 1,
+   "side": -1,
+   "house": true,
+   "a": "G2F6AyxsfiV67pGVaMyetkQ3CyRcUtrZ2aR3BUp6Dja2",
+   "matched": 1797940713,
+   "entry": "5730684149",
+   "entryAt": 1797940715,
+   "by": "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce",
+   "exit": "5730187834",
+   "ppm": -86,
+   "outcome": 2,
+   "doneAt": 1797940735,
+   "sig": "3U6VCaqodAfSt6F2p61QCQYUTzmv5UTdcvfsPqESyj7AXGJfQkyyPQ6aaz94U39aTP2gLqzMXw1ZKZfddxsCELCh",
+   "by2": "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce"
+  },
+  {
+   "floor": 1,
+   "id": 17,
+   "asset": 1,
+   "side": 1,
+   "house": false,
+   "a": "7TBv3DCsAXDB7qxJk1X7Z9uc9pfdrjQPzcrpMLfF5jLc",
+   "matched": 1797941640,
+   "b": "CChxUEUDTJi32TNsQHVN3YbEZxKXbkJR3x3CfUJRehGA",
+   "entry": "5738390996",
+   "entryAt": 1797941643,
+   "by": "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce",
+   "exit": "5740832842",
+   "ppm": 425,
+   "outcome": 1,
+   "doneAt": 1797941663,
+   "sig": "3hThKo9RQPFga2RRukMzno3fJNd14vDHLTgWfgLhKqRoQurqvfsLribi9rPwFhFf5Wc2jaz71TUYSftqikZ4jsTU",
+   "by2": "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce"
+  },
+  {
+   "floor": 1,
+   "id": 18,
+   "asset": 1,
+   "side": 1,
+   "house": true,
+   "a": "7TBv3DCsAXDB7qxJk1X7Z9uc9pfdrjQPzcrpMLfF5jLc",
+   "matched": 1797941667,
+   "entry": "5739942789",
+   "entryAt": 1797941669,
+   "by": "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce",
+   "exit": "5737340396",
+   "ppm": -453,
+   "outcome": 2,
+   "doneAt": 1797941689,
+   "sig": "2jSpU6UCPHwzs5zoX6Cjf6j2GtE4AuFLa5syJkm2E2rLYS7AxU1Zn3jhhx2TQvMK8RjQehYaiq9ZmDpMwdYBBy3Z",
    "by2": "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce"
   },
   {
