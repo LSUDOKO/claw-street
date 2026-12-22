@@ -115,7 +115,7 @@ export default function Game() {
       <dialog ref={help} onClick={(e) => { if (e.target === help.current) help.current.close(); }} className="panel m-auto w-[min(440px,calc(100vw-24px))] p-5 text-chalk">
         <h2 className="display title-stroke mb-3 text-3xl">How it works</h2>
         <HowTo />
-        <p className="mt-3 text-mute">Aim sets your starting grip. After that no dice are rolled: every second the oracle price moves the grip, up if your trade is winning and down if it is losing. 100% wins the prize, 0% drops it. Nothing decided after 30 seconds? Then the VRF rolls once against the grip you have left.</p>
+        <p className="mt-3 text-mute">Aim sets your starting grip. After that, every second a new oracle price moves the grip: up when it moves your way, down when it moves against you. Late moves count for more. 100% wins the prize, 0% drops it. Nothing decided after 30 seconds? Then the VRF rolls once against the grip you have left.</p>
         <p className="mt-2 text-mute">On Floors 1 and 2, perfect aim starts you at 80%. In the Pit it starts you at 40%, so you need the market more. Pit turns last 60 seconds and cost 0.6 dUSDC. When SOL moves 0.03%, the floor can tilt and slide every capsule.</p>
         <p className="mt-2 text-mute">In a face-off you stake one play against another player on the other side of the same price. After 20 seconds the price alone decides, and the winner takes both plays.</p>
         <p className="mt-2 text-mute">Sealed capsules hide a prize worth between $0.35 and $20 until someone wins them.</p>
