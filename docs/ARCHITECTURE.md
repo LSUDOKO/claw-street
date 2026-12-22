@@ -81,6 +81,6 @@ The rollup's own scheduler calls it every 5 seconds (`schedule_crank`). Any clie
 - A VRF request that never returns can be cancelled by anyone after 30 seconds. The credit is refunded.
 - The first stocking of the empty cabinet is done by the authority (`open_floor`), under the same value caps and solvency rule. After that, every prize comes from the VRF.
 - A trade keeps $20 per sealed capsule in reserve, priced at the latest oracle reading. If an asset has risen since a $20 capsule was sealed, that reserve is short by the size of the rise. `place` checks the exact amounts when a prize goes on the floor.
-- The machine serves one player at a time. Others queue, 16 at most, and watch.
+- Each machine serves one player at a time. Others queue, 16 at most, and watch. Three machines are open, and each new one is only a config account and its vault. Credits and winnings belong to the floor where they were bought or won.
 - The authority key can undelegate the cabinet for recovery, which publishes the sealed capsules of that moment, and can upgrade the program.
 - All assets are demo tokens on devnet. The program has not been audited.

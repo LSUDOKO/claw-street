@@ -4,7 +4,7 @@
 
 1. Open https://claw-street.adoranto737.workers.dev and press **Play as guest**. It creates a devnet wallet in your browser and funds it.
 2. Join, call LONG or SHORT, and watch the market half of your grip move with the price.
-3. Aim at a capsule and drop. The result card shows aim, market move, roll and grip.
+3. Aim at a capsule. The drop button shows your live chance. Drop. The result card shows aim, market move, roll and grip.
 4. Won something? Trade half of it, then cash out.
 5. Open the **Proof** tab. Every action is there with its explorer link. Rollup links open Solana Explorer against the MagicBlock endpoint, so Explorer asks you to connect to an unknown RPC server first. Press **Connect** to see the transaction.
 
@@ -17,6 +17,7 @@
 | One call per turn, so a losing call cannot be reopened | `play.rs` `call_market` | `tests/invariants.ts`: `CallAlreadyOpen` |
 | Only the VRF can resolve a drop, once | `play.rs` `vrf_grip_callback`: caller, pending flag and nonce | `npx tsx tests/forged_callback.ts`: refused even with a forged signature |
 | The market matters inside a 25-second turn | `market.rs` `boost_bps` | [Rounds 31 to 38](docs/ROUNDS.md): 7 to 15 points each time, and round 37 was held only because of the call. `npm run moves` samples [real price moves](docs/MOVES.md) |
+| In the Pit the call decides far more, with no program change | `CabinetConfig` fields `grip_max_bps`, `grip_min_bps`, `turn_secs`, `play_price` | Open [the Pit](https://claw-street.adoranto737.workers.dev/?floor=3), or read its [config](https://explorer.solana.com/address/5waGyGEA1upkGLPAi4besHc8s4r5wPVVgXbq7EsbBAY9?cluster=devnet): 4000, 1000, 60, 600000 |
 | The odds are fixed before the roll exists | `play.rs` `drop_core` stores `drop_boost_bps` | Compare the drop event with `last` on the cabinet |
 | The machine refills itself | `stock.rs` `refill`, called by the callback | Win a capsule: the callback that pays you also refills the slot. If the vault cannot cover a new prize, the slot stays empty |
 | A prize is shown only if the vault can pay it | `stock.rs` `place` and `free_units` | `tests/invariants.ts`: inventory against winnings and open capsules |

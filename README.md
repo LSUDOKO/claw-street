@@ -29,7 +29,7 @@ Call the market. Work the claw. Own what you grab.</p>
 
 Go long or short on SOL, BTC or ETH. While you aim, the live price move becomes your grip. Drop at the right moment and the claw holds. The prize is a position you own: watch it move, trade it for something else, or send it to your wallet.
 
-There is one shared machine on Solana devnet. Every call, step, drop and trade is a transaction, and the odds of each drop are fixed on chain before the random roll exists.
+There are three live machines on Solana devnet, all run by the same program, and everyone at a machine shares it. Every call, step, drop and trade is a transaction, and the odds of each drop are fixed on chain before the random roll exists.
 
 **Try it in a minute:** open [the site](https://claw-street.adoranto737.workers.dev) and press *Play as guest*. No wallet, no signup. Everything uses demo tokens with no real value.
 
@@ -71,15 +71,34 @@ Holding on longer gives your call more room to run, but the clock is 25 seconds 
 
 **Does the market really matter in 25 seconds?** Yes, and it cuts both ways. We played eight rounds in a row, each holding the call for about ten seconds, and [published all of them](docs/ROUNDS.md): the call moved grip by 7 to 15 points every time, five times for the player and three times against. In round 37 it decided the result: the [roll was 82.5](https://explorer.solana.com/tx/4R8fFVyequFawe7RCyKQ2TirAGvpadFC8rYCeSpMWUHNzfmBqi52UAb238Kg5j3GnBoNNNXRUCbyNhBRKA9beoeC?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app), aim alone gave 80.0, and the call lifted grip to 87.1. After each drop, the result card shows the grip you needed without your call and says so when the call won or cost you the grab. For a longer sample, see [three hours of price moves](docs/MOVES.md) from Binance.
 
+## Three floors, one program
+
+The rules of a machine live in its config account, so new machines need no new code. Three are open now, and three people can play at the same moment:
+
+| | [Floor 1](https://claw-street.adoranto737.workers.dev) and [Floor 2](https://claw-street.adoranto737.workers.dev/?floor=2) | [The Pit](https://claw-street.adoranto737.workers.dev/?floor=3) |
+|---|---|---|
+| Best grip from aim alone | 80% | **40%** |
+| Best grip with a right call | 95% | **55%** |
+| Same aim with a wrong call | 65% | **25%** |
+| Turn | 25 seconds | 60 seconds |
+| Price of a play | 1 dUSDC | 0.6 dUSDC |
+| Good for | learning the claw | **reading the market** |
+
+These are the extremes, with the full 15 points added or taken away. In the Pit, reading the market right can give more than twice the chance of reading it wrong. Each floor has its own vault, queue, sealed capsules and heartbeat. If someone is at your machine, the app points you to a free one.
+
+While you play, the drop button shows your live chance, and the line above the clock shows what your call has done to it, for example *38% to 43%*.
+
 ## Deployed on Solana devnet
 
 | What | Address |
 |---|---|
 | **Claw Street program** (Rust, Anchor 1.0.2) | [`8jhHEtXr1tyKVHp6LAz4ynrjQuJBSuqKqPSCTPNtZUsF`](https://explorer.solana.com/address/8jhHEtXr1tyKVHp6LAz4ynrjQuJBSuqKqPSCTPNtZUsF?cluster=devnet) |
-| Live cabinet | [`HqmqrfoxsXGCQMBTHiHFjyW1WkLaP784nRQsewB4iA1o`](https://explorer.solana.com/address/HqmqrfoxsXGCQMBTHiHFjyW1WkLaP784nRQsewB4iA1o?cluster=devnet) |
-| Cabinet config | [`EsV6XGivNB7sKYJ9DLuKmQZnXQ8jZiVEUMnZ989euSpg`](https://explorer.solana.com/address/EsV6XGivNB7sKYJ9DLuKmQZnXQ8jZiVEUMnZ989euSpg?cluster=devnet) |
-| Dark pool (sealed prizes) | [`73W53oHtr7CExzcJNoMYsW4DZkMaEdxLWKL8EbBcZiBk`](https://explorer.solana.com/address/73W53oHtr7CExzcJNoMYsW4DZkMaEdxLWKL8EbBcZiBk?cluster=devnet) |
-| Prize vault | [`CpMrSPVf4s1zR9pxKCj4bWcCDJa2xao6HUYrX81S2DZo`](https://explorer.solana.com/address/CpMrSPVf4s1zR9pxKCj4bWcCDJa2xao6HUYrX81S2DZo?cluster=devnet) |
+| Floor 1 cabinet | [`HqmqrfoxsXGCQMBTHiHFjyW1WkLaP784nRQsewB4iA1o`](https://explorer.solana.com/address/HqmqrfoxsXGCQMBTHiHFjyW1WkLaP784nRQsewB4iA1o?cluster=devnet) |
+| Floor 2 cabinet | [`9VBXrPsYRP7wjsHzSU8rFmBAgdhafp62fG433a2YT9Jn`](https://explorer.solana.com/address/9VBXrPsYRP7wjsHzSU8rFmBAgdhafp62fG433a2YT9Jn?cluster=devnet) |
+| The Pit cabinet | [`25Zpr5AbQtaysvQMJjN94SnDUDwqF9hEF8n3TTJcKDM8`](https://explorer.solana.com/address/25Zpr5AbQtaysvQMJjN94SnDUDwqF9hEF8n3TTJcKDM8?cluster=devnet) |
+| Floor 1 config | [`EsV6XGivNB7sKYJ9DLuKmQZnXQ8jZiVEUMnZ989euSpg`](https://explorer.solana.com/address/EsV6XGivNB7sKYJ9DLuKmQZnXQ8jZiVEUMnZ989euSpg?cluster=devnet) |
+| Floor 1 dark pool (sealed prizes) | [`73W53oHtr7CExzcJNoMYsW4DZkMaEdxLWKL8EbBcZiBk`](https://explorer.solana.com/address/73W53oHtr7CExzcJNoMYsW4DZkMaEdxLWKL8EbBcZiBk?cluster=devnet) |
+| Floor 1 prize vault | [`CpMrSPVf4s1zR9pxKCj4bWcCDJa2xao6HUYrX81S2DZo`](https://explorer.solana.com/address/CpMrSPVf4s1zR9pxKCj4bWcCDJa2xao6HUYrX81S2DZo?cluster=devnet) |
 | Prize mints | [dSOL](https://explorer.solana.com/address/74Gxcttw1a6r1LFg49aRqcZDuzd3VpXfXH5ssB5eP4sv?cluster=devnet) · [dBTC](https://explorer.solana.com/address/4KKkJnGmiKebGM5ucaJJrbzpwR1mjmz92dx46S7ZeNhN?cluster=devnet) · [dETH](https://explorer.solana.com/address/4TTEaERWb3rWWgsxXVyXBtzsbcpupMxr4CKk5v8ivhj1?cluster=devnet) · [dUSDC](https://explorer.solana.com/address/8SFWySiVtr7SpXJ4nJiekkzezySCJHwxjpM1AhiRPrft?cluster=devnet) |
 
 **Two transactions that prove the integration**
@@ -103,6 +122,7 @@ Holding on longer gives your call more room to run, but the clock is 25 seconds 
 
 ## Technical depth
 
+- **Rules are data.** Aim odds, turn length and price are read from each cabinet's config account. The Pit was opened on the program already deployed, with no upgrade.
 - **One drop, three jobs.** `drop_claw` verifies three live oracle feeds, turns the price move into grip, and requests randomness in a single rollup transaction.
 - **The machine restocks itself.** The VRF callback that pays a winner also fills the empty slot, sized in dollars from the oracle prices taken at the drop. There is no restocking server.
 - **It cannot promise what it does not hold.** A capsule reaches the floor only when the vault already covers every prize won and every prize on display.
@@ -114,14 +134,14 @@ Holding on longer gives your call more room to run, but the clock is 25 seconds 
 
 | What the player feels | What makes it possible |
 |---|---|
-| The claw follows your hand, with no popups and no fees | Ephemeral Rollup transactions signed by a session key. The app draws each step at once and the rollup confirms it |
+| The claw follows your hand, with no popups and no fees | Ephemeral Rollup transactions signed by a session key. The app draws each step at once and the rollup confirms it. Moves averaged 376 ms and 181 ms in our last two turns on the public site |
 | Grip follows the live market | Pricing Oracle feeds read by the program inside the rollup |
 | A roll nobody can fake | VRF callback, back in 0.2 to 1.7 seconds over [ten timed rounds](docs/ROUNDS.md), half of them under 0.4 |
 | Capsules nobody can peek into | A private permission inside the TEE rollup |
 | The machine moves on its own | The rollup's scheduler calling a permissionless heartbeat |
 | Winnings reach the wallet with one signature | Commit, undelegate and a Magic Action payout on Solana |
 
-Take the rollup away and the game stops working. Reading prices, moving and rolling many times inside a 25-second turn needs fast, free transactions on shared state that still settles to Solana.
+Take the rollup away and the game stops working. Reading prices, moving and rolling many times inside one short turn needs fast, free transactions on shared state that still settles to Solana.
 
 ## MagicBlock integration at a glance
 
@@ -170,14 +190,14 @@ Accounts, formulas, solvency and known limits: [docs/ARCHITECTURE.md](docs/ARCHI
 
 ## The economics
 
-A play costs 1 dUSDC. Open capsules are filled with $0.50 to $0.95 of an asset. Sealed ones average about $1.01 and can hold $20 ([full odds](docs/EV.md#what-sealed-capsules-hold)).
+A play costs 1 dUSDC on Floors 1 and 2 and 0.6 in the Pit. Open capsules are filled with $0.50 to $0.95 of an asset. Sealed ones average about $1.01 and can hold $20 ([full odds](docs/EV.md#what-sealed-capsules-hold)).
 
-| Player, 100,000 simulated turns each | Grabs | Return per dollar played |
-|---|---|---|
-| Beginner, no call | 33.1% | 27.0% |
-| Skilled aim, no call | 67.4% | 68.2% |
-| Skilled aim, coin-flip call | 67.3% | 67.5% |
-| Perfect aim, always-right call | 88.7% | 89.3% |
+| 100,000 simulated turns each | Floors 1 and 2: grabs | Return per dollar | The Pit: grabs | Return per dollar |
+|---|---|---|---|---|
+| Beginner, no call | 33.4% | 27.3% | 15.3% | 20.6% |
+| Skilled aim, no call | 67.1% | 67.5% | 33.3% | 56.5% |
+| Skilled aim, coin-flip call | 67.3% | 67.6% | 33.3% | 55.5% |
+| Perfect aim, always-right call | 88.8% | 89.5% | 48.4% | 81.4% |
 
 Guessing the market gains nothing. Reading it does.
 
@@ -212,7 +232,7 @@ Play a full round from the terminal, with your own funded devnet key:
 WALLET=keys/me.json npm run round
 ```
 
-To deploy your own cabinet, build the program with `cargo build-sbf --arch v3`, deploy it, then run `npm run setup && npm run export`.
+To deploy your own cabinet, build the program with `cargo build-sbf --arch v3`, deploy it, then run `npm run setup && npm run export`. `CABINET_ID` picks the floor, and its rules are at the top of [`setup_devnet.ts`](scripts/setup_devnet.ts).
 
 ## Repository
 
