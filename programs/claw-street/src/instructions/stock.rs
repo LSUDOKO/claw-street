@@ -117,6 +117,7 @@ pub fn open_floor(ctx: Context<OpenFloor>, specs: Vec<SlotSpec>) -> Result<()> {
     let now = Clock::get()?.unix_timestamp;
     let a = ctx.accounts;
     require!(a.dark.sealed, ClawError::NotSealed);
+    require!(a.cabinet.active_count() == 0, ClawError::NoFreeSlot);
     a.cabinet.marks = [
         PRICE_ONE,
         market::read_price(&a.sol_feed, 1, now)?,
@@ -157,14 +158,14 @@ pub struct OpenFloor<'info> {
 
 // ───────────────────────── sync_inventory (ER, permissionless) ─────────────────────────
 /// Record vault + claimed per mint. That sum never falls when prizes are paid out (the vault drops by
-/// exactly what `total_claimed` gains), so a cached value can only be too low, never too high.
+/// exactly what `total_claimed` gains). A clone of L1 state can be mid-update, so this always takes the
+/// latest reading and never a maximum: a wrong reading is corrected by the next sync.
 pub fn sync_inventory(ctx: Context<SyncInventory>) -> Result<()> {
     let a = ctx.accounts;
     let v = [a.vault0.amount, a.vault1.amount, a.vault2.amount, a.vault3.amount];
     for m in 0..NUM_MINTS {
         let total = v[m].checked_add(a.config.total_claimed[m]).ok_or(ClawError::Overflow)?;
-        // A clone of L1 state can be mid-update; keep the highest value ever proven.
-        a.cabinet.inventory[m] = a.cabinet.inventory[m].max(total);
+        a.cabinet.inventory[m] = total;
     }
     emit!(InventorySynced { inventory: a.cabinet.inventory });
     Ok(())
