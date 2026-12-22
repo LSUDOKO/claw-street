@@ -5,6 +5,7 @@ use crate::market;
 use crate::math::{self, Geo};
 use crate::state::*;
 use anchor_lang::prelude::*;
+use solana_instructions_sysvar as instructions;
 use ephemeral_rollups_sdk::anchor::{commit, vrf};
 use ephemeral_rollups_sdk::ephem::{FoldableIntentBuilder, MagicIntentBundleBuilder};
 use ephemeral_rollups_sdk::vrf::{
@@ -239,6 +240,7 @@ fn drop_core(
                 SerializableAccountMeta { pubkey: cab.key(), is_signer: false, is_writable: true },
                 SerializableAccountMeta { pubkey: profile.key(), is_signer: false, is_writable: true },
                 SerializableAccountMeta { pubkey: dark, is_signer: false, is_writable: true },
+                SerializableAccountMeta { pubkey: instructions::ID, is_signer: false, is_writable: false },
             ]),
             callback_args: Some(nonce.to_le_bytes().to_vec()),
             ..Default::default()
@@ -277,6 +279,12 @@ pub struct DropClaw<'info> {
 // ───────────────────────── vrf_grip_callback (ER, VRF oracle only) ─────────────────────────
 
 pub fn vrf_grip_callback(ctx: Context<VrfGripCallback>, randomness: [u8; 32], nonce: u64) -> Result<()> {
+    // The identity signature alone is not enough: RPC simulation can skip signature checks, so anyone could
+    // simulate a forged callback and learn what a sealed capsule holds from what succeeds afterwards.
+    // The runtime sets the top-level program, and the VRF program only gets here with a valid proof.
+    let ixs = &ctx.accounts.instructions;
+    let top = instructions::load_instruction_at_checked(instructions::load_current_index_checked(ixs)? as usize, ixs)?;
+    require_keys_eq!(top.program_id, mbvrf::consts::VRF_PROGRAM_ID, ClawError::Unauthorized);
     let now = Clock::get()?.unix_timestamp;
     let cfg = &ctx.accounts.config;
     let cab = &mut ctx.accounts.cabinet;
@@ -403,6 +411,9 @@ pub struct VrfGripCallback<'info> {
     pub profile: Box<Account<'info, PlayerProfile>>,
     #[account(mut, seeds = [SEED_DARK, &[config.cabinet_id]], bump = dark.bump)]
     pub dark: Box<Account<'info, DarkPool>>,
+    /// CHECK: instructions sysvar, address-checked
+    #[account(address = instructions::ID)]
+    pub instructions: UncheckedAccount<'info>,
 }
 
 // ───────────────────────── expire_turn (ER, permissionless) ─────────────────────────

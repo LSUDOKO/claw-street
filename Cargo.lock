@@ -606,6 +606,7 @@ dependencies = [
  "anchor-lang",
  "anchor-spl",
  "ephemeral-rollups-sdk",
+ "solana-instructions-sysvar 3.0.1",
 ]
 
 [[package]]
