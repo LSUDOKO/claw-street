@@ -17,7 +17,10 @@ function figure(what: string, text: string) {
 }
 figure("the audit", `**${lifts.length} lifts with ${num(lifts.reduce((n: number, l: any) => n + l.steps, 0))} price steps, ${drops.length} older drops, ${duels.length} face-offs and ${trades.length} trades** all match, out of ${num(audit.transactions)} transactions read`);
 const mean = (f: (l: any) => number) => lifts.reduce((n: number, l: any) => n + f(l), 0) / lifts.length;
-figure("the live odds", `${lifts.length} lifts, ${pct(mean((l) => l.start / 1e4))} average start, ${pct(mean((l) => l.grip / 1e6))} won`);
+const won = lifts.filter((l: any) => l.grip === 1e6).length, fell = lifts.filter((l: any) => l.grip === 0).length;
+figure("the live odds", `${lifts.length} lifts, ${pct(mean((l) => l.start / 1e4))} average start: ${won} reached 100% (${pct(won / lifts.length)}), ${fell} fell to 0%, ${lifts.length - won - fell} ran out of time`);
+const against = lifts.filter((l: any) => (l.grip === 1e6 || l.grip === 0) && (Number(l.exit) > Number(l.entry)) === (l.side > 0) !== (l.grip > 0)).length;
+figure("late moves", `In ${against} of the ${lifts.length} live lifts so far`);
 const ticks = clocks.filter((c: any) => /^(Face-off|Lift)/.test(c.what));
 figure("the clocks", `${num(ticks.reduce((n: number, c: any) => n + c.n, 0))} lift and face-off ticks, never more than ${Math.max(...ticks.map((c: any) => c.gap))} seconds apart while they ran`);
 
