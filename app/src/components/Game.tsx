@@ -52,7 +52,7 @@ export default function Game() {
         </nav>
       </header>
 
-      <main className="grid min-h-0 flex-1 gap-3 p-3 max-lg:flex max-lg:flex-col max-lg:gap-2 max-lg:p-2 lg:grid-cols-[340px_minmax(0,1fr)_340px]">
+      <main className="grid min-h-0 flex-1 gap-3 p-3 max-lg:flex max-lg:flex-col max-lg:gap-2 max-lg:p-2 lg:grid-cols-[270px_minmax(0,1fr)_270px] xl:grid-cols-[340px_minmax(0,1fr)_340px]">
         <div className={`scroll max-lg:order-2 max-lg:shrink-0 max-lg:max-h-[58%] lg:min-h-0 ${on("floor")}`}><Desk game={game} /></div>
 
         <div className={`flex min-h-0 flex-col gap-3 max-lg:order-1 max-lg:flex-1 ${on("floor")}`}>
@@ -100,7 +100,7 @@ export default function Game() {
       <dialog ref={help} onClick={(e) => { if (e.target === help.current) help.current.close(); }} className="panel m-auto w-[min(440px,calc(100vw-24px))] p-5 text-chalk">
         <h2 className="display mb-3 text-4xl">How it works</h2>
         <HowTo />
-        <p className="mt-3 text-mute">Grip is your aim plus your trade. The market can move it 15 points either way. When SOL moves 0.03%, the floor tilts and every capsule slides.</p>
+        <p className="mt-3 text-mute">Grip is your aim plus your trade. The market can move it 15 points either way. When SOL moves 0.03%, the floor can tilt and slide every capsule.</p>
         <p className="mt-2 text-mute">Sealed capsules hide a prize worth between $0.35 and $20 until someone wins them.</p>
         <p className="mt-2 text-mute">Everything runs on Solana devnet with demo tokens. Nothing here has real value.</p>
         <button className="btn btn-go mt-4 w-full" onClick={() => help.current?.close()}>Got it</button>

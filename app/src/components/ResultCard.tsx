@@ -30,7 +30,7 @@ export default function ResultCard({ game, result }: { game: Game; result: Outco
           <span className="leading-tight">{amountOf(L.mintIdx, L.amount)}<br /><span className="font-normal text-ink2">{usd(L.usd)} at the grab{L.kind === SEALED ? ", from a sealed capsule" : ""}</span></span>
         </p>
       ) : (
-        <p className="mt-3">{L.outcome === SLIP ? "The claw touched it but lost the grip. The capsule slid toward the chute and is easier for whoever goes next." : "The claw closed on air. Line the ring up with a capsule before you drop."}</p>
+        <p className="mt-3">{L.outcome === SLIP ? "The claw touched it but lost the grip. The capsule slid closer to the chute, so line it up again." : "The claw closed on air. Line the ring up with a capsule before you drop."}</p>
       )}
       {L.outcome !== MISS && (
         <div className="rule mt-3 pt-3 pb-5">
