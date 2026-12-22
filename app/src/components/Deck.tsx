@@ -28,7 +28,7 @@ export default function Deck({ game }: { game: Game }) {
 
   const live = !!cab && cab.turnOwner !== NO_TURN;
   const secs = Math.ceil(turnLeft);
-  const status = stage === "resolving" ? "Rolling" : stage === "turn" ? "Your turn" : live ? "Someone is playing" : "Claw is free";
+  const status = stage === "resolving" ? "Rolling" : stage === "turn" ? "Your turn" : game.myTurn ? "Time is up" : live ? "Someone is playing" : "Claw is free";
   return (
     <section aria-label="Claw controls" className="panel flex items-center justify-between gap-3 px-2 py-1.5 sm:px-3 xl:gap-6 xl:px-6">
       <Joystick vec={vec} disabled={!canControl} />

@@ -148,7 +148,8 @@ function Ready({ game }: { game: Game }) {
   const { player, result, stage, queuePos, cab, busy } = game;
   const credits = player.profile?.credits ?? 0;
   const queued = stage === "queued";
-  const occupied = !!cab && cab.turnOwner !== NO_TURN;
+  const ended = game.myTurn; // our clock ran out and the rollup has not cleared the turn yet
+  const occupied = !!cab && cab.turnOwner !== NO_TURN && !ended;
   const floors = useBusyFloors();
   const free = occupied && !queued ? FLOORS.find((f) => f.id !== FLOOR.id && floors[f.id] === false) : undefined;
   return (
@@ -159,10 +160,10 @@ function Ready({ game }: { game: Game }) {
         </Card>
       )}
       {credits > 0 || queued ? (
-        <button className={GO} disabled={!!busy || queued} onClick={() => void game.join()}>
-          {busy ?? (queued ? "Waiting for the claw" : result ? "Play again" : "Start my turn")}
+        <button className={GO} disabled={!!busy || queued || ended} onClick={() => void game.join()}>
+          {busy ?? (ended ? "Time is up" : queued ? "Waiting for the claw" : result ? "Play again" : "Start my turn")}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {!queued && !busy && <img src="/art/token.webp" alt="" className="h-7 w-auto" />}
+          {!queued && !busy && !ended && <img src="/art/token.webp" alt="" className="h-7 w-auto" />}
         </button>
       ) : (
         <button className={GO} disabled={!!busy} onClick={() => void game.cashOut()}>{busy ?? "Out of credits. Cash out to buy more"}</button>
