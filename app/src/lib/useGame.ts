@@ -181,7 +181,7 @@ export function useGame() {
   const faces = useArena((f) => {
     if (f.a !== meRef.current && f.b !== meRef.current) return;
     const mine = (f.a === meRef.current) === (f.outcome === FACE.A_WINS);
-    if (f.outcome === FACE.VOID) say({ text: f.entry > 0n && f.exit > 0n ? "A dead heat. Your play comes back." : "Nobody faced you in time. Your play comes back.", tone: "flat" });
+    if (f.outcome === FACE.VOID) say({ text: `${f.exit > 0n ? "A dead heat." : f.house || f.b !== PublicKey.default.toBase58() ? "The price came too late to be fair." : "Nobody faced you in time."} Your play comes back.`, tone: "flat" });
     else { say({ text: `${SYMBOLS[f.asset]} ${arrow(f.movePpm)} ${signed(f.movePpm / 1e4, 3)}%. ${mine ? "You won the face-off: two plays for you" : `${f.house ? "The house" : "Your rival"} takes your play`}.`, tone: mine ? "up" : "down" }); if (mine) sfx.win(); else sfx.slip(); }
   });
   const facesRef = useRef(faces);
@@ -314,8 +314,10 @@ export function useGame() {
   const cashOut = () => run("Cashing out", async () => {
     if (!signer) return;
     const w = signer.publicKey;
-    if (faces?.some((f) => (f.a === me || f.b === me) && (f.status !== FACE.DONE || f.doneAt > chainNow() - 3))) throw new Error("Your face-off is still running. Cash out when it ends.");
+    if (faces?.some((f) => (f.a === me || f.b === me) && f.status !== FACE.DONE)) throw new Error("Your face-off is still running. Cash out when it ends.");
     const er = await erFor(signer);
+    // Plays can only be credited while the session is open, so collect them before it closes.
+    if (faces?.some((f) => (f.a === me && f.owedA) || (f.b === me && f.owedB))) log("Collect the plays from your face-off", await send(er, [await ix.claimFace(w, w)], signer), true);
     const live = await er.getAccountInfo(playerPda(w));
     const won = (live ? decodeProfile(live.data).pending : []).flatMap((v, i) => (v > 0n ? [amountOf(i, v)] : []));
     if (won.length) {
