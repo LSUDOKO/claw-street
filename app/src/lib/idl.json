@@ -1,0 +1,3696 @@
+{
+  "address": "8jhHEtXr1tyKVHp6LAz4ynrjQuJBSuqKqPSCTPNtZUsF",
+  "metadata": {
+    "name": "claw_street",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Claw Street: a market-powered claw machine on MagicBlock Ephemeral Rollups"
+  },
+  "instructions": [
+    {
+      "name": "admin_undelegate",
+      "discriminator": [
+        65,
+        251,
+        115,
+        130,
+        115,
+        221,
+        64,
+        136
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "cabinet",
+          "writable": true
+        },
+        {
+          "name": "dark",
+          "writable": true
+        },
+        {
+          "name": "permission",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  101,
+                  114,
+                  109,
+                  105,
+                  115,
+                  115,
+                  105,
+                  111,
+                  110,
+                  58
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "dark"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                136,
+                161,
+                10,
+                196,
+                33,
+                152,
+                1,
+                214,
+                246,
+                106,
+                29,
+                60,
+                6,
+                152,
+                192,
+                102,
+                169,
+                175,
+                212,
+                217,
+                180,
+                252,
+                231,
+                71,
+                151,
+                141,
+                209,
+                5,
+                168,
+                212,
+                103,
+                82
+              ]
+            }
+          }
+        },
+        {
+          "name": "permission_program",
+          "address": "ACLseoPoyC3cBqoUtkbjZ4aDrkurZW86v19pXz2XQnp1"
+        },
+        {
+          "name": "ephemeral_vault",
+          "writable": true,
+          "address": "MagicVau1t999999999999999999999999999999999"
+        },
+        {
+          "name": "magic_program",
+          "address": "Magic11111111111111111111111111111111111111"
+        },
+        {
+          "name": "magic_context",
+          "writable": true,
+          "address": "MagicContext1111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "buy_credits",
+      "discriminator": [
+        14,
+        173,
+        58,
+        38,
+        248,
+        235,
+        115,
+        102
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "profile",
+          "writable": true
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "player_ata",
+          "writable": true
+        },
+        {
+          "name": "vault"
+        },
+        {
+          "name": "vault_ata",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "vault"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "n",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "name": "call_market",
+      "discriminator": [
+        31,
+        4,
+        248,
+        27,
+        2,
+        7,
+        221,
+        157
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "profile"
+        },
+        {
+          "name": "cabinet",
+          "writable": true
+        },
+        {
+          "name": "feed"
+        }
+      ],
+      "args": [
+        {
+          "name": "asset",
+          "type": "u8"
+        },
+        {
+          "name": "side",
+          "type": "i8"
+        }
+      ]
+    },
+    {
+      "name": "cash_out",
+      "discriminator": [
+        1,
+        110,
+        57,
+        58,
+        159,
+        157,
+        243,
+        192
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "profile",
+          "writable": true
+        },
+        {
+          "name": "magic_program",
+          "address": "Magic11111111111111111111111111111111111111"
+        },
+        {
+          "name": "magic_context",
+          "writable": true,
+          "address": "MagicContext1111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "cash_out_and_settle",
+      "discriminator": [
+        206,
+        173,
+        54,
+        35,
+        101,
+        38,
+        2,
+        34
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "profile",
+          "writable": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "cabinet"
+        },
+        {
+          "name": "vault"
+        },
+        {
+          "name": "program",
+          "address": "8jhHEtXr1tyKVHp6LAz4ynrjQuJBSuqKqPSCTPNtZUsF"
+        },
+        {
+          "name": "magic_program",
+          "address": "Magic11111111111111111111111111111111111111"
+        },
+        {
+          "name": "magic_context",
+          "writable": true,
+          "address": "MagicContext1111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "claim_prize",
+      "discriminator": [
+        157,
+        233,
+        139,
+        121,
+        246,
+        62,
+        234,
+        235
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true
+        },
+        {
+          "name": "profile",
+          "writable": true
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "vault"
+        },
+        {
+          "name": "vault_ata",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "vault"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "player_ata",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "authority"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "mint_idx",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "delegate_cabinet",
+      "discriminator": [
+        110,
+        39,
+        168,
+        233,
+        240,
+        219,
+        5,
+        54
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "buffer_cabinet",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  117,
+                  102,
+                  102,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "cabinet"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                114,
+                241,
+                191,
+                72,
+                64,
+                108,
+                89,
+                45,
+                205,
+                197,
+                0,
+                252,
+                56,
+                60,
+                67,
+                156,
+                222,
+                173,
+                45,
+                210,
+                227,
+                15,
+                61,
+                229,
+                94,
+                4,
+                253,
+                41,
+                42,
+                72,
+                58,
+                254
+              ]
+            }
+          }
+        },
+        {
+          "name": "delegation_record_cabinet",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  108,
+                  101,
+                  103,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "cabinet"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "delegation_program"
+            }
+          }
+        },
+        {
+          "name": "delegation_metadata_cabinet",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  108,
+                  101,
+                  103,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110,
+                  45,
+                  109,
+                  101,
+                  116,
+                  97,
+                  100,
+                  97,
+                  116,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "cabinet"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "delegation_program"
+            }
+          }
+        },
+        {
+          "name": "cabinet",
+          "writable": true
+        },
+        {
+          "name": "buffer_dark",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  117,
+                  102,
+                  102,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "dark"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                114,
+                241,
+                191,
+                72,
+                64,
+                108,
+                89,
+                45,
+                205,
+                197,
+                0,
+                252,
+                56,
+                60,
+                67,
+                156,
+                222,
+                173,
+                45,
+                210,
+                227,
+                15,
+                61,
+                229,
+                94,
+                4,
+                253,
+                41,
+                42,
+                72,
+                58,
+                254
+              ]
+            }
+          }
+        },
+        {
+          "name": "delegation_record_dark",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  108,
+                  101,
+                  103,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "dark"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "delegation_program"
+            }
+          }
+        },
+        {
+          "name": "delegation_metadata_dark",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  108,
+                  101,
+                  103,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110,
+                  45,
+                  109,
+                  101,
+                  116,
+                  97,
+                  100,
+                  97,
+                  116,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "dark"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "delegation_program"
+            }
+          }
+        },
+        {
+          "name": "dark",
+          "writable": true
+        },
+        {
+          "name": "owner_program",
+          "address": "8jhHEtXr1tyKVHp6LAz4ynrjQuJBSuqKqPSCTPNtZUsF"
+        },
+        {
+          "name": "delegation_program",
+          "address": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "delegate_player",
+      "discriminator": [
+        235,
+        159,
+        245,
+        102,
+        161,
+        199,
+        254,
+        89
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "buffer_profile",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  117,
+                  102,
+                  102,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "profile"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                114,
+                241,
+                191,
+                72,
+                64,
+                108,
+                89,
+                45,
+                205,
+                197,
+                0,
+                252,
+                56,
+                60,
+                67,
+                156,
+                222,
+                173,
+                45,
+                210,
+                227,
+                15,
+                61,
+                229,
+                94,
+                4,
+                253,
+                41,
+                42,
+                72,
+                58,
+                254
+              ]
+            }
+          }
+        },
+        {
+          "name": "delegation_record_profile",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  108,
+                  101,
+                  103,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "profile"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "delegation_program"
+            }
+          }
+        },
+        {
+          "name": "delegation_metadata_profile",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  108,
+                  101,
+                  103,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110,
+                  45,
+                  109,
+                  101,
+                  116,
+                  97,
+                  100,
+                  97,
+                  116,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "profile"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "delegation_program"
+            }
+          }
+        },
+        {
+          "name": "profile",
+          "writable": true
+        },
+        {
+          "name": "owner_program",
+          "address": "8jhHEtXr1tyKVHp6LAz4ynrjQuJBSuqKqPSCTPNtZUsF"
+        },
+        {
+          "name": "delegation_program",
+          "address": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "drop_claw",
+      "discriminator": [
+        176,
+        101,
+        112,
+        189,
+        15,
+        40,
+        96,
+        244
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "profile",
+          "writable": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "cabinet",
+          "writable": true
+        },
+        {
+          "name": "sol_feed"
+        },
+        {
+          "name": "btc_feed"
+        },
+        {
+          "name": "eth_feed"
+        },
+        {
+          "name": "oracle_queue",
+          "writable": true
+        },
+        {
+          "name": "program_identity",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  100,
+                  101,
+                  110,
+                  116,
+                  105,
+                  116,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "vrf_program",
+          "address": "Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz"
+        },
+        {
+          "name": "slot_hashes",
+          "address": "SysvarS1otHashes111111111111111111111111111"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "client_seed",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "expire_turn",
+      "discriminator": [
+        129,
+        137,
+        37,
+        125,
+        78,
+        220,
+        237,
+        28
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "cabinet",
+          "writable": true
+        },
+        {
+          "name": "profile",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "faucet",
+      "discriminator": [
+        0,
+        98,
+        59,
+        30,
+        144,
+        142,
+        113,
+        12
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "profile",
+          "writable": true
+        },
+        {
+          "name": "mint",
+          "writable": true
+        },
+        {
+          "name": "faucet_authority",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  97,
+                  117,
+                  99,
+                  101,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "player_ata",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "authority"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "heartbeat",
+      "discriminator": [
+        202,
+        104,
+        56,
+        6,
+        240,
+        170,
+        63,
+        134
+      ],
+      "accounts": [
+        {
+          "name": "config"
+        },
+        {
+          "name": "cabinet",
+          "writable": true
+        },
+        {
+          "name": "sol_feed"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "init_cabinet",
+      "discriminator": [
+        107,
+        31,
+        225,
+        247,
+        92,
+        193,
+        37,
+        135
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true
+        },
+        {
+          "name": "cabinet",
+          "writable": true
+        },
+        {
+          "name": "dark",
+          "writable": true
+        },
+        {
+          "name": "vault"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "cabinet_id",
+          "type": "u8"
+        },
+        {
+          "name": "params",
+          "type": {
+            "defined": {
+              "name": "CabinetParams"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "init_player",
+      "discriminator": [
+        114,
+        27,
+        219,
+        144,
+        50,
+        15,
+        228,
+        66
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "profile",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "join_queue",
+      "discriminator": [
+        157,
+        115,
+        48,
+        109,
+        65,
+        86,
+        203,
+        238
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "profile",
+          "writable": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "cabinet",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "move_claw",
+      "discriminator": [
+        203,
+        22,
+        32,
+        45,
+        79,
+        124,
+        91,
+        113
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "profile"
+        },
+        {
+          "name": "cabinet",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "dx",
+          "type": "i32"
+        },
+        {
+          "name": "dz",
+          "type": "i32"
+        },
+        {
+          "name": "seq",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "name": "open_floor",
+      "discriminator": [
+        75,
+        101,
+        65,
+        77,
+        50,
+        72,
+        193,
+        203
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "cabinet",
+          "writable": true
+        },
+        {
+          "name": "dark",
+          "writable": true
+        },
+        {
+          "name": "sol_feed"
+        },
+        {
+          "name": "btc_feed"
+        },
+        {
+          "name": "eth_feed"
+        }
+      ],
+      "args": [
+        {
+          "name": "specs",
+          "type": {
+            "vec": {
+              "defined": {
+                "name": "SlotSpec"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "process_undelegation",
+      "discriminator": [
+        196,
+        28,
+        41,
+        206,
+        48,
+        37,
+        51,
+        167
+      ],
+      "accounts": [
+        {
+          "name": "base_account",
+          "writable": true
+        },
+        {
+          "name": "buffer",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  117,
+                  110,
+                  100,
+                  101,
+                  108,
+                  101,
+                  103,
+                  97,
+                  116,
+                  101,
+                  45,
+                  98,
+                  117,
+                  102,
+                  102,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "base_account"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                181,
+                183,
+                0,
+                225,
+                242,
+                87,
+                58,
+                192,
+                204,
+                6,
+                34,
+                1,
+                52,
+                74,
+                207,
+                151,
+                184,
+                53,
+                6,
+                235,
+                140,
+                229,
+                25,
+                152,
+                204,
+                98,
+                126,
+                24,
+                147,
+                128,
+                167,
+                62
+              ]
+            }
+          }
+        },
+        {
+          "name": "payer",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "account_seeds",
+          "type": {
+            "vec": "bytes"
+          }
+        }
+      ]
+    },
+    {
+      "name": "register_session_key",
+      "discriminator": [
+        69,
+        94,
+        60,
+        44,
+        49,
+        199,
+        183,
+        233
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true
+        },
+        {
+          "name": "profile",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "key",
+          "type": "pubkey"
+        },
+        {
+          "name": "expires_at",
+          "type": "i64"
+        }
+      ]
+    },
+    {
+      "name": "schedule_crank",
+      "discriminator": [
+        208,
+        58,
+        243,
+        213,
+        129,
+        18,
+        68,
+        59
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "cabinet",
+          "writable": true
+        },
+        {
+          "name": "sol_feed"
+        },
+        {
+          "name": "magic_program",
+          "address": "Magic11111111111111111111111111111111111111"
+        },
+        {
+          "name": "program",
+          "address": "8jhHEtXr1tyKVHp6LAz4ynrjQuJBSuqKqPSCTPNtZUsF"
+        }
+      ],
+      "args": [
+        {
+          "name": "interval_ms",
+          "type": "i64"
+        },
+        {
+          "name": "iterations",
+          "type": "i64"
+        }
+      ]
+    },
+    {
+      "name": "seal_dark_pool",
+      "discriminator": [
+        152,
+        164,
+        23,
+        252,
+        183,
+        177,
+        217,
+        75
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "dark",
+          "writable": true
+        },
+        {
+          "name": "permission",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  101,
+                  114,
+                  109,
+                  105,
+                  115,
+                  115,
+                  105,
+                  111,
+                  110,
+                  58
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "dark"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                136,
+                161,
+                10,
+                196,
+                33,
+                152,
+                1,
+                214,
+                246,
+                106,
+                29,
+                60,
+                6,
+                152,
+                192,
+                102,
+                169,
+                175,
+                212,
+                217,
+                180,
+                252,
+                231,
+                71,
+                151,
+                141,
+                209,
+                5,
+                168,
+                212,
+                103,
+                82
+              ]
+            }
+          }
+        },
+        {
+          "name": "permission_program",
+          "address": "ACLseoPoyC3cBqoUtkbjZ4aDrkurZW86v19pXz2XQnp1"
+        },
+        {
+          "name": "ephemeral_vault",
+          "writable": true,
+          "address": "MagicVau1t999999999999999999999999999999999"
+        },
+        {
+          "name": "magic_program",
+          "address": "Magic11111111111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "settle_prizes",
+      "discriminator": [
+        252,
+        23,
+        191,
+        100,
+        201,
+        59,
+        196,
+        69
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "writable": true
+        },
+        {
+          "name": "profile",
+          "writable": true
+        },
+        {
+          "name": "vault"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "vault_ata0",
+          "writable": true
+        },
+        {
+          "name": "vault_ata1",
+          "writable": true
+        },
+        {
+          "name": "vault_ata2",
+          "writable": true
+        },
+        {
+          "name": "vault_ata3",
+          "writable": true
+        },
+        {
+          "name": "player_ata0",
+          "writable": true
+        },
+        {
+          "name": "player_ata1",
+          "writable": true
+        },
+        {
+          "name": "player_ata2",
+          "writable": true
+        },
+        {
+          "name": "player_ata3",
+          "writable": true
+        },
+        {
+          "name": "source_program",
+          "address": "8jhHEtXr1tyKVHp6LAz4ynrjQuJBSuqKqPSCTPNtZUsF"
+        },
+        {
+          "name": "escrow_auth"
+        },
+        {
+          "name": "escrow",
+          "signer": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "sync_inventory",
+      "discriminator": [
+        17,
+        58,
+        27,
+        193,
+        139,
+        86,
+        147,
+        216
+      ],
+      "accounts": [
+        {
+          "name": "config"
+        },
+        {
+          "name": "cabinet",
+          "writable": true
+        },
+        {
+          "name": "vault"
+        },
+        {
+          "name": "vault0"
+        },
+        {
+          "name": "vault1"
+        },
+        {
+          "name": "vault2"
+        },
+        {
+          "name": "vault3"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "trade",
+      "discriminator": [
+        178,
+        144,
+        26,
+        216,
+        241,
+        187,
+        206,
+        130
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "profile",
+          "writable": true
+        },
+        {
+          "name": "cabinet",
+          "writable": true
+        },
+        {
+          "name": "from_feed"
+        },
+        {
+          "name": "to_feed"
+        }
+      ],
+      "args": [
+        {
+          "name": "from",
+          "type": "u8"
+        },
+        {
+          "name": "to",
+          "type": "u8"
+        },
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "min_out",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "vrf_grip_callback",
+      "discriminator": [
+        190,
+        203,
+        202,
+        235,
+        179,
+        149,
+        140,
+        96
+      ],
+      "accounts": [
+        {
+          "name": "vrf_program_identity",
+          "docs": [
+            "Signer only the VRF program can produce (scoped to this program)."
+          ],
+          "signer": true,
+          "address": "FQXSPy3HZEacrCVY9vQE2JvM1pnt8eqCWRGzZBZBSey4"
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "cabinet",
+          "writable": true
+        },
+        {
+          "name": "profile",
+          "writable": true
+        },
+        {
+          "name": "dark",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "randomness",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "nonce",
+          "type": "u64"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "CabinetConfig",
+      "discriminator": [
+        107,
+        19,
+        210,
+        4,
+        232,
+        62,
+        103,
+        18
+      ]
+    },
+    {
+      "name": "CabinetState",
+      "discriminator": [
+        93,
+        54,
+        40,
+        13,
+        32,
+        213,
+        238,
+        83
+      ]
+    },
+    {
+      "name": "DarkPool",
+      "discriminator": [
+        236,
+        142,
+        53,
+        37,
+        89,
+        190,
+        19,
+        83
+      ]
+    },
+    {
+      "name": "PlayerProfile",
+      "discriminator": [
+        82,
+        226,
+        99,
+        87,
+        164,
+        130,
+        181,
+        80
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "CabinetRestocked",
+      "discriminator": [
+        34,
+        227,
+        90,
+        60,
+        104,
+        48,
+        139,
+        200
+      ]
+    },
+    {
+      "name": "CallOpened",
+      "discriminator": [
+        80,
+        97,
+        83,
+        218,
+        46,
+        113,
+        128,
+        51
+      ]
+    },
+    {
+      "name": "CapsuleSlipped",
+      "discriminator": [
+        255,
+        34,
+        156,
+        48,
+        108,
+        82,
+        153,
+        20
+      ]
+    },
+    {
+      "name": "CapsuleWon",
+      "discriminator": [
+        54,
+        57,
+        14,
+        185,
+        253,
+        194,
+        179,
+        238
+      ]
+    },
+    {
+      "name": "ClawMoved",
+      "discriminator": [
+        163,
+        31,
+        245,
+        251,
+        0,
+        254,
+        40,
+        70
+      ]
+    },
+    {
+      "name": "DarkPoolRevealed",
+      "discriminator": [
+        38,
+        162,
+        204,
+        235,
+        176,
+        5,
+        71,
+        82
+      ]
+    },
+    {
+      "name": "DropInitiated",
+      "discriminator": [
+        196,
+        132,
+        135,
+        219,
+        239,
+        5,
+        111,
+        41
+      ]
+    },
+    {
+      "name": "FloorTilted",
+      "discriminator": [
+        150,
+        189,
+        250,
+        67,
+        118,
+        80,
+        145,
+        161
+      ]
+    },
+    {
+      "name": "GripResolved",
+      "discriminator": [
+        246,
+        87,
+        50,
+        30,
+        95,
+        144,
+        22,
+        236
+      ]
+    },
+    {
+      "name": "InventorySynced",
+      "discriminator": [
+        243,
+        136,
+        226,
+        1,
+        210,
+        181,
+        148,
+        93
+      ]
+    },
+    {
+      "name": "PrizeSettled",
+      "discriminator": [
+        26,
+        7,
+        8,
+        51,
+        72,
+        213,
+        33,
+        150
+      ]
+    },
+    {
+      "name": "QueueJoined",
+      "discriminator": [
+        56,
+        81,
+        235,
+        53,
+        196,
+        128,
+        138,
+        193
+      ]
+    },
+    {
+      "name": "Traded",
+      "discriminator": [
+        225,
+        202,
+        73,
+        175,
+        147,
+        43,
+        160,
+        150
+      ]
+    },
+    {
+      "name": "TurnExpired",
+      "discriminator": [
+        166,
+        240,
+        171,
+        57,
+        70,
+        145,
+        22,
+        168
+      ]
+    },
+    {
+      "name": "TurnStarted",
+      "discriminator": [
+        191,
+        141,
+        29,
+        203,
+        188,
+        149,
+        147,
+        41
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "NotYourTurn",
+      "msg": "Not your turn"
+    },
+    {
+      "code": 6001,
+      "name": "TurnExpired",
+      "msg": "Turn has expired"
+    },
+    {
+      "code": 6002,
+      "name": "TurnNotExpired",
+      "msg": "Turn has not expired yet"
+    },
+    {
+      "code": 6003,
+      "name": "VrfPending",
+      "msg": "A VRF grip roll is pending"
+    },
+    {
+      "code": 6004,
+      "name": "NoVrfPending",
+      "msg": "No VRF roll is pending"
+    },
+    {
+      "code": 6005,
+      "name": "StaleVrfCallback",
+      "msg": "VRF callback does not match the pending drop"
+    },
+    {
+      "code": 6006,
+      "name": "SessionKeyNotAllowed",
+      "msg": "Signer is neither the player nor a valid session key"
+    },
+    {
+      "code": 6007,
+      "name": "SessionExpired",
+      "msg": "Session key expired"
+    },
+    {
+      "code": 6008,
+      "name": "SessionTooLong",
+      "msg": "Session duration too long"
+    },
+    {
+      "code": 6009,
+      "name": "NoCredits",
+      "msg": "Not enough credits"
+    },
+    {
+      "code": 6010,
+      "name": "AlreadyQueued",
+      "msg": "Already queued"
+    },
+    {
+      "code": 6011,
+      "name": "QueueFull",
+      "msg": "Queue is full"
+    },
+    {
+      "code": 6012,
+      "name": "StillQueued",
+      "msg": "Player is still queued or playing"
+    },
+    {
+      "code": 6013,
+      "name": "VaultInsolvent",
+      "msg": "Vault would be insolvent"
+    },
+    {
+      "code": 6014,
+      "name": "PayoutTooLarge",
+      "msg": "Prize exceeds the per-capsule cap"
+    },
+    {
+      "code": 6015,
+      "name": "NothingToClaim",
+      "msg": "Nothing to claim"
+    },
+    {
+      "code": 6016,
+      "name": "InvalidCapsule",
+      "msg": "Invalid capsule spec"
+    },
+    {
+      "code": 6017,
+      "name": "NoFreeSlot",
+      "msg": "No free capsule slot"
+    },
+    {
+      "code": 6018,
+      "name": "WrongMint",
+      "msg": "Wrong mint or token account"
+    },
+    {
+      "code": 6019,
+      "name": "InvalidParams",
+      "msg": "Invalid parameters"
+    },
+    {
+      "code": 6020,
+      "name": "FaucetCooldown",
+      "msg": "Faucet cooldown"
+    },
+    {
+      "code": 6021,
+      "name": "Unauthorized",
+      "msg": "Unauthorized"
+    },
+    {
+      "code": 6022,
+      "name": "NotSealed",
+      "msg": "Dark pool not sealed"
+    },
+    {
+      "code": 6023,
+      "name": "WrongCabinet",
+      "msg": "Profile belongs to another cabinet"
+    },
+    {
+      "code": 6024,
+      "name": "Overflow",
+      "msg": "Arithmetic overflow"
+    },
+    {
+      "code": 6025,
+      "name": "WrongFeed",
+      "msg": "Not the pinned oracle feed for this asset"
+    },
+    {
+      "code": 6026,
+      "name": "BadPrice",
+      "msg": "Oracle price is missing or not positive"
+    },
+    {
+      "code": 6027,
+      "name": "StalePrice",
+      "msg": "Oracle price is stale"
+    },
+    {
+      "code": 6028,
+      "name": "CallAlreadyOpen",
+      "msg": "A market call is already open this turn"
+    },
+    {
+      "code": 6029,
+      "name": "Slippage",
+      "msg": "Trade would return less than the minimum asked for"
+    },
+    {
+      "code": 6030,
+      "name": "NothingToTrade",
+      "msg": "Not enough of that asset to trade"
+    }
+  ],
+  "types": [
+    {
+      "name": "BoardEntry",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "player",
+            "type": "pubkey"
+          },
+          {
+            "name": "won_usd",
+            "docs": [
+              "Micro-USD value of every prize at the moment it was grabbed."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "wins",
+            "type": "u32"
+          },
+          {
+            "name": "best_ppm",
+            "docs": [
+              "Best market call that ended in a grab, in ppm."
+            ],
+            "type": "i32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CabinetConfig",
+      "docs": [
+        "L1, never delegated. Cabinet parameters + mint registry + claimed totals."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "cabinet_id",
+            "type": "u8"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "vault_bump",
+            "type": "u8"
+          },
+          {
+            "name": "validator",
+            "docs": [
+              "ER validator the cabinet is delegated to (TEE validator for the sealed dark pool)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "play_price",
+            "docs": [
+              "Credit price in base units of mints[0] (dUSDC)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "turn_secs",
+            "type": "u16"
+          },
+          {
+            "name": "grip_max_bps",
+            "type": "u16"
+          },
+          {
+            "name": "grip_min_bps",
+            "type": "u16"
+          },
+          {
+            "name": "mints",
+            "docs": [
+              "dUSDC, dSOL, dBTC, dETH. mints[0] is also the payment mint."
+            ],
+            "type": {
+              "array": [
+                "pubkey",
+                4
+              ]
+            }
+          },
+          {
+            "name": "total_claimed",
+            "docs": [
+              "Monotonic total paid out on L1, per mint. Used in the solvency rule."
+            ],
+            "type": {
+              "array": [
+                "u64",
+                4
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "CabinetParams",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "validator",
+            "type": "pubkey"
+          },
+          {
+            "name": "play_price",
+            "type": "u64"
+          },
+          {
+            "name": "turn_secs",
+            "type": "u16"
+          },
+          {
+            "name": "grip_max_bps",
+            "type": "u16"
+          },
+          {
+            "name": "grip_min_bps",
+            "type": "u16"
+          },
+          {
+            "name": "mints",
+            "type": {
+              "array": [
+                "pubkey",
+                4
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "CabinetRestocked",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "added",
+            "type": "u8"
+          },
+          {
+            "name": "active",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CabinetState",
+      "docs": [
+        "Delegated to the ER. Everything here is public: claw, capsules, turn, call, queue, marks, board."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "cabinet_id",
+            "type": "u8"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "claw_x",
+            "type": "i32"
+          },
+          {
+            "name": "claw_z",
+            "type": "i32"
+          },
+          {
+            "name": "move_seq",
+            "docs": [
+              "Last client move sequence number (makes otherwise identical move txs unique)."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "capsules",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "Capsule"
+                  }
+                },
+                12
+              ]
+            }
+          },
+          {
+            "name": "next_capsule_id",
+            "type": "u16"
+          },
+          {
+            "name": "turn_owner",
+            "docs": [
+              "Pubkey::default() when no turn is active."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "turn_started_at",
+            "type": "i64"
+          },
+          {
+            "name": "turn_expires_at",
+            "type": "i64"
+          },
+          {
+            "name": "round",
+            "type": "u64"
+          },
+          {
+            "name": "pending_vrf",
+            "type": "bool"
+          },
+          {
+            "name": "vrf_nonce",
+            "docs": [
+              "Incremented on every drop; the callback must echo it back."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "drop_at",
+            "type": "i64"
+          },
+          {
+            "name": "drop_capsule",
+            "type": "u8"
+          },
+          {
+            "name": "drop_align_bps",
+            "type": "u16"
+          },
+          {
+            "name": "drop_boost_bps",
+            "type": "i16"
+          },
+          {
+            "name": "drop_ppm",
+            "type": "i32"
+          },
+          {
+            "name": "drop_exit",
+            "type": "u64"
+          },
+          {
+            "name": "call",
+            "type": {
+              "defined": {
+                "name": "Call"
+              }
+            }
+          },
+          {
+            "name": "marks",
+            "docs": [
+              "Oracle marks (USD x 1e8) taken at the last drop; they size refills and value wins."
+            ],
+            "type": {
+              "array": [
+                "u64",
+                4
+              ]
+            }
+          },
+          {
+            "name": "inventory",
+            "docs": [
+              "vault + claimed, per mint, as last seen by `sync_inventory`. Only ever grows."
+            ],
+            "type": {
+              "array": [
+                "u64",
+                4
+              ]
+            }
+          },
+          {
+            "name": "tilt_ref",
+            "docs": [
+              "SOL price at the last floor tilt."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "tilts",
+            "type": "u64"
+          },
+          {
+            "name": "queue",
+            "type": {
+              "array": [
+                "pubkey",
+                16
+              ]
+            }
+          },
+          {
+            "name": "q_head",
+            "type": "u8"
+          },
+          {
+            "name": "q_len",
+            "type": "u8"
+          },
+          {
+            "name": "total_won",
+            "docs": [
+              "Monotonic total won on the ER, per mint (claimed or not)."
+            ],
+            "type": {
+              "array": [
+                "u64",
+                4
+              ]
+            }
+          },
+          {
+            "name": "plays",
+            "type": "u64"
+          },
+          {
+            "name": "wins",
+            "type": "u64"
+          },
+          {
+            "name": "slips",
+            "type": "u64"
+          },
+          {
+            "name": "misses",
+            "type": "u64"
+          },
+          {
+            "name": "expired",
+            "type": "u64"
+          },
+          {
+            "name": "last",
+            "type": {
+              "defined": {
+                "name": "LastResult"
+              }
+            }
+          },
+          {
+            "name": "recent_wins",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "WinRecord"
+                  }
+                },
+                5
+              ]
+            }
+          },
+          {
+            "name": "recent_head",
+            "type": "u8"
+          },
+          {
+            "name": "board",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "BoardEntry"
+                  }
+                },
+                8
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Call",
+      "docs": [
+        "The player's open market call. One per turn; `asset == 0` means no call."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "asset",
+            "type": "u8"
+          },
+          {
+            "name": "side",
+            "docs": [
+              "+1 long, -1 short."
+            ],
+            "type": "i8"
+          },
+          {
+            "name": "entry",
+            "docs": [
+              "Oracle price locked when the call was opened (USD x 1e8)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "opened_at",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CallOpened",
+      "docs": [
+        "A player locked an oracle price and took a side."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "player",
+            "type": "pubkey"
+          },
+          {
+            "name": "round",
+            "type": "u64"
+          },
+          {
+            "name": "asset",
+            "type": "u8"
+          },
+          {
+            "name": "side",
+            "type": "i8"
+          },
+          {
+            "name": "entry",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Capsule",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "u16"
+          },
+          {
+            "name": "x",
+            "type": "i32"
+          },
+          {
+            "name": "z",
+            "type": "i32"
+          },
+          {
+            "name": "radius",
+            "type": "u16"
+          },
+          {
+            "name": "active",
+            "type": "bool"
+          },
+          {
+            "name": "kind",
+            "type": "u8"
+          },
+          {
+            "name": "mint_idx",
+            "docs": [
+              "Index into config.mints. For sealed capsules this and `amount` stay 0 until revealed."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "usd",
+            "docs": [
+              "Micro-USD value when it was stocked (0 while sealed). The live value moves with the oracle."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "slip_count",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CapsuleSlipped",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "capsule_id",
+            "type": "u16"
+          },
+          {
+            "name": "x",
+            "type": "i32"
+          },
+          {
+            "name": "z",
+            "type": "i32"
+          },
+          {
+            "name": "slip_count",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CapsuleWon",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "player",
+            "type": "pubkey"
+          },
+          {
+            "name": "capsule_id",
+            "type": "u16"
+          },
+          {
+            "name": "kind",
+            "type": "u8"
+          },
+          {
+            "name": "mint_idx",
+            "type": "u8"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "usd",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ClawMoved",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "player",
+            "type": "pubkey"
+          },
+          {
+            "name": "x",
+            "type": "i32"
+          },
+          {
+            "name": "z",
+            "type": "i32"
+          },
+          {
+            "name": "seq",
+            "type": "u32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DarkEntry",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "set",
+            "type": "bool"
+          },
+          {
+            "name": "mint_idx",
+            "type": "u8"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "tier",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DarkPool",
+      "docs": [
+        "Delegated to the TEE ER with a private EphemeralPermission (no members): nobody can read it",
+        "through the RPC, only program instructions executing inside the TEE.",
+        "entries[i] belongs to cabinet.capsules[i] when that capsule is a dark-pool capsule."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "cabinet_id",
+            "type": "u8"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "sealed",
+            "type": "bool"
+          },
+          {
+            "name": "entries",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "DarkEntry"
+                  }
+                },
+                12
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "DarkPoolRevealed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "capsule_id",
+            "type": "u16"
+          },
+          {
+            "name": "mint_idx",
+            "type": "u8"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "tier",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DropInitiated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "player",
+            "type": "pubkey"
+          },
+          {
+            "name": "round",
+            "type": "u64"
+          },
+          {
+            "name": "x",
+            "type": "i32"
+          },
+          {
+            "name": "z",
+            "type": "i32"
+          },
+          {
+            "name": "capsule_id",
+            "type": "u16"
+          },
+          {
+            "name": "align_err_bps",
+            "type": "u16"
+          },
+          {
+            "name": "call_asset",
+            "type": "u8"
+          },
+          {
+            "name": "call_side",
+            "type": "i8"
+          },
+          {
+            "name": "entry",
+            "type": "u64"
+          },
+          {
+            "name": "exit",
+            "type": "u64"
+          },
+          {
+            "name": "move_ppm",
+            "type": "i32"
+          },
+          {
+            "name": "boost_bps",
+            "type": "i16"
+          },
+          {
+            "name": "vrf_nonce",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "FloorTilted",
+      "docs": [
+        "SOL moved far enough to tilt the floor."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "price",
+            "type": "u64"
+          },
+          {
+            "name": "move_ppm",
+            "type": "i32"
+          },
+          {
+            "name": "step",
+            "type": "i32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "GripResolved",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "player",
+            "type": "pubkey"
+          },
+          {
+            "name": "round",
+            "type": "u64"
+          },
+          {
+            "name": "capsule_id",
+            "type": "u16"
+          },
+          {
+            "name": "align_err_bps",
+            "type": "u16"
+          },
+          {
+            "name": "grip_bps",
+            "type": "u16"
+          },
+          {
+            "name": "boost_bps",
+            "type": "i16"
+          },
+          {
+            "name": "roll_bps",
+            "type": "u16"
+          },
+          {
+            "name": "outcome",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "InventorySynced",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "inventory",
+            "type": {
+              "array": [
+                "u64",
+                4
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "LastResult",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "round",
+            "type": "u64"
+          },
+          {
+            "name": "player",
+            "type": "pubkey"
+          },
+          {
+            "name": "capsule_id",
+            "type": "u16"
+          },
+          {
+            "name": "kind",
+            "type": "u8"
+          },
+          {
+            "name": "claw_x",
+            "type": "i32"
+          },
+          {
+            "name": "claw_z",
+            "type": "i32"
+          },
+          {
+            "name": "align_err_bps",
+            "type": "u16"
+          },
+          {
+            "name": "grip_bps",
+            "docs": [
+              "Final grip: aim plus market boost."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "boost_bps",
+            "type": "i16"
+          },
+          {
+            "name": "call",
+            "type": {
+              "defined": {
+                "name": "Call"
+              }
+            }
+          },
+          {
+            "name": "exit",
+            "docs": [
+              "Oracle price at the drop and the raw move since the call's entry."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "move_ppm",
+            "type": "i32"
+          },
+          {
+            "name": "roll_bps",
+            "type": "u16"
+          },
+          {
+            "name": "outcome",
+            "type": "u8"
+          },
+          {
+            "name": "mint_idx",
+            "type": "u8"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "usd",
+            "type": "u64"
+          },
+          {
+            "name": "tier",
+            "type": "u8"
+          },
+          {
+            "name": "ts",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PlayerProfile",
+      "docs": [
+        "L1 home; delegated to the ER while the player is playing, undelegated to cash out."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "cabinet_id",
+            "docs": [
+              "Profiles are per cabinet: credits and pending prizes belong to one cabinet's mints and vault."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "credits",
+            "type": "u32"
+          },
+          {
+            "name": "plays",
+            "type": "u32"
+          },
+          {
+            "name": "wins",
+            "type": "u32"
+          },
+          {
+            "name": "session_key",
+            "docs": [
+              "Scoped session key: may play and trade, never cash out."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "session_expires_at",
+            "type": "i64"
+          },
+          {
+            "name": "in_queue",
+            "type": "bool"
+          },
+          {
+            "name": "pending",
+            "docs": [
+              "Won but not yet claimed on L1, per mint index."
+            ],
+            "type": {
+              "array": [
+                "u64",
+                4
+              ]
+            }
+          },
+          {
+            "name": "faucet_last",
+            "type": "i64"
+          },
+          {
+            "name": "last_round",
+            "type": "u64"
+          },
+          {
+            "name": "won_usd",
+            "type": "u64"
+          },
+          {
+            "name": "best_ppm",
+            "type": "i32"
+          },
+          {
+            "name": "trades",
+            "type": "u32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PrizeSettled",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "winner",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "QueueJoined",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "player",
+            "type": "pubkey"
+          },
+          {
+            "name": "position",
+            "type": "u8"
+          },
+          {
+            "name": "credits_left",
+            "type": "u32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SlotSpec",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "slot",
+            "type": "u8"
+          },
+          {
+            "name": "asset",
+            "type": "u8"
+          },
+          {
+            "name": "usd",
+            "type": "u64"
+          },
+          {
+            "name": "tier",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Traded",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "player",
+            "type": "pubkey"
+          },
+          {
+            "name": "from",
+            "type": "u8"
+          },
+          {
+            "name": "to",
+            "type": "u8"
+          },
+          {
+            "name": "amount_in",
+            "type": "u64"
+          },
+          {
+            "name": "amount_out",
+            "type": "u64"
+          },
+          {
+            "name": "usd",
+            "type": "u64"
+          },
+          {
+            "name": "price_from",
+            "type": "u64"
+          },
+          {
+            "name": "price_to",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TurnExpired",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "player",
+            "type": "pubkey"
+          },
+          {
+            "name": "round",
+            "type": "u64"
+          },
+          {
+            "name": "vrf_cancelled",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TurnStarted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "player",
+            "type": "pubkey"
+          },
+          {
+            "name": "round",
+            "type": "u64"
+          },
+          {
+            "name": "expires_at",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "WinRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "player",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint_idx",
+            "type": "u8"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "usd",
+            "type": "u64"
+          },
+          {
+            "name": "kind",
+            "type": "u8"
+          },
+          {
+            "name": "ts",
+            "type": "i64"
+          }
+        ]
+      }
+    }
+  ]
+}
