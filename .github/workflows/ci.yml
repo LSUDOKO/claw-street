@@ -21,7 +21,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo test -p claw-street --lib --locked
   ts-math:
-    name: TypeScript math port
+    name: TypeScript math port and README figures
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -31,7 +31,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --ignore-scripts
-      - run: npx tsx scripts/lib/math.test.ts
+      - run: npm test
   app:
     name: App lint + build
     runs-on: ubuntu-latest
