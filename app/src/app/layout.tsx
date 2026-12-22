@@ -6,8 +6,8 @@ import Providers from "@/components/Providers";
 const lucky = Luckiest_Guy({ weight: "400", subsets: ["latin"], variable: "--font-lucky" });
 const nunito = Nunito({ subsets: ["latin"], variable: "--font-nunito" });
 
-const title = "Claw Street: the claw machine powered by the market";
-const description = "Go long or short on SOL, BTC or ETH. If you are right, the claw grips harder. Every prize is a live position you can trade or cash out. Devnet demo tokens, no real value.";
+const title = "Claw Street: a live trade lifts the prize";
+const description = "Grab a prize and go long or short on SOL, BTC or ETH. The live price lifts it to 100% or drops it at 0%. No dice. Every prize is a position you can trade or cash out. Devnet demo tokens, no real value.";
 export const metadata: Metadata = {
   metadataBase: process.env.NEXT_PUBLIC_SITE_URL ? new URL(process.env.NEXT_PUBLIC_SITE_URL) : undefined,
   title,
