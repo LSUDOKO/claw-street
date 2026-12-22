@@ -7,12 +7,13 @@
 3. Aim at a capsule. The drop button shows your live chance. Drop. The result card shows aim, market move, roll and grip.
 4. Face off: stake a play against another player, or against the house if nobody is around. For both sides at once, open the site in a second browser.
 5. Won something? Trade half of it, then cash out.
-6. Open the **Proof** tab. Your latest 80 actions of this visit are there with explorer links. Rollup links open Solana Explorer against the MagicBlock endpoint, so Explorer asks you to connect to an unknown RPC server first. Press **Connect** to see the transaction.
+6. Open the **Proof** tab and press **Try to read the sealed prizes**. Your latest 80 actions of this visit are there with explorer links. Rollup links open Solana Explorer against the MagicBlock endpoint, so Explorer asks you to connect to an unknown RPC server first. Press **Connect** to see the transaction.
 
 ## Claim, code, check
 
 | Claim | Where | How to check |
 |---|---|---|
+| Every past game recomputes from public transactions | `scripts/audit.ts`, saved in [docs/AUDIT.md](docs/AUDIT.md) | `npm run audit`, no key needed, about a minute. `npm run audit -- --tamper` shows that it notices wrong numbers |
 | The market move becomes grip | `market.rs` `boost_bps`, `play.rs` `drop_core` | `DropInitiated` event in any drop: entry, exit, `move_ppm`, `boost_bps` |
 | Prices come from the on-chain oracle, pinned and fresh | `market.rs` `read_price` | `tests/invariants.ts`: wrong feed and look-alike account are refused. Staleness: unit tests in `market.rs` |
 | One call per turn, so a losing call cannot be reopened | `play.rs` `call_market` | `tests/invariants.ts`: `CallAlreadyOpen` |
@@ -48,11 +49,14 @@
 npm ci && npm test                  # TypeScript port of the program math
 cargo test -p claw-street --lib     # program unit tests
 npm run ev                          # payout simulation, writes docs/EV.md
+npm run audit                       # recompute every drop, trade and face-off from public transactions, no key needed
+npx tsx tests/forged_callback.ts    # try to learn a sealed prize with forged signatures, no key needed
+npm run latency                     # time the rollup against Solana (needs a funded devnet key for the Solana side)
 npm run test:faceoff                # 16 face-off checks on devnet, same two player keys
 npm run test:devnet                 # 30 checks on devnet (needs keys/playerA.json, keys/playerB.json and the cabinet authority)
 ```
 
-Recorded results: [docs/INVARIANTS.md](docs/INVARIANTS.md), [docs/FACEOFFS.md](docs/FACEOFFS.md) and [docs/ROUNDS.md](docs/ROUNDS.md).
+Recorded results: [docs/AUDIT.md](docs/AUDIT.md), [docs/FORGED.md](docs/FORGED.md), [docs/LATENCY.md](docs/LATENCY.md), [docs/INVARIANTS.md](docs/INVARIANTS.md), [docs/FACEOFFS.md](docs/FACEOFFS.md) and [docs/ROUNDS.md](docs/ROUNDS.md).
 
 The deployed binary comes from the `program` workflow in this repository, which prints the hash of its build. To compare it with the chain:
 
