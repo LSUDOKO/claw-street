@@ -92,6 +92,39 @@ pub mod claw_street {
         play::cash_out(ctx)
     }
 
+    pub fn leave_queue(ctx: Context<LeaveQueue>) -> Result<()> {
+        play::leave_queue(ctx)
+    }
+
+    // ───────────── Face-off: player against player ─────────────
+    pub fn init_arena(ctx: Context<InitArena>) -> Result<()> {
+        faceoff::init_arena(ctx)
+    }
+    pub fn delegate_arena(ctx: Context<DelegateArena>) -> Result<()> {
+        faceoff::delegate_arena(ctx)
+    }
+    pub fn undelegate_arena(ctx: Context<UndelegateArena>) -> Result<()> {
+        faceoff::undelegate_arena(ctx)
+    }
+    pub fn open_faceoff(ctx: Context<PlayFaceOff>, asset: u8, side: i8, house: bool) -> Result<()> {
+        faceoff::open_faceoff(ctx, asset, side, house)
+    }
+    pub fn join_faceoff(ctx: Context<PlayFaceOff>, id: u32) -> Result<()> {
+        faceoff::join_faceoff(ctx, id)
+    }
+    pub fn cancel_faceoff(ctx: Context<PlayFaceOff>, id: u32) -> Result<()> {
+        faceoff::cancel_faceoff(ctx, id)
+    }
+    pub fn claim_faceoff(ctx: Context<PlayFaceOff>) -> Result<()> {
+        faceoff::claim_faceoff(ctx)
+    }
+    pub fn tick_faceoffs(ctx: Context<TickFaceOffs>) -> Result<()> {
+        faceoff::tick_faceoffs(ctx)
+    }
+    pub fn schedule_faceoffs<'info>(ctx: Context<'info, ScheduleFaceOffs<'info>>, interval_ms: i64, iterations: i64) -> Result<()> {
+        faceoff::schedule_faceoffs(ctx, interval_ms, iterations)
+    }
+
     // ───────────── MagicBlock automation (heartbeat + Magic Action) ─────────────
     pub fn heartbeat(ctx: Context<Heartbeat>) -> Result<()> {
         auto::heartbeat(ctx)

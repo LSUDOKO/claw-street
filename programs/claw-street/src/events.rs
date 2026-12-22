@@ -32,3 +32,15 @@ pub struct Traded { pub player: Pubkey, pub from: u8, pub to: u8, pub amount_in:
 pub struct FloorTilted { pub price: u64, pub move_ppm: i32, pub step: i32 }
 #[event]
 pub struct InventorySynced { pub inventory: [u64; 4] }
+#[event]
+pub struct FaceOffOpened { pub player: Pubkey, pub id: u32, pub asset: u8, pub side: i8, pub house: bool }
+#[event]
+pub struct FaceOffMatched { pub id: u32, pub long: Pubkey, pub short: Pubkey, pub asset: u8 }
+#[event]
+pub struct FaceOffStarted { pub id: u32, pub asset: u8, pub entry: u64, pub entry_at: i64 }
+#[event]
+pub struct FaceOffDone { pub id: u32, pub asset: u8, pub entry: u64, pub exit: u64, pub move_ppm: i32, pub outcome: u8 }
+#[event]
+pub struct FaceOffPaid { pub player: Pubkey, pub plays: u32 }
+#[event]
+pub struct QueueLeft { pub player: Pubkey, pub credits_left: u32 }

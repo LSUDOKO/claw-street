@@ -167,6 +167,19 @@ impl CabinetState {
         self.q_len -= 1;
         Some(k)
     }
+    /// Take a waiting player out of the queue, keeping everyone else's order.
+    pub fn queue_remove(&mut self, k: &Pubkey) -> bool {
+        let mut found = false;
+        for _ in 0..self.q_len {
+            let next = self.queue_pop().unwrap_or_default();
+            if next == *k && !found {
+                found = true;
+            } else {
+                self.queue_push(next);
+            }
+        }
+        found
+    }
     pub fn has_turn(&self) -> bool {
         self.turn_owner != Pubkey::default()
     }
@@ -264,9 +277,53 @@ pub struct PlayerProfile {
     pub trades: u32,
 }
 
+/// One face-off. `at` is when it was opened, then matched, then the publish time of its entry price.
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Default, InitSpace, Debug)]
+pub struct FaceOff {
+    pub id: u32,
+    pub status: u8,
+    pub asset: u8,
+    /// Side of `a`: +1 long, -1 short. `b` holds the other one.
+    pub side: i8,
+    pub house: bool,
+    pub a: Pubkey,
+    pub b: Pubkey,
+    pub at: i64,
+    pub entry: u64,
+    pub exit: u64,
+    pub move_ppm: i32,
+    pub outcome: u8,
+    /// Plays not yet paid to each side.
+    pub owed_a: u8,
+    pub owed_b: u8,
+    pub done_at: i64,
+}
+
+/// Delegated to the ER, public, one per cabinet.
+#[account]
+#[derive(InitSpace)]
+pub struct Arena {
+    pub cabinet_id: u8,
+    pub bump: u8,
+    pub next_id: u32,
+    pub slots: [FaceOff; FACEOFF_SLOTS],
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn leaving_the_queue_keeps_everyone_elses_order() {
+        let mut cab: CabinetState = AnchorDeserialize::deserialize(&mut &vec![0u8; CabinetState::INIT_SPACE][..]).unwrap();
+        let k = |n: u8| Pubkey::new_from_array([n; 32]);
+        cab.q_head = QUEUE_LEN as u8 - 2; // wraps around the ring
+        (1..=5).for_each(|n| assert!(cab.queue_push(k(n))));
+        assert!(cab.queue_remove(&k(3)));
+        assert!(!cab.queue_remove(&k(3)));
+        assert_eq!((0..4).map(|_| cab.queue_pop().unwrap()).collect::<Vec<_>>(), [k(1), k(2), k(4), k(5)]);
+        assert_eq!(cab.queue_pop(), None);
+    }
 
     #[test]
     fn board_stays_sorted_and_unique() {

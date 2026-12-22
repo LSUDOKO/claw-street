@@ -91,11 +91,39 @@ pub const OPEN_USD_SPAN: u64 = 450_000;
 pub const DARK_TIERS: [(u16, u64, u8); 4] = [(60, 350_000, 1), (90, 1_100_000, 2), (99, 3_000_000, 2), (100, 20_000_000, 3)];
 pub const DARK_MAX_USD: u64 = 20_000_000;
 
+// ───────────── Face-off: two players, one play each, the oracle decides ─────────────
+pub const FACEOFF_SLOTS: usize = 8;
+/// The entry price is the first one published this long after the match, so neither side can know it.
+pub const FACEOFF_DELAY_SECS: i64 = 2;
+/// Length of a face-off, from the entry price to the exit price.
+pub const FACEOFF_SECS: i64 = 20;
+/// A price recorded later than this after its deadline voids the face-off and returns both stakes.
+pub const FACEOFF_GRACE_SECS: i64 = 6;
+/// An offer nobody takes is returned after this long.
+pub const FACEOFF_OPEN_SECS: i64 = 120;
+/// Against the house the price must move more than this in the player's favour.
+pub const FACEOFF_HOUSE_EDGE_PPM: i64 = 100;
+
+pub const FACE_EMPTY: u8 = 0;
+/// Waiting for a rival.
+pub const FACE_OPEN: u8 = 1;
+/// Both stakes in, waiting for the entry price.
+pub const FACE_MATCHED: u8 = 2;
+pub const FACE_LIVE: u8 = 3;
+pub const FACE_DONE: u8 = 4;
+
+pub const FACE_A_WINS: u8 = 1;
+/// The rival won, or the house did.
+pub const FACE_B_WINS: u8 = 2;
+/// Tie, late price or no rival: stakes returned.
+pub const FACE_VOID: u8 = 3;
+
 pub const SEED_CONFIG: &[u8] = b"config";
 pub const SEED_CABINET: &[u8] = b"cabinet";
 pub const SEED_DARK: &[u8] = b"darkpool";
 pub const SEED_VAULT: &[u8] = b"vault";
 pub const SEED_PLAYER: &[u8] = b"player";
+pub const SEED_ARENA: &[u8] = b"arena";
 pub const SEED_FAUCET: &[u8] = b"faucet";
 
 /// Capsule kinds.

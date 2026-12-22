@@ -20,17 +20,22 @@ pub fn parse_feed(data: &[u8]) -> Option<(u64, i64)> {
     (price > 0).then_some((price as u64, ts))
 }
 
-/// Verified price of asset `m`: pinned feed address, oracle owner, positive and fresh. Cash is always $1.
+/// Verified price of asset `m`. Cash is always $1.
 pub fn read_price(feed: &AccountInfo, m: usize, now: i64) -> Result<u64> {
     if m == CASH {
         return Ok(PRICE_ONE);
     }
-    require!(m < NUM_MINTS, ClawError::InvalidParams);
+    Ok(read_feed(feed, m, now)?.0)
+}
+
+/// Price and publish time of asset `m`: pinned feed address, oracle owner, positive and fresh.
+pub fn read_feed(feed: &AccountInfo, m: usize, now: i64) -> Result<(u64, i64)> {
+    require!(m != CASH && m < NUM_MINTS, ClawError::InvalidParams);
     require_keys_eq!(*feed.key, FEEDS[m - 1], ClawError::WrongFeed);
     require_keys_eq!(*feed.owner, ORACLE_PROGRAM, ClawError::WrongFeed);
     let (price, ts) = parse_feed(&feed.try_borrow_data()?).ok_or(ClawError::BadPrice)?;
     require!((now - ts).abs() <= MAX_PRICE_AGE_SECS, ClawError::StalePrice);
-    Ok(price)
+    Ok((price, ts))
 }
 
 /// Token units of asset `m` to micro-USD, rounded down.

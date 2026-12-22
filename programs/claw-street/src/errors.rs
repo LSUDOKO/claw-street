@@ -64,4 +64,8 @@ pub enum ClawError {
     Slippage,
     #[msg("Not enough of that asset to trade")]
     NothingToTrade,
+    #[msg("Already in a face-off, or the arena still holds stakes")]
+    FaceOffBusy,
+    #[msg("That face-off is no longer open")]
+    FaceOffGone,
 }
