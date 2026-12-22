@@ -93,8 +93,9 @@ rec("The drop transaction is readable by anyone", !!tx?.meta?.logMessages?.lengt
 const tok = async (kp: Keypair) => (await getAuthToken(ER_URL, kp.publicKey, async (m) => nacl.sign.detached(m, kp.secretKey))).token;
 const admin = loadKeypair(process.env.AUTHORITY ?? "~/.config/solana/id.json");
 for (const [who, conn] of [["no token", erPublic], ["a stranger", new Connection(`${ER_URL}?token=${await tok(attacker)}`)], ["the cabinet authority", new Connection(`${ER_URL}?token=${await tok(admin)}`)]] as const) {
-  const a = await conn.getAccountInfo(darkPda()).catch(() => null);
-  rec(`The dark pool is unreadable with ${who}`, a === null, a ? `returned ${a.data.length} bytes` : "RPC returns null");
+  // The same connection must be able to read the public cabinet, or "nothing returned" would prove nothing.
+  const [a, pub] = await Promise.all([conn.getAccountInfo(darkPda()), conn.getAccountInfo(cabinetPda())]);
+  rec(`The dark pool is unreadable with ${who}`, a === null && !!pub, a ? `returned ${a.data.length} bytes` : `nothing returned, while the cabinet returns ${pub?.data.length} bytes`);
 }
 
 // ── Solvency, from public state: inventory covers everything won plus every open capsule ──
