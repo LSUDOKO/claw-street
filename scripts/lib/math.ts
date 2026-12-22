@@ -23,7 +23,7 @@ export function gripBps(alignErr: number, gripMax: number, gripMin: number): num
   const span = Math.max(0, gripMax - gripMin);
   return gripMax - Math.floor((span * e) / BPS);
 }
-export const rollBps = (r: Uint8Array, off = 0) => (r[off] | (r[off + 1] << 8)) % BPS;
+export const rollBps = (r: Uint8Array, off = 0) => ((r[off] | (r[off + 1] << 8)) * BPS) >>> 16;
 export function outcome(alignErr: number, grip: number, roll: number): number {
   if (alignErr >= BPS) return MISS;
   return roll < grip ? HELD : SLIP;

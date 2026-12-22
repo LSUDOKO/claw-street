@@ -41,9 +41,10 @@ pub fn grip_bps(align_err: u16, grip_max: u16, grip_min: u16) -> u16 {
     (grip_max as u64 - span * e / BPS) as u16
 }
 
-/// Read a little-endian u16 from randomness at `off` and reduce mod 10_000.
+/// Read a little-endian u16 from randomness at `off` and scale it to 0..10_000. Scaling spreads the
+/// remainder evenly; a plain modulo would favour low rolls and make the shown odds wrong.
 pub fn roll_bps(randomness: &[u8; 32], off: usize) -> u16 {
-    (u16::from_le_bytes([randomness[off], randomness[off + 1]]) as u64 % BPS) as u16
+    ((u16::from_le_bytes([randomness[off], randomness[off + 1]]) as u64 * BPS) >> 16) as u16
 }
 
 /// HELD / SLIP / MISS from alignment, grip and roll.
@@ -210,9 +211,13 @@ mod tests {
     #[test]
     fn roll_range() {
         assert_eq!(roll_bps(&rnd(&[]), 0), 0);
-        assert_eq!(roll_bps(&rnd(&[(0, 0xff), (1, 0xff)]), 0), (65_535 % 10_000) as u16);
-        assert_eq!(roll_bps(&rnd(&[(0, 0x10), (1, 0x27)]), 0), 0); // 10_000 -> 0
-        assert_eq!(roll_bps(&rnd(&[(0, 0x0f), (1, 0x27)]), 0), 9_999);
+        assert_eq!(roll_bps(&rnd(&[(0, 0xff), (1, 0xff)]), 0), 9_999);
+        assert_eq!(roll_bps(&rnd(&[(0, 0x10), (1, 0x27)]), 0), 1_525);
+        // The shown chance is the real chance: over every u16, a 55% grip holds 55% of the time.
+        for grip in [500u16, 2_500, 5_500, 8_000, 9_500] {
+            let held = (0..=u16::MAX).filter(|v| { let b = v.to_le_bytes(); roll_bps(&rnd(&[(0, b[0]), (1, b[1])]), 0) < grip }).count();
+            assert!((held as f64 / 65_536.0 - grip as f64 / 10_000.0).abs() < 0.000_1);
+        }
         for b in 0..=255u8 {
             assert!(roll_bps(&rnd(&[(0, b), (1, b)]), 0) < 10_000);
         }
@@ -237,7 +242,7 @@ mod tests {
         let g = grip_bps(e, 8_500, 2_500);
         assert_eq!(g, 5_500);
         let r = rnd(&[(0, 0x88), (1, 0x13), (2, 0x34), (3, 0x12)]); // 0x1388 = 5000
-        assert_eq!(roll_bps(&r, 0), 5_000);
+        assert_eq!(roll_bps(&r, 0), 762);
         assert_eq!(outcome(e, g, roll_bps(&r, 0)), OUTCOME_HELD);
         assert_eq!(slip_frac_bps(&r), (1_500 + 0x1234 % 5_000) as u16);
     }
@@ -317,11 +322,10 @@ mod tests {
         assert_eq!(nudge_targets(&inactive, 100, 100), [None, None]);
     }
 
+    // ── Edge cases at the grid and radius limits ──
 
-    // ── Added for TESTING.md: edge cases at the grid and radius limits ──
-
-    /// Deployed cabinets use grip_max_bps = 8_500 and grip_min_bps = 2_500 (scripts/setup_devnet.ts).
-    const DEPLOYED_GRIP_MAX: u16 = 8_500;
+    /// Deployed cabinets use grip_max_bps = 8_000 and grip_min_bps = 2_500 (scripts/setup_devnet.ts).
+    const DEPLOYED_GRIP_MAX: u16 = 8_000;
     const DEPLOYED_GRIP_MIN: u16 = 2_500;
 
     #[test]
