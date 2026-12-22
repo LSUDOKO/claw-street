@@ -61,6 +61,8 @@ solana program dump -u devnet 8jhHEtXr1tyKVHp6LAz4ynrjQuJBSuqKqPSCTPNtZUsF oncha
 # 562571cb3ddea53719be27c65786555e1892800bfcc24ba9282ff61e6f4da891
 ```
 
+The program was [upgraded at 10:08 UTC on 22 December](https://explorer.solana.com/tx/4W8vGTaNmqG7yWRpVyxaNiyJtvcb747pptPWGdc5aF6GN4adpVSo5GgtaCMwwbXD9dLNGafPTxwJDehooCUTCPXh?cluster=devnet), eight minutes after the deadline, to add face-offs. The build at the deadline, tag `blitz-v11-submission`, had the hash `11159b88d2c8531e5c01284c3df8ae8757c353f27af1a9f69e402f6c3d8c6845`, so a check against that tag's JUDGES.md will not match the chain any more. A client built from the tag still plays, but its plain `cash_out` call fails, because that instruction now also takes the cabinet account. `cash_out_and_settle`, which the app uses, is unchanged.
+
 ## What is checked where
 
 - **The randomness** is checked on chain. MagicBlock's VRF program delivers the roll, and our callback accepts it only from that program.

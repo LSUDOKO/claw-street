@@ -49,11 +49,11 @@ On the left, SOL rose 0.129% during the call, which added the full 15 points: ai
 |---|---|---|
 | <img src="assets/screenshots/phone-title.jpg" width="230" alt="Title screen with live prices and counters"> | <img src="assets/screenshots/phone-aiming.jpg" width="230" alt="Aiming at a capsule while a LONG SOL call is open"> | <img src="assets/screenshots/phone-result.jpg" width="230" alt="Held: aim plus market equals grip, with the roll"> |
 
-**On desktop: a SHORT SOL call is open, and the price move is adding 5.1 points of grip.** The order slip on the left shows aim + market = grip, and the wall behind the prizes is the live chart. This shot is from before a fix that made moves confirm several times faster; the [proof shot below](#see-it-work) is from after it.
+**On desktop: a LONG SOL call has just opened with the claw over a capsule worth $0.77.** The order slip on the left shows aim + market = grip, and the wall behind the prizes is the live chart. The move time under the clock is measured in this session.
 
 <img src="assets/screenshots/aiming.jpg" width="820" alt="Desktop view while aiming, with the order slip, the cabinet and the leaderboard">
 
-**Held.** Aim 61%, market +8.3, grip 69.3%, roll 34.4. The capsule's ETH is now a position in the portfolio.
+**Held.** Same turn, a moment later. Aim 60%, market +5.0, grip 64.8%, roll 10.6. The capsule's dSOL is now a position in the portfolio, and the Face-off panel is open for the next bet.
 
 <img src="assets/screenshots/result.jpg" width="820" alt="A held capsule with its grip breakdown">
 
