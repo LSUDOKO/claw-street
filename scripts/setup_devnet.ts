@@ -18,7 +18,7 @@ import { openFloor, syncInventory } from "./lib/admin.ts";
 
 const authority = loadKeypair(process.env.AUTHORITY ?? "~/.config/solana/id.json");
 const BN = anchor.BN;
-// Rules live in each cabinet's config account. In the pit, aim gives at most 40%, so the market call (up to 15 points) decides more.
+// Rules live in each cabinet's config account. In the pit a lift starts at 40% at most, so the market has to do more of the work.
 const RULES = {
   floor: { playPrice: new BN(1_000_000), turnSecs: 25, gripMaxBps: 8000, gripMinBps: 2500 },
   pit: { playPrice: new BN(600_000), turnSecs: 60, gripMaxBps: 4000, gripMinBps: 1000 },

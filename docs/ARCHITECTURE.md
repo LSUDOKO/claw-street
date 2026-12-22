@@ -113,6 +113,7 @@ Between players the stakes only change hands. Against the house a win adds one p
 ## Known limits
 
 - If an oracle feed is older than 20 seconds, new lifts and trades are refused. A turn that runs out this way costs its credit. A lift already in the air gets no steps from it and ends in the VRF roll.
+- The scheduler cannot ask the VRF for randomness, so a won prize waits for somebody to send `land_lift`. The winner's page does it at once, and any other open page does it after four seconds. If nobody is there, the prize hangs until the next player arrives, and is then paid to its winner.
 - Real prices have short trends, so the odds of a lift are close to its starting grip but not equal to it. [ODDS.md](ODDS.md) has the measured table.
 - Anyone may send `tick_lift`, so a player can choose the instant within a second at which a price is read. The oracle publishes about one price a second, so there is little to choose from.
 - A VRF request that never returns can be cancelled by anyone after 30 seconds. The credit is refunded.
