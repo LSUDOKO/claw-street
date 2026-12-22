@@ -59,7 +59,7 @@ Round 16 in the Pit, 22 December, [long SOL](https://explorer.solana.com/tx/2wVk
 
 [`land_lift`](https://explorer.solana.com/tx/4SWJV8TNnMyZPViD8jniXf8JN6AcHfDuyVYAStVUiHXwTsmj4xyEwMBKhmTJu3CkSG56yoqChJCpSANWzyTZNtXG?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) then asked the VRF for a refill. 428 ms later the prize, $0.74 of dETH, was ours and the empty slot was full again. We [sold half of it](https://explorer.solana.com/tx/31YJzZj3pS4wSnqThDWuPZ4fjDF8iqMed63AKqztLuz3me7teW355vDoK3F4LbEFzVqjdx2H98e9e9ABpqDWp5L7?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) at the oracle price, and one signature [paid the rest to the wallet on Solana](https://explorer.solana.com/tx/22btMdofP8KUJGJ6PY9PusnPmvHoSWK2bZxXsvP7Y1UjMpvBVAJZhHRNMJNKpq91jXhzow6cPGw1smvsBvRUuuH1?cluster=devnet).
 
-**The rule fits in one line:** `grip += side × price change ÷ width`. The width shrinks from 0.12% to 0.006% over 20 seconds, so the claw grows more nervous the longer you hang. A late move counts for more than an early one, so the order matters too. In 15 of the 176 live lifts so far the result went against the total move from entry to end. No step may be larger than the distance to the nearer end.
+**The rule fits in one line:** `grip += side × price change ÷ width`. The width shrinks from 0.12% to 0.006% over 20 seconds, so the claw grows more nervous the longer you hang. A late move counts for more than an early one, so the order matters too. In 17 of the 187 live lifts so far the result went against the total move from entry to end. No step may be larger than the distance to the nearer end.
 
 ## Is it fair?
 
@@ -69,14 +69,14 @@ That last sentence is what makes it fair. At any moment, a rise and a fall of th
 |---|---|
 | Coin-flip prices, 80,000 lifts, in the program's own [unit tests](programs/claw-street/src/market.rs) | wins match the starting grip within 1.5 points |
 | Six hours of real prices, 26,352 lifts per row ([ODDS.md](docs/ODDS.md)) | a 50% start wins 50.0%, a 35% start 34.5% to 38.5%, an 80% start 74.3% to 81.7% |
-| Every lift on the live game so far, most of them our robots with a random market, side and aim ([audit](docs/AUDIT.md)) | 176 lifts, 45.4% average start: 84 reached 100% (47.7%), 90 fell to 0%, 2 ran out of time |
+| Every lift on the live game so far, most of them our robots with a random market, side and aim ([audit](docs/AUDIT.md)) | 187 lifts, 44.6% average start: 91 reached 100% (48.7%), 94 fell to 0%, 2 ran out of time |
 
 Real prices have small trends, so the match is close, not exact. Following the last ten seconds, or betting against them, won 49.6% to 50.4% from an even start in the same six hours.
 
 Three ways to cheat a rule like this, and what stops them:
 
 - **Know the price first.** The entry price is the first one published at least two seconds after the claw closes.
-- **Wait for a better moment.** There is nothing to press. The scheduler reads the price every second, and one price counts once.
+- **Wait for a better moment.** There is nothing to press. The program takes a price only from its own schedule on the rollup, once a second, and proves on chain that the schedule sent it.
 - **Stall when losing.** A drop that never gets an answer is refunded, so a losing player could have tried to run out the clock. While a prize hangs, that refund is out of reach. After 32 seconds, whatever grip is left becomes the odds of one VRF roll.
 
 ## Creativity
@@ -97,17 +97,19 @@ Three ways to cheat a rule like this, and what stops them:
 
 ## Technical depth
 
-- **A program that runs itself.** Each floor has three clocks on the rollup's scheduler: `tick_lift` and `tick_faceoffs` every second, `heartbeat` every five. A loss is settled inside the tick, with no player and no server involved. A win needs one more transaction, `land_lift`, which asks the VRF for the refill. The player's page sends it, or anyone else's. Anyone may also send the clock instructions, and the app does if the scheduler goes quiet.
+- **A program that runs itself.** Each floor has three clocks on the rollup's scheduler: `tick_lift` and `tick_faceoffs` every second, `heartbeat` every five. A loss is settled inside the tick, with no player and no server involved. A win needs one more transaction, `land_lift`, which asks the VRF for the refill. The player's page sends it, or anyone else's. If the schedules ever stop, anyone can end a lift that ran out of time or return an overdue stake, but nobody can bring a price.
 - **Fair by construction.** The cap on each step makes the grip a fair game between 0% and 100%. All math is integer, and Rust, TypeScript and Python versions agree on every step ever played.
 - **It restocks itself.** The VRF callback that pays a winner also fills the empty slot, sized in dollars from the oracle. There is no restocking server.
 - **It checks the vault before it promises.** A capsule reaches the floor only when the vault already covers every prize won and every prize on display.
 - **Private and provable together.** Sealed contents stay private while every grab and every price step stays public.
 - **Rules are data.** Aim odds, turn length and price live in each cabinet's config account. The Pit opened with no program upgrade.
-- **Tested against the real network.** 45 Rust unit tests, [38 security checks](docs/INVARIANTS.md) and [16 face-off checks](docs/FACEOFFS.md) on devnet, and [five simulated attacks](docs/FORGED.md) on the sealed prizes.
+- **Tested against the real network.** 46 Rust unit tests, [39 security checks](docs/INVARIANTS.md) and [17 face-off checks](docs/FACEOFFS.md) on devnet, and [five simulated attacks](docs/FORGED.md) on the sealed prizes.
 
-### The leak we found in our own design
+### Two holes we found in our own design
 
-A sealed prize is opened by the VRF callback, which checked the VRF's signature. But a *simulated* transaction can skip signature checks. Anyone could have simulated that callback with a forged signature and learned from what succeeded afterwards what a sealed capsule holds, without sending anything. Now the program also checks which program the runtime really started, and a caller cannot forge that ([the fix](https://github.com/LSUDOKO/claw-street/commit/0a1ce5a)). We kept the attack as a [test](tests/forged_callback.ts).
+**A player could have picked the price.** At first anyone could send `tick_lift`, in case the scheduler stopped. Then we measured the oracle account: it changes [about 19 times a second](docs/ARCHITECTURE.md#the-clock-is-the-only-way-in). Late in a lift, the usual spread inside one second is worth half the meter, so a bot that ticked at the right instants could have steered the result. Now a price counts only if the instruction before the tick is the scheduler's `Trigger` for the one schedule we created ([`clock.rs`](programs/claw-street/src/clock.rs)). A tick from anyone else moves nothing. None of the 187 lifts in the audit had a price from another sender.
+
+**A sealed prize could have leaked.** A sealed prize is opened by the VRF callback, which checked the VRF's signature. But a *simulated* transaction can skip signature checks. Anyone could have simulated that callback with a forged signature and learned from what succeeded afterwards what a sealed capsule holds, without sending anything. Now the program also checks which program the runtime really started, and a caller cannot forge that ([the fix](https://github.com/LSUDOKO/claw-street/commit/0a1ce5a)). We kept the attack as a [test](tests/forged_callback.ts).
 
 | Attempt | What happens |
 |---|---|
@@ -115,6 +117,7 @@ A sealed prize is opened by the VRF callback, which checked the VRF's signature.
 | Read the sealed account with a stranger's token, or with our own key | nothing comes back |
 | Use another asset's price feed, or a look-alike account | `WrongFeed` |
 | Cancel a losing lift for a refund, or start a second one | `VrfPending` |
+| Send your own price ticks during a lift or a face-off | they land, and nothing moves |
 | Land a prize that is still hanging | `NothingToLift` |
 | Take someone else's prize with your own profile | `NotYourTurn` |
 | Trade more than you hold, or another player's winnings | `NothingToTrade`, `SessionKeyNotAllowed` |
@@ -172,11 +175,11 @@ Every figure comes from a saved run. The audit, the second verifier, the odds an
 
 | Question | Result | Run it again |
 |---|---|---|
-| Does every past game recompute? | **176 lifts with 2,897 price steps, 78 older drops, 22 face-offs and 19 trades** all match, out of 60,477 transactions read ([audit](docs/AUDIT.md)) | `npm run audit` |
+| Does every past game recompute? | **187 lifts with 3,073 price steps, 78 older drops, 24 face-offs and 19 trades** all match, out of 73,635 transactions read ([audit](docs/AUDIT.md)) | `npm run audit` |
 | Does code that shares nothing with ours agree? | Yes. A second verifier in plain Python decodes the events by hand | `python3 scripts/verify.py` |
 | Could a game be missing? | No. The program numbers its turns, lifts and face-offs, and no number is missing | both verifiers |
 | Would the audit notice a wrong number? | Yes. Change six numbers and it reports all six | `npm run audit -- --tamper` |
-| Do the clocks run without us? | 45,342 lift and face-off ticks, never more than 3 seconds apart while they ran. On 22 December every schedule stopped once, for 12 to 13 minutes. Since then the app can tick for itself | `npm run audit -- --scan` |
+| Do the clocks run without us? | 57,020 lift and face-off ticks, never more than 3 seconds apart while they ran. On 22 December every schedule stopped once, for 12 to 13 minutes, and the lift and face-off clocks paused for under a minute while we upgraded the program. Nobody can use a stop to pick a price: a lift then goes to the VRF at the grip it has, and a face-off returns both stakes | `npm run audit -- --scan` |
 | Can anyone read a sealed prize? | No: no token, a stranger's token and our own key all get nothing, while the same request reads the cabinet | **Proof** tab, *Try to read the sealed prizes* |
 | What are the odds? | [ODDS.md](docs/ODDS.md), from public one-second prices | `npm run odds` |
 
@@ -207,7 +210,7 @@ Every figure comes from a saved run. The audit, the second verifier, the odds an
 - **The lift is new.** The version at the hackathon deadline is tagged [`blitz-v11-submission`](https://github.com/LSUDOKO/claw-street/tree/blitz-v11-submission). In it a trade moved the grip by up to 15 points and a VRF roll decided. Face-offs, the audit and the lift came after it, on the same day.
 - **One player per claw.** A lift lasts about ten seconds, so the line moves, but it is a line. Three floors and the face-offs are our answer for now.
 - **We can still change it.** Our key can upgrade the program. It can also pull a cabinet back to Solana for recovery, which would publish the capsules sealed at that moment.
-- **You trust MagicBlock** for the oracle price, for the TEE that keeps prizes sealed and for the scheduler. We started the schedules, and the program has no instruction to stop them.
+- **You trust MagicBlock** for the oracle price, for the TEE that keeps prizes sealed and for the scheduler. Our key started the schedules and could cancel them.
 - **The landing is hidden.** The TEE hides the transaction that delivers a prize, because it opens the sealed account. For a lift at 100% nothing is left to decide by then. The rare lift that ran out of time is decided there, and its result shows on the cabinet.
 
 More: [known limits](docs/ARCHITECTURE.md#known-limits).

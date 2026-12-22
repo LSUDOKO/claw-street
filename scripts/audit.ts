@@ -64,6 +64,8 @@ async function history(key: string, tag: string): Promise<Row[]> {
   return all.map((s) => have.get(s.signature)!);
 }
 
+// The account that sends the rollup's scheduled instructions. Since 22 December, 14:00 UTC, the program takes a price from nobody else.
+const SCHEDULER = "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce";
 const checks = new Map<string, { n: number; bad: string[] }>();
 const check = (what: string, ok: boolean, where: string) => { const c = checks.get(what) ?? { n: 0, bad: [] }; c.n++; if (!ok) c.bad.push(where); checks.set(what, c); };
 
@@ -106,6 +108,7 @@ for (let f = 0; f < 3; f++) {
     } else if (name === "LiftStep") {
       if (!lift || Number(d.nonce) !== lift.nonce) { check("Every price step belongs to a lift that is running", false, r.sig); continue; }
       const price = BigInt(d.price), at = Number(d.at);
+      if (at > lift.at || lift.entry === null) check("Every price of a lift was brought by the rollup's scheduler", price === 0n || r.payer === SCHEDULER, r.sig);
       if (lift.entry === null && price > 0n) {
         check("A lift's entry price was published at least 2 seconds after the grab", at - lift.t >= DELAY - 1, r.sig);
         check("The entry does not move the grip", d.grip === lift.grip, r.sig); Object.assign(lift, { entry: d.price, entryAt: at });
@@ -147,6 +150,7 @@ for (let f = 0; f < 3; f++) {
       const o = open.get(d.id); if (!o) continue;
       if (d.outcome === VOID) { owe(o.a, 1); if (o.b) owe(o.b, 1); } else if (d.outcome === A_WINS) owe(o.a, 2); else if (o.b) owe(o.b, 2);
       if (!o.matched) continue; // an offer nobody took
+      check("Both prices of a face-off were brought by the rollup's scheduler", d.outcome === VOID || (o.by === SCHEDULER && r.payer === SCHEDULER), r.sig);
       Object.assign(o, { exit: d.exit, ppm: d.move_ppm, outcome: d.outcome, doneAt: r.t, sig: r.sig, by2: r.payer }); duels.push(o);
       if (d.outcome === VOID && d.exit === "0") continue; // no price in time, stakes returned
       const diff = (BigInt(d.exit) - BigInt(d.entry)) * BigInt(o.side), forA = m.movePpm(BigInt(d.entry), BigInt(d.exit)) * o.side;
@@ -162,7 +166,7 @@ for (let f = 0; f < 3; f++) {
     const by = new Map<string, number>(); for (const r of rows) by.set(r.payer, (by.get(r.payer) ?? 0) + 1);
     const scheduler = [...by].sort((x, y) => y[1] - x[1])[0][0], ticks = rows.filter((r) => r.payer === scheduler).sort((x, y) => x.slot - y.slot);
     let gap = 0; const stops: any[] = []; // a silence over a minute is an outage and gets its own line
-    for (let i = 1; i < ticks.length; i++) { const d = ticks[i].t - ticks[i - 1].t; if (d > 60) stops.push({ from: ticks[i - 1].t, secs: d }); else gap = Math.max(gap, d); }
+    for (let i = 1; i < ticks.length; i++) { const d = ticks[i].t - ticks[i - 1].t; if (d > 20) stops.push({ from: ticks[i - 1].t, secs: d }); else gap = Math.max(gap, d); }
     clocks.push({ floor: f, what, n: ticks.length, from: ticks[0]?.t, to: ticks.at(-1)?.t, gap, stops, key, scheduler });
   }
 }
@@ -205,7 +209,7 @@ Nobody presses a button to keep the floors alive. These are the transactions the
 |---|---|---|---|---|---|
 ${clocks.map((c) => `| ${FLOORS[c.floor]} | ${c.what} | ${c.n.toLocaleString("en")} | ${iso(c.from)} | ${iso(c.to)} | ${c.gap} s |`).join("\n")}
 
-${clocks.some((c) => c.stops.length) ? `**Outages.** ${clocks.flatMap((c) => c.stops.map((x: any) => `${FLOORS[c.floor]}, ${c.what.split(",")[0].toLowerCase()}: ${iso(x.from)} UTC for ${Math.floor(x.secs / 60)} min ${x.secs % 60} s`)).join("; ")}. All six schedules stopped within three seconds of each other, most likely because the rollup was restarted. No face-off was running. We scheduled them again, and the app now sends the tick itself when the scheduler goes quiet.` : ""}
+${clocks.some((c) => c.stops.length) ? `**Outages.** ${clocks.flatMap((c) => c.stops.map((x: any) => `${FLOORS[c.floor]}, ${c.what.split(",")[0].toLowerCase()}: ${iso(x.from)} UTC for ${Math.floor(x.secs / 60)} min ${x.secs % 60} s`)).join("; ")}. At 11:11 UTC all six schedules of that time stopped within three seconds of each other, most likely because the rollup was restarted. No face-off was running. At 14:05 UTC we upgraded the program and replaced the lift and face-off schedules, which paused them for less than a minute. We scheduled them again, and the app now sends the tick itself when the scheduler goes quiet.` : ""}
 
 ## What real play looks like
 

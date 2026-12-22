@@ -19,6 +19,8 @@ figure("the audit", `**${lifts.length} lifts with ${num(lifts.reduce((n: number,
 const mean = (f: (l: any) => number) => lifts.reduce((n: number, l: any) => n + f(l), 0) / lifts.length;
 const won = lifts.filter((l: any) => l.grip === 1e6).length, fell = lifts.filter((l: any) => l.grip === 0).length;
 figure("the live odds", `${lifts.length} lifts, ${pct(mean((l) => l.start / 1e4))} average start: ${won} reached 100% (${pct(won / lifts.length)}), ${fell} fell to 0%, ${lifts.length - won - fell} ran out of time`);
+assert(lifts.every((l: any) => l.by.length === 1), "a lift got prices from two senders");
+figure("who brought the prices", `None of the ${lifts.length} lifts in the audit had a price from another sender`);
 const against = lifts.filter((l: any) => (l.grip === 1e6 || l.grip === 0) && (Number(l.exit) > Number(l.entry)) === (l.side > 0) !== (l.grip > 0)).length;
 figure("late moves", `In ${against} of the ${lifts.length} live lifts so far`);
 const ticks = clocks.filter((c: any) => /^(Face-off|Lift)/.test(c.what));
