@@ -1,20 +1,57 @@
-# Claw Street
+<p align="center">
+  <img src="assets/brand/logo.png" alt="Claw Street logo" width="260">
+</p>
 
-**Call the market. Work the claw. Own what you grab.**
+<p align="center"><b>A claw machine where your trade powers the claw, live on Solana.</b><br>
+Call the market. Work the claw. Own what you grab.</p>
 
-Claw Street is a claw machine where your trade powers the claw. Go long or short on SOL, BTC or ETH, and while you aim, the live price move becomes your grip. Drop at the right moment and the claw holds. The prize is a position you own: watch it move, trade it for something else, or send it to your wallet.
+<p align="center">
+  <a href="https://claw-street.adoranto737.workers.dev"><b>Play now</b></a> ·
+  <a href="#see-it-work"><b>See it work</b></a> ·
+  <a href="JUDGES.md"><b>Judges' guide</b></a> ·
+  <a href="docs/ARCHITECTURE.md"><b>Architecture</b></a> ·
+  <a href="docs/ROUNDS.md"><b>Real rounds on chain</b></a>
+</p>
 
-**Play now:** https://claw-street.adoranto737.workers.dev (press *Play as guest*, no wallet needed)
+<p align="center">
+  <a href="https://github.com/LSUDOKO/claw-street/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/LSUDOKO/claw-street/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="Solana devnet" src="https://img.shields.io/badge/Solana-devnet-9945FF?logo=solana&logoColor=white">
+  <img alt="MagicBlock" src="https://img.shields.io/badge/MagicBlock-Ephemeral%20Rollup-FF2EA6">
+  <img alt="VRF" src="https://img.shields.io/badge/VRF-verifiable%20rolls-9BFF2E">
+  <img alt="Anchor" src="https://img.shields.io/badge/Anchor-1.0.2-blue">
+  <img alt="Next.js" src="https://img.shields.io/badge/Next.js-15-black?logo=next.js">
+  <img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-green">
+</p>
 
-Solana devnet · MagicBlock Ephemeral Rollup, VRF, Pricing Oracle, TEE privacy and Magic Actions · demo tokens with no real value
+![Claw Street: call the market, work the claw, own what you grab](assets/brand/banner.jpg)
 
-| | |
-|---|---|
-| Program | [`8jhHEtXr1tyKVHp6LAz4ynrjQuJBSuqKqPSCTPNtZUsF`](https://explorer.solana.com/address/8jhHEtXr1tyKVHp6LAz4ynrjQuJBSuqKqPSCTPNtZUsF?cluster=devnet) |
-| Live cabinet | [`HqmqrfoxsXGCQMBTHiHFjyW1WkLaP784nRQsewB4iA1o`](https://explorer.solana.com/address/HqmqrfoxsXGCQMBTHiHFjyW1WkLaP784nRQsewB4iA1o?cluster=devnet) |
-| Delegated to the rollup | [transaction](https://explorer.solana.com/tx/2avjwJ3J14v5RKJmxDELzoVLfcaNCzp5e9N2GSBrQP2gZErNQdEJWYWfNdRhaYQffNxbn9qMFwKWh2GagSKSh7LJ?cluster=devnet) |
-| A prize paid out by Magic Action | [transaction](https://explorer.solana.com/tx/3fEh2ixHpuimJCHVDri1VciKmwGt5Hj3TJExNPkVjz5td4VYuYyT6scwg3bkKXT1hH3JmLYawTPyx4Vpg5KW6E4f?cluster=devnet) |
-| Verify every claim | [JUDGES.md](JUDGES.md) |
+## About
+
+Go long or short on SOL, BTC or ETH. While you aim, the live price move becomes your grip. Drop at the right moment and the claw holds. The prize is a position you own: watch it move, trade it for something else, or send it to your wallet.
+
+There is one shared machine on Solana devnet. Every call, step, drop and trade is a transaction, and the odds of each drop are fixed on chain before the random roll exists.
+
+**Try it in a minute:** open [the site](https://claw-street.adoranto737.workers.dev) and press *Play as guest*. No wallet, no signup. Everything uses demo tokens with no real value.
+
+## See it work
+
+<!-- round-gif -->
+
+| Title screen | Aiming with an open call | The result, recomputed |
+|---|---|---|
+| <img src="assets/screenshots/phone-title.jpg" width="230" alt="Title screen with live prices and counters"> | <img src="assets/screenshots/phone-aiming.jpg" width="230" alt="Aiming at a capsule while a LONG SOL call is open"> | <img src="assets/screenshots/phone-result.jpg" width="230" alt="Held: aim plus market equals grip, with the roll"> |
+
+**On desktop: a SHORT SOL call is open, and the price move is adding 5.1 points of grip.** The order slip on the left shows aim + market = grip, and the wall behind the prizes is the live chart.
+
+<img src="assets/screenshots/aiming.jpg" width="820" alt="Desktop view while aiming, with the order slip, the cabinet and the leaderboard">
+
+**Held.** Aim 61%, market +8.3, grip 69.3%, roll 34.4. The capsule's ETH is now a position in the portfolio.
+
+<img src="assets/screenshots/result.jpg" width="820" alt="A held capsule with its grip breakdown">
+
+**Every action leaves a receipt.** The Proof tab lists your transactions with explorer links, and the browser recomputes the drop from chain data.
+
+<img src="assets/screenshots/proof.jpg" width="820" alt="The proof tab after cashing out">
 
 ## How a turn works
 
@@ -26,12 +63,35 @@ Solana devnet · MagicBlock Ephemeral Rollup, VRF, Pricing Oracle, TEE privacy a
 
 Holding on longer gives your call more room to run, but the clock is 25 seconds and the market can turn. Aim is skill, timing is judgement, and the last roll is luck you can verify.
 
+## Deployed on Solana devnet
+
+| What | Address |
+|---|---|
+| **Claw Street program** (Rust, Anchor 1.0.2) | [`8jhHEtXr1tyKVHp6LAz4ynrjQuJBSuqKqPSCTPNtZUsF`](https://explorer.solana.com/address/8jhHEtXr1tyKVHp6LAz4ynrjQuJBSuqKqPSCTPNtZUsF?cluster=devnet) |
+| Live cabinet | [`HqmqrfoxsXGCQMBTHiHFjyW1WkLaP784nRQsewB4iA1o`](https://explorer.solana.com/address/HqmqrfoxsXGCQMBTHiHFjyW1WkLaP784nRQsewB4iA1o?cluster=devnet) |
+| Cabinet config | [`EsV6XGivNB7sKYJ9DLuKmQZnXQ8jZiVEUMnZ989euSpg`](https://explorer.solana.com/address/EsV6XGivNB7sKYJ9DLuKmQZnXQ8jZiVEUMnZ989euSpg?cluster=devnet) |
+| Dark pool (sealed prizes) | [`73W53oHtr7CExzcJNoMYsW4DZkMaEdxLWKL8EbBcZiBk`](https://explorer.solana.com/address/73W53oHtr7CExzcJNoMYsW4DZkMaEdxLWKL8EbBcZiBk?cluster=devnet) |
+| Prize vault | [`CpMrSPVf4s1zR9pxKCj4bWcCDJa2xao6HUYrX81S2DZo`](https://explorer.solana.com/address/CpMrSPVf4s1zR9pxKCj4bWcCDJa2xao6HUYrX81S2DZo?cluster=devnet) |
+| Prize mints | [dSOL](https://explorer.solana.com/address/74Gxcttw1a6r1LFg49aRqcZDuzd3VpXfXH5ssB5eP4sv?cluster=devnet) · [dBTC](https://explorer.solana.com/address/4KKkJnGmiKebGM5ucaJJrbzpwR1mjmz92dx46S7ZeNhN?cluster=devnet) · [dETH](https://explorer.solana.com/address/4TTEaERWb3rWWgsxXVyXBtzsbcpupMxr4CKk5v8ivhj1?cluster=devnet) · [dUSDC](https://explorer.solana.com/address/8SFWySiVtr7SpXJ4nJiekkzezySCJHwxjpM1AhiRPrft?cluster=devnet) |
+
+**Two transactions that prove the integration**
+
+- The cabinet [delegated to the MagicBlock rollup](https://explorer.solana.com/tx/2avjwJ3J14v5RKJmxDELzoVLfcaNCzp5e9N2GSBrQP2gZErNQdEJWYWfNdRhaYQffNxbn9qMFwKWh2GagSKSh7LJ?cluster=devnet).
+- A session [returning to Solana and paying two prizes in the same transaction](https://explorer.solana.com/tx/2M83R5rJX1NZBaNoUSrRi5yibJVLPcsHqL6ZDP7RMACya55Gqyzj6794oUs768XuRGdjEwpztJN45cmzTTh1yo6f?cluster=devnet).
+
 ## Creativity
 
 - **A trade you play with your hands.** Most market games ask for up or down and pay a multiplier. Here the trade has no payout of its own. It changes the strength of a physical machine you are controlling at that moment.
 - **The market moves the machine.** Between turns, a 0.03% move in SOL tilts the floor and the prizes slide. SOL up slides right, SOL down slides left.
 - **Prizes are positions.** A capsule is an amount of an asset, so its dollar value changes while it sits on the floor and after you win it.
 - **Dark-pool capsules.** Four capsules are sealed inside a TEE. Their contents stay hidden until someone wins one: the rollup refuses to show them to anyone who asks, our own key included.
+
+| | Up-or-down prediction game | Online claw machine | **Claw Street** |
+|---|---|---|---|
+| What the market does | sets the payout | nothing | **changes your grip while you aim** |
+| What decides the result | the price alone | settings you cannot see | **aim + timing + a verifiable roll** |
+| What you win | a multiplier | a fixed prize | **a position you can hold or trade** |
+| Who restocks it | not applicable | an operator | **the program, from its own randomness** |
 
 ## Technical depth
 
@@ -41,8 +101,6 @@ Holding on longer gives your call more room to run, but the clock is 25 seconds 
 - **Private and provable together.** Sealed contents stay private, while each drop stays publicly readable with its price, boost and nonce. A drop result is accepted only when the VRF program itself is the caller, so forging one in a simulation reveals nothing.
 - **No server in the game loop.** The rollup's scheduler ends idle turns and tilts the floor. Anyone can call the same instruction.
 - **Tested against real infrastructure.** 31 Rust unit tests, a TypeScript port checked with the same vectors, and [28 security checks on devnet](docs/INVARIANTS.md), plus a [test that attacks the sealed capsules](tests/forged_callback.ts) with forged signatures.
-
-Full design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Payout maths: [docs/EV.md](docs/EV.md).
 
 ## What this shows about Solana
 
@@ -57,11 +115,75 @@ Full design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Payout maths: [docs/E
 
 Take the rollup away and the game stops working. Reading prices, moving and rolling many times inside a 25-second turn needs fast, free transactions on shared state that still settles to Solana.
 
+## MagicBlock integration at a glance
+
+| Piece | What Claw Street does with it | Code |
+|---|---|---|
+| **Ephemeral Rollup** | Holds the shared cabinet and every session: calls, moves, drops and trades | [`instructions/play.rs`](programs/claw-street/src/instructions/play.rs) |
+| **VRF** | Decides every grip and draws every new capsule | [`play.rs`](programs/claw-street/src/instructions/play.rs), [`stock.rs`](programs/claw-street/src/instructions/stock.rs) |
+| **Pricing Oracle** | Entry and exit of each call, prize sizing, trade prices | [`market.rs`](programs/claw-street/src/market.rs) |
+| **Private rollup (TEE)** | Hides the contents of sealed capsules | [`admin.rs`](programs/claw-street/src/instructions/admin.rs) |
+| **Scheduler** | Ends idle turns and tilts the floor every few seconds | [`auto.rs`](programs/claw-street/src/instructions/auto.rs) |
+| **Magic Actions** | Pays every prize inside the settlement transaction | [`auto.rs`](programs/claw-street/src/instructions/auto.rs) |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P["Player<br/>wallet or guest key"] -- "credits, session key, delegate" --> S["Solana devnet<br/>program and prize vault"]
+  S -- "delegated accounts" --> ER["MagicBlock rollup<br/>live cabinet"]
+  P -- "call, move, drop, trade" --> ER
+  O["Pricing Oracle<br/>SOL, BTC, ETH"] --> ER
+  ER -- "request a roll" --> V["VRF"]
+  V -- "result and refill" --> ER
+  C["Rollup scheduler"] -- "heartbeat" --> ER
+  ER -- "settle and pay prizes" --> S
+```
+
+```mermaid
+sequenceDiagram
+  participant You
+  participant Cabinet as Cabinet (rollup)
+  participant VRF
+  participant Solana
+  You->>Cabinet: call_market (LONG SOL)
+  Cabinet-->>You: entry price locked
+  You->>Cabinet: move_claw, many times
+  You->>Cabinet: drop_claw
+  Note over Cabinet: aim + price move = grip, fixed now
+  Cabinet->>VRF: request randomness
+  VRF-->>Cabinet: roll, pay the winner, refill the slot
+  You->>Cabinet: trade (optional)
+  You->>Cabinet: cash_out_and_settle, one signature
+  Cabinet->>Solana: commit, undelegate, pay every prize
+```
+
+Accounts, formulas, solvency and known limits: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 ## The economics
 
-A play costs 1 dUSDC. Open capsules are filled with $0.50 to $0.95 of an asset. Sealed ones average about $1.01 and can hold $20. In [simulation](docs/EV.md) a skilled player gets back about 68 cents per dollar played, and a flawless one who always calls the market correctly gets back about 90. That margin and a 0.5% trading spread fund the vault.
+A play costs 1 dUSDC. Open capsules are filled with $0.50 to $0.95 of an asset. Sealed ones average about $1.01 and can hold $20.
 
-## Run it
+| Player, 100,000 simulated turns each | Grabs | Return per dollar played |
+|---|---|---|
+| Beginner, no call | 33.2% | 26.8% |
+| Skilled aim, no call | 67.4% | 67.7% |
+| Perfect aim, always-right call | 88.8% | 89.7% |
+
+The rest, plus a 0.5% trading spread, funds the vault. Method and full table: [docs/EV.md](docs/EV.md).
+
+## Tech stack
+
+| Layer | Tech |
+|---|---|
+| On-chain program | Rust, `anchor-lang` and `anchor-spl` 1.0.2, `ephemeral-rollups-sdk` 0.18 (delegation, VRF, access control, crank) |
+| Web app | Next.js 15 static export, React 19, three.js cabinet, Tailwind 4, `@solana/web3.js`, `@coral-xyz/anchor`, Solana wallet adapter |
+| Edge worker | Cloudflare Worker: guest wallet drip and cached market context |
+| Scripts and tests | TypeScript with the same SDKs: setup, real rounds, payout simulation, devnet security checks |
+
+CoinGecko supplies the 24-hour change and 7-day line on the price tape. It never affects a result: every price that matters comes from the on-chain oracle.
+
+## Quickstart
 
 ```bash
 git clone https://github.com/LSUDOKO/claw-street && cd claw-street
@@ -84,15 +206,23 @@ To deploy your own cabinet, build the program with `cargo build-sbf --arch v3`, 
 
 | Path | What it holds |
 |---|---|
-| `programs/claw-street` | Anchor program: market, turns, stock, trade, settlement |
-| `app` | Next.js app with the 3D cabinet, plus a small edge worker |
-| `scripts` | Setup, round runner, heartbeat, payout simulation |
-| `tests/invariants.ts` | Security checks that run on devnet |
+| [`programs/claw-street`](programs/claw-street/src) | Anchor program: market, turns, stock, trade, settlement |
+| [`app`](app/src) | Next.js app with the 3D cabinet, plus a small edge worker |
+| [`scripts`](scripts) | Setup, round runner, heartbeat, payout simulation |
+| [`tests`](tests) | Security checks that run on devnet |
 
-CoinGecko supplies the 24-hour change and 7-day line on the price tape. It never affects a result: every price that matters comes from the on-chain oracle.
+| Doc | For |
+|---|---|
+| [JUDGES.md](JUDGES.md) | Every claim mapped to code and a command |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Accounts, turn flow, solvency, privacy, limits |
+| [docs/INVARIANTS.md](docs/INVARIANTS.md) | Latest devnet security run |
+| [docs/ROUNDS.md](docs/ROUNDS.md) | Real rounds with explorer links |
+| [docs/EV.md](docs/EV.md) | Payout simulation |
 
 ## Status
 
 Live on devnet with demo tokens. Not audited, not on mainnet, and no real money is involved. Known limits are listed in [the architecture notes](docs/ARCHITECTURE.md#known-limits).
 
-Apache-2.0
+## License
+
+[Apache-2.0](LICENSE)
