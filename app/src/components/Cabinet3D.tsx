@@ -372,6 +372,8 @@ export default function Cabinet3D(props: Props) {
         const cls = `chip${sealed ? " sealed" : ""}${p?.capsule === it.i ? " aimed" : ""}`;
         const text = sealed ? "Sealed" : q ? usd(unitsToUsd(c.mintIdx, c.amount, q.price)) : SYMBOLS[c.mintIdx];
         if (lab.className !== cls) lab.className = cls;
+        lab.hidden = sealed && W < 500 && p?.capsule !== it.i; // the capsule already shows a question mark
+        if (lab.hidden) continue;
         if (lab.textContent !== text) { lab.textContent = text; }
         const w = lab.offsetWidth, h = lab.offsetHeight, x = Math.max(2, Math.min(W - w - 2, it.x - w / 2));
         let y = it.y - h;
