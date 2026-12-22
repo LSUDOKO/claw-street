@@ -29,18 +29,18 @@ Holding on longer gives your call more room to run, but the clock is 25 seconds 
 ## Creativity
 
 - **A trade you play with your hands.** Most market games ask for up or down and pay a multiplier. Here the trade has no payout of its own. It changes the strength of a physical machine you are controlling at that moment.
-- **The market moves the machine.** When SOL moves 0.03%, the floor tilts and every prize slides. SOL up slides right, SOL down slides left.
+- **The market moves the machine.** Between turns, a 0.03% move in SOL tilts the floor and the prizes slide. SOL up slides right, SOL down slides left.
 - **Prizes are positions.** A capsule is an amount of an asset, so its dollar value changes while it sits on the floor and after you win it.
-- **Dark-pool capsules.** Four capsules are sealed inside a TEE. Nobody can read them until someone wins one, including us.
+- **Dark-pool capsules.** Four capsules are sealed inside a TEE. Their contents stay hidden until someone wins one: the rollup refuses to show them to anyone who asks, our own key included.
 
 ## Technical depth
 
 - **One drop, three jobs.** `drop_claw` verifies three live oracle feeds, turns the price move into grip, and requests randomness in a single rollup transaction.
 - **The machine restocks itself.** The VRF callback that pays a winner also fills the empty slot, sized in dollars from the oracle prices taken at the drop. There is no restocking server.
 - **It cannot promise what it does not hold.** A capsule reaches the floor only when the vault already covers every prize won and every prize on display.
-- **Private and provable together.** Sealed contents stay private, while each drop stays publicly readable with its price, boost and nonce.
+- **Private and provable together.** Sealed contents stay private, while each drop stays publicly readable with its price, boost and nonce. A drop result is accepted only when the VRF program itself is the caller, so forging one in a simulation reveals nothing.
 - **No server in the game loop.** The rollup's scheduler ends idle turns and tilts the floor. Anyone can call the same instruction.
-- **Tested against real infrastructure.** 30 Rust unit tests, a TypeScript port checked with the same vectors, and [28 security checks on devnet](docs/INVARIANTS.md).
+- **Tested against real infrastructure.** 31 Rust unit tests, a TypeScript port checked with the same vectors, and [28 security checks on devnet](docs/INVARIANTS.md), plus a [test that attacks the sealed capsules](tests/forged_callback.ts) with forged signatures.
 
 Full design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Payout maths: [docs/EV.md](docs/EV.md).
 
@@ -50,7 +50,7 @@ Full design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Payout maths: [docs/E
 |---|---|
 | The claw answers instantly, with no popups | Ephemeral Rollup transactions signed by a session key |
 | Grip follows the live market | Pricing Oracle feeds read by the program inside the rollup |
-| A roll nobody can fake | VRF callback, seen about 0.2 s after the drop |
+| A roll nobody can fake | VRF callback, [normally back in under a second](docs/ROUNDS.md) |
 | Capsules nobody can peek into | A private permission inside the TEE rollup |
 | The machine moves on its own | The rollup's scheduler calling a permissionless heartbeat |
 | Winnings reach the wallet with one signature | Commit, undelegate and a Magic Action payout on Solana |
@@ -59,7 +59,7 @@ Take the rollup away and the game stops working. Reading prices, moving and roll
 
 ## The economics
 
-A play costs 1 dUSDC. Open capsules are filled with $0.50 to $0.95 of an asset. Sealed ones average about $1.01 and can hold $20. In [simulation](docs/EV.md) a skilled player gets back about 72 cents per dollar played, and a flawless one who always calls the market correctly gets back about 91. That margin and a 0.5% trading spread fund the vault.
+A play costs 1 dUSDC. Open capsules are filled with $0.50 to $0.95 of an asset. Sealed ones average about $1.01 and can hold $20. In [simulation](docs/EV.md) a skilled player gets back about 68 cents per dollar played, and a flawless one who always calls the market correctly gets back about 90. That margin and a 0.5% trading spread fund the vault.
 
 ## Run it
 

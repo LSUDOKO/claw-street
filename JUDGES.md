@@ -13,13 +13,13 @@
 | Claim | Where | How to check |
 |---|---|---|
 | The market move becomes grip | `market.rs` `boost_bps`, `play.rs` `drop_core` | `DropInitiated` event in any drop: entry, exit, `move_ppm`, `boost_bps` |
-| Prices come from the on-chain oracle, pinned and fresh | `market.rs` `read_price` | `tests/invariants.ts`: wrong feed and look-alike account are refused |
+| Prices come from the on-chain oracle, pinned and fresh | `market.rs` `read_price` | `tests/invariants.ts`: wrong feed and look-alike account are refused. Staleness: unit tests in `market.rs` |
 | One call per turn, so a losing call cannot be reopened | `play.rs` `call_market` | `tests/invariants.ts`: `CallAlreadyOpen` |
-| Only the VRF can resolve a drop, once | `play.rs` `VrfGripCallback`, `vrf_nonce` | `tests/invariants.ts`: `Unauthorized` |
+| Only the VRF can resolve a drop, once | `play.rs` `vrf_grip_callback`: caller, pending flag and nonce | `npx tsx tests/forged_callback.ts`: refused even with a forged signature |
 | The odds are fixed before the roll exists | `play.rs` `drop_core` stores `drop_boost_bps` | Compare the drop event with `last` on the cabinet |
 | The machine refills itself | `stock.rs` `refill`, called by the callback | Win a capsule: the cabinet is back to 12 in the same moment |
 | A prize is shown only if the vault can pay it | `stock.rs` `place` and `free_units` | `tests/invariants.ts`: inventory against winnings and open capsules |
-| Sealed capsules are unreadable, even for us | `admin.rs` `seal_dark_pool` | `tests/invariants.ts` reads the account three ways and gets null |
+| Sealed capsules stay hidden until won | `admin.rs` `seal_dark_pool`, `play.rs` `vrf_grip_callback` | `tests/invariants.ts` reads the account three ways, our key included, and gets nothing. `tests/forged_callback.ts` tries to leak it through simulation |
 | Drops stay public anyway | `play.rs` `drop_claw` | `tests/invariants.ts` reads the drop without a token |
 | Winnings trade at the oracle price, gasless | `trade.rs` `trade` | [A real trade](docs/ROUNDS.md) on the rollup |
 | One signature pays every prize on Solana | `auto.rs` `cash_out_and_settle`, `settle_prizes` | [Settlement transaction](https://explorer.solana.com/tx/3fEh2ixHpuimJCHVDri1VciKmwGt5Hj3TJExNPkVjz5td4VYuYyT6scwg3bkKXT1hH3JmLYawTPyx4Vpg5KW6E4f?cluster=devnet) |
@@ -43,7 +43,7 @@
 npm ci && npm test                  # TypeScript port of the program math
 cargo test -p claw-street --lib     # program unit tests
 npm run ev                          # payout simulation, writes docs/EV.md
-npm run test:devnet                 # 28 checks on devnet (needs two funded keys in keys/)
+npm run test:devnet                 # 28 checks on devnet (needs keys/playerA.json, keys/playerB.json and the cabinet authority)
 ```
 
 Recorded results: [docs/INVARIANTS.md](docs/INVARIANTS.md) and [docs/ROUNDS.md](docs/ROUNDS.md).
@@ -52,12 +52,12 @@ The deployed binary comes from the `program` workflow in this repository, which 
 
 ```bash
 solana program dump -u devnet 8jhHEtXr1tyKVHp6LAz4ynrjQuJBSuqKqPSCTPNtZUsF onchain.so && sha256sum onchain.so
-# a73d0c5ed761b78ac03a102381f79fdf6a26d717061b64e345b5088a053bd119
+# 11159b88d2c8531e5c01284c3df8ae8757c353f27af1a9f69e402f6c3d8c6845
 ```
 
 ## What we do not claim
 
 - It is on devnet with demo tokens. There is no mainnet deployment and no real-money play.
 - There has been no external audit.
-- The operator can upgrade the program and can pull the cabinet back to Solana for recovery.
+- The operator can upgrade the program and can pull the cabinet back to Solana for recovery. That recovery step also ends the privacy of the capsules sealed at that moment.
 - Rollup transactions need an explorer pointed at the MagicBlock endpoint. The links in the app do that for you.
