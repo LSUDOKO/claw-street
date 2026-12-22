@@ -42,7 +42,7 @@ export default function ProofDrawer({ game }: { game: Game }) {
   return (
     <section aria-label="Proof" className="space-y-3 px-3 py-3">
       <div className="border-b border-rail pb-3">
-        <h3 className="font-bold">Your transactions {latency && <span className="font-normal text-mute">moves average {latency} ms</span>}</h3>
+        <h3 className="font-bold">Your transactions this visit {latency && <span className="font-normal text-mute">moves average {latency} ms</span>}</h3>
         {proof.length ? (
           <ul className="scroll mt-1 max-h-52">
             {proof.map((p) => (

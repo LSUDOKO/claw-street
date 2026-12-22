@@ -57,7 +57,7 @@ On the left, SOL rose 0.129% during the call, which added the full 15 points: ai
 
 <img src="assets/screenshots/result.jpg" width="820" alt="A held capsule with its grip breakdown">
 
-**Every action leaves a receipt.** The Proof tab lists your transactions with explorer links, and the browser recomputes the drop from chain data.
+**Your actions leave receipts.** The Proof tab lists your latest transactions of this visit with explorer links, and the browser recomputes the drop from chain data.
 
 <img src="assets/screenshots/proof.jpg" width="820" alt="The proof tab on Floor 2, with moves averaging 182 ms">
 

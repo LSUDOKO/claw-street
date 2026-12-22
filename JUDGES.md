@@ -7,7 +7,7 @@
 3. Aim at a capsule. The drop button shows your live chance. Drop. The result card shows aim, market move, roll and grip.
 4. Face off: stake a play against another player, or against the house if nobody is around. For both sides at once, open the site in a second browser.
 5. Won something? Trade half of it, then cash out.
-6. Open the **Proof** tab. Every action is there with its explorer link. Rollup links open Solana Explorer against the MagicBlock endpoint, so Explorer asks you to connect to an unknown RPC server first. Press **Connect** to see the transaction.
+6. Open the **Proof** tab. Your latest 80 actions of this visit are there with explorer links. Rollup links open Solana Explorer against the MagicBlock endpoint, so Explorer asks you to connect to an unknown RPC server first. Press **Connect** to see the transaction.
 
 ## Claim, code, check
 
@@ -29,7 +29,7 @@
 | Winnings trade at the oracle price, gasless | `trade.rs` `trade` | [A real trade](docs/ROUNDS.md) on the rollup |
 | One signature pays every prize on Solana, once your wallet has token accounts for them (a first cash-out adds a transaction that creates them) | `auto.rs` `cash_out_and_settle`, `settle_prizes`. If the payout action ever fails, the winnings stay recorded and `claim_prize` pays them | [Settlement transaction](https://explorer.solana.com/tx/3fEh2ixHpuimJCHVDri1VciKmwGt5Hj3TJExNPkVjz5td4VYuYyT6scwg3bkKXT1hH3JmLYawTPyx4Vpg5KW6E4f?cluster=devnet) |
 | The floor tilts with SOL, with no server of ours | `auto.rs` `heartbeat`, `schedule_crank` | Watch `tilts` and `tilt_ref` on the cabinet while nobody plays. The schedule is set once with `npx tsx scripts/heartbeat.ts schedule` |
-| In simulation, even perfect play returns less than it costs | `scripts/ev_simulation.ts` | `npm run ev`. It draws price moves from a normal distribution (430 ppm on Floors 1 and 2, 730 in the Pit, sizes taken from [measured moves](docs/MOVES.md)) and values prizes when they are stocked. The on-chain guarantee is the solvency rule above |
+| In simulation, perfect aim with an always-right call still returns less than it costs. Choosing the best moment to drop is not modelled, so this is not a proven upper bound | `scripts/ev_simulation.ts` | `npm run ev`. It draws price moves from a normal distribution (430 ppm on Floors 1 and 2, 730 in the Pit, sizes taken from [measured moves](docs/MOVES.md)) and values prizes when they are stocked. The on-chain guarantee is the solvency rule above |
 
 ## Which MagicBlock pieces are used, and what breaks without them
 

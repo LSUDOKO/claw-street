@@ -2,9 +2,9 @@
 //! alone decides, and the winner takes both plays to the claw. Up to `FACEOFF_SLOTS` run side by side
 //! while somebody else holds the claw.
 //!
-//! Neither player picks a price. The entry is the first oracle price published `FACEOFF_DELAY_SECS`
-//! after the match, and the exit is the first one published `FACEOFF_SECS` after the entry. The
-//! rollup scheduler records both; nobody can cancel it, and anyone can send the same tick.
+//! Neither player picks a price. The entry is the first oracle price a tick sees that was published
+//! `FACEOFF_DELAY_SECS` after the match; the exit, `FACEOFF_SECS` after the entry. The rollup
+//! scheduler ticks every second; nobody can cancel it, and anyone can send the same tick.
 //!
 //! The stakes are plays that were already paid for, so a face-off adds nothing the vault must cover.
 //! The one exception is a face-off against the house, which wins ties and small moves.
