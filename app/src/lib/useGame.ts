@@ -1,7 +1,7 @@
 "use client";
 // The turn loop and every player action. Components only render what this returns.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { LAMPORTS_PER_SOL, PublicKey, type TransactionInstruction } from "@solana/web3.js";
+import { Connection, LAMPORTS_PER_SOL, PublicKey, type TransactionInstruction } from "@solana/web3.js";
 import {
   type AppSigner, type Cabinet, type Capsule, type LastResult, type Sent, NO_TURN, PLAY_PRICE, PROGRAM_ID, SYMBOLS, base, decodeProfile, erFor, erPublic, explain,
   ix, keypairSigner, loadGripRange, missingAtaIxs, playerPda, readWallet, send, sendBatch, short,
@@ -137,7 +137,7 @@ export function useGame() {
     let ramp = 0;
     const t = setInterval(async () => {
       const v = vec.current;
-      if (Math.hypot(v.x, v.z) < 0.12 || inflight.current > 6) { if (inflight.current <= 6) ramp = 0; return; }
+      if (Math.hypot(v.x, v.z) < 0.12 || inflight.current > 14) { if (inflight.current <= 14) ramp = 0; return; }
       // Tap for a nudge, hold to travel.
       ramp = Math.min(1, ramp + 0.25);
       const dx = Math.round(v.x * 80 * ramp), dz = Math.round(v.z * 80 * ramp);
@@ -195,8 +195,8 @@ export function useGame() {
     setNeedsSol(false);
     let wallet = await readWallet(w);
     if (wallet.sol < MIN_SOL) {
-      await drip(key);
-      for (let i = 0; i < 25 && wallet.sol < MIN_SOL / 2; i++) { await pause(1000); wallet = await readWallet(w); }
+      const paid = await drip(key);
+      for (let i = 0; i < (paid ? 25 : 2) && wallet.sol < MIN_SOL / 2; i++) { await pause(1000); wallet = await readWallet(w); }
       if (wallet.sol < MIN_SOL / 2) { setNeedsSol(true); throw new Error("The devnet SOL faucets are busy. Send a little devnet SOL to your address, then try again."); }
     }
     at(1);
@@ -225,12 +225,12 @@ export function useGame() {
     await auth;
     await refresh();
   };
-  const drip = async (address: string) => {
+  const drip = async (address: string): Promise<boolean> => {
     try {
       const r = await fetch("/api/drip", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ wallet: address }) });
-      if (r.ok && (await r.json()).ok) return;
+      if (r.ok && (await r.json()).ok) return true;
     } catch { /* fall through to the public faucet */ }
-    try { await base.requestAirdrop(new PublicKey(address), LAMPORTS_PER_SOL / 10); } catch { /* the balance check reports it */ }
+    try { await new Connection("https://api.devnet.solana.com", { disableRetryOnRateLimit: true }).requestAirdrop(new PublicKey(address), LAMPORTS_PER_SOL / 10); return true; } catch { return false; }
   };
 
   const playAsGuest = () => run("Opening your account", () => openSession(player.enterAsGuest(), GUEST_CREDITS));
