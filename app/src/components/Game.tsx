@@ -71,7 +71,7 @@ export default function Game() {
           <div className="cabinet m-1 flex min-h-0 flex-1 flex-col"><div className="bulbs" aria-hidden>{BULBS}</div>
           <div className="cabinet-inner flex min-h-0 flex-1 flex-col">
           <div className="relative min-h-0 flex-1">
-            <Cabinet3D cabinet={cab} claw={game.claw} view={view} anim={game.anim} range={game.range} reduced={reduced} lift={game.lift} />
+            <Cabinet3D cabinet={cab} claw={game.claw} view={view} anim={game.anim} range={game.range} reduced={reduced} lift={game.lift} asset={game.pick.asset} />
             {!cab && <p className="absolute inset-x-0 top-1/2 text-center text-mute">{game.offline ? "Can't reach the machine right now. Retrying…" : "Connecting to the machine…"}</p>}
             <div aria-live="polite" className="pointer-events-none absolute inset-x-2 top-2 flex justify-center">
               {toast && <p key={toast.text} className={`toast rounded-2xl border-2 border-current bg-pit/95 px-3 py-2 font-extrabold ${toast.tone}`}>{toast.text}</p>}

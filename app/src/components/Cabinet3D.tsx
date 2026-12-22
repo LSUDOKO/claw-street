@@ -27,7 +27,7 @@ const hangY = (grip: number) => DROP_Y + 0.35 + (grip / LIFT.FULL) * 3.1;
 const UP = "#a6ff2e", DOWN = "#ff9cc4", GOLD = "#ffcf3a", MAGENTA = "#ff2fb2", INK = "#1a0630", CHALK = "#ffffff";
 const PLUSH_H = 3.1, SEALED_H = 2.35; // in capsule radii
 
-type Props = { cabinet: Cabinet | null; claw: { x: number; z: number }; view: View; anim: Anim; range: { max: number; min: number } | null; reduced: boolean; lift: Lift | null };
+type Props = { cabinet: Cabinet | null; claw: { x: number; z: number }; view: View; anim: Anim; range: { max: number; min: number } | null; reduced: boolean; lift: Lift | null; asset: number };
 type Entry = { g: THREE.Group; toy: THREE.Sprite; h: number; target: THREE.Vector3; key: string; id: number };
 
 function canvasTexture(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
@@ -108,9 +108,9 @@ const plateTexture = (font: string) => canvasTexture(2048, 190, (g) => {
 });
 
 /** The back wall: big price, change since entry, and the live line. While a prize hangs, its grip fills the bottom edge. */
-function drawBoard(g: CanvasRenderingContext2D, font: string, lift: Lift | null) {
+function drawBoard(g: CanvasRenderingContext2D, font: string, lift: Lift | null, pick: number) {
   const W = g.canvas.width, H = g.canvas.height;
-  const call = lift && lift.entry > 0n ? lift : null, asset = lift?.asset ?? 1;
+  const call = lift && lift.entry > 0n ? lift : null, asset = lift?.asset ?? pick;
   g.fillStyle = "#0d0218"; g.fillRect(0, 0, W, H);
   g.strokeStyle = "rgba(196,160,255,.14)"; g.lineWidth = 2;
   for (let i = 1; i < 12; i++) { g.beginPath(); g.moveTo((i * W) / 12, 0); g.lineTo((i * W) / 12, H); g.stroke(); }
@@ -130,7 +130,6 @@ function drawBoard(g: CanvasRenderingContext2D, font: string, lift: Lift | null)
     const f = lift.grip / LIFT.FULL;
     g.fillStyle = "rgba(255,255,255,.14)"; g.fillRect(0, H - 26, W, 26);
     g.fillStyle = lift.grip >= lift.start ? UP : DOWN; g.fillRect(0, H - 26, W * f, 26);
-    g.textAlign = "center"; g.font = `190px ${font}`; g.globalAlpha = 0.9; g.fillText(`${Math.round(f * 100)}%`, W / 2, H / 2 + 110); g.globalAlpha = 1;
   }
   if (h.length < 2) return;
   const entry = call ? Number(call.entry) / 1e8 : null;
@@ -275,6 +274,9 @@ export default function Cabinet3D(props: Props) {
       const quotes = market().quotes;
 
       if (view === "tour") { const a = reduced ? 0.4 : Math.sin(now / 5200) * 0.42; goal.set(Math.sin(a) * 12.8, 8.2, Math.cos(a) * 12.8); camAt.copy(CAMS.floor.look); }
+      else if (lift && view === "floor" && !reduced && anim.phase === "hold") { // move in on the hanging prize, with the price wall behind it
+        camAt.set(claw.position.x * 0.75, 2.5, claw.position.z * 0.5); goal.set(claw.position.x * 0.6, 4.6, claw.position.z + 8.2);
+      }
       else { goal.copy(CAMS[view].pos); camAt.copy(CAMS[view].look); }
       goal.sub(camAt).multiplyScalar(far).add(camAt);
       const glide = reduced ? 1 : 1 - Math.exp(-dt * 4.5);
@@ -361,7 +363,7 @@ export default function Cabinet3D(props: Props) {
       aim.position.x = claw.position.x; aim.position.z = claw.position.z;
       fill.geometry.setDrawRange(0, Math.round((64 * (p?.aim ?? 0)) / BPS) * 6);
 
-      if (now - slow > 250) { slow = now; drawBoard(board.getContext("2d")!, font, lift); boardTex.needsUpdate = true; }
+      if (now - slow > 250) { slow = now; drawBoard(board.getContext("2d")!, font, lift, st.current.asset); boardTex.needsUpdate = true; }
       renderer.render(scene, cam);
       // Reading a pixel waits for the GPU, so tags and picture appear together
       if (art && warm < 3 && cabinet && ++warm === 3) {
@@ -386,7 +388,7 @@ export default function Cabinet3D(props: Props) {
         const cls = `chip${sealed ? " sealed" : ""}${p?.capsule === it.i ? " aimed" : ""}`;
         const text = sealed ? "Sealed" : q ? usd(unitsToUsd(c.mintIdx, c.amount, q.price)) : SYMBOLS[c.mintIdx];
         if (lab.className !== cls) lab.className = cls;
-        lab.hidden = (hanging && cabinet!.dropCapsule === it.i) || sealed && W < 500 && p?.capsule !== it.i; // the capsule already shows a question mark
+        lab.hidden = hanging || sealed && W < 500 && p?.capsule !== it.i; // the capsule already shows a question mark
         if (lab.hidden) continue;
         if (lab.textContent !== text) { lab.textContent = text; }
         const w = lab.offsetWidth, h = lab.offsetHeight, x = Math.max(2, Math.min(W - w - 2, it.x - w / 2));
