@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Connection, LAMPORTS_PER_SOL, PublicKey, type TransactionInstruction } from "@solana/web3.js";
 import {
-  type AppSigner, type Cabinet, type Capsule, type LastResult, type Sent, NO_TURN, PLAY_PRICE, PROGRAM_ID, SYMBOLS, base, decodeProfile, erFor, erPublic, explain,
+  type AppSigner, type Cabinet, type Capsule, type LastResult, type Sent, NO_TURN, PLAY_PRICE, floorKey, PROGRAM_ID, SYMBOLS, base, decodeProfile, erFor, erPublic, explain,
   ix, keypairSigner, loadGripRange, missingAtaIxs, playerPda, readWallet, send, sendBatch, short,
 } from "./chain";
 import { HELD, SLIP, movePpm, quoteTrade } from "./math";
@@ -29,7 +29,7 @@ export type Stage = "intro" | "opening" | "loading" | "deposit" | "resume" | "re
 
 const pause = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 const idle = (): Anim => ({ phase: "idle", t0: performance.now() });
-const sessionBase = (w: string) => `clawstreet.base.${w}`;
+const sessionBase = (w: string) => `clawstreet.base.${w}${floorKey}`;
 
 export function useGame() {
   const player = usePlayer();
@@ -111,11 +111,14 @@ export function useGame() {
     const t = setTimeout(() => setAnim((a) => (a.phase === "drop" ? { phase: "hold", t0: performance.now() } : a)), 900);
     return () => clearTimeout(t);
   }, [cab?.pendingVrf, cab?.turnOwner]);
-  const wasMine = useRef(false);
+  const wasMine = useRef(false), turnRound = useRef(-1), turnStart = useRef(0);
   useEffect(() => {
-    if (myTurn && !wasMine.current) { sfx.turn(); setResult(null); setView("floor"); }
+    if (myTurn && !wasMine.current) { sfx.turn(); setResult(null); setView("floor"); turnRound.current = cabRef.current!.last.round; }
+    // The turn ended and no drop settled: the clock ran out (a cancelled drop refunds its credit and is logged separately).
+    if (!myTurn && wasMine.current && cabRef.current?.last.round === turnRound.current && droppedAt.current < turnStart.current) say({ text: "Time ran out before you dropped. That turn is spent.", tone: "down" });
+    if (myTurn !== wasMine.current) turnStart.current = performance.now();
     wasMine.current = myTurn;
-  }, [myTurn]);
+  }, [myTurn, say]);
   useEffect(() => { if (signer) setView((v) => (v === "tour" ? "floor" : v)); }, [signer]);
   // The heartbeat moved the floor.
   const tilt = useRef<{ n: number; ref: bigint } | null>(null);

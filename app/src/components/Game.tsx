@@ -7,6 +7,7 @@ import { isMuted, setMuted } from "@/lib/sound";
 import Cabinet3D from "./Cabinet3D";
 import Deck from "./Deck";
 import Desk from "./Desk";
+import Floors from "./Floors";
 import HowTo from "./HowTo";
 import Leaderboard from "./Leaderboard";
 import Portfolio from "./Portfolio";
@@ -74,7 +75,7 @@ export default function Game() {
             </div>
           </div>
           <div className="flex min-h-10 items-center short:min-h-7 justify-between border-t-2 border-ink bg-steel pl-3">
-            <p className="text-xs text-mute">Devnet demo tokens, no real value</p>
+            {player.me ? <Floors locked={playing || stage === "queued" || stage === "opening"} className="self-stretch max-lg:-ml-3" /> : <p className="text-xs text-mute">Devnet demo tokens, no real value</p>}
             {player.me && (
               <div className="flex self-stretch" role="group" aria-label="Camera">
                 {VIEWS.map(([v, label]) => <button key={v} aria-pressed={view === v} onClick={(e) => { game.setView(v); e.currentTarget.blur(); }} className={`min-w-14 border-l border-rail px-3 text-xs font-bold ${view === v ? "bg-jacket text-ink" : "text-chalk hover:bg-steel2"}`}>{label}</button>)}
@@ -111,6 +112,7 @@ export default function Game() {
         <h2 className="display title-stroke mb-3 text-3xl">How it works</h2>
         <HowTo />
         <p className="mt-3 text-mute">Grip is your aim plus your trade. The market can move it 15 points either way. When SOL moves 0.03%, the floor can tilt and slide every capsule.</p>
+        <p className="mt-2 text-mute">On Floors 1 and 2, good aim alone gives up to 80% grip. In the Pit it gives 40% at most, so the market call decides far more: 55% if you are right, 25% if you are wrong. Pit turns last 60 seconds and cost 0.6 dUSDC.</p>
         <p className="mt-2 text-mute">Sealed capsules hide a prize worth between $0.35 and $20 until someone wins them.</p>
         <p className="mt-2 text-mute">Everything runs on Solana devnet with demo tokens. Nothing here has real value.</p>
         <button className="btn btn-go mt-4 w-full text-lg" onClick={() => help.current?.close()}>Got it</button>

@@ -1,6 +1,7 @@
 // Guest wallet: a devnet keypair kept in this browser. It never replaces a connected wallet, and the
 // secret key never leaves localStorage.
 import { Keypair } from "@solana/web3.js";
+import { floorKey } from "./chain";
 const KEY = "clawstreet.burner.v1";
 export function loadBurner(): Keypair | null {
   const raw = localStorage.getItem(KEY);
@@ -15,7 +16,7 @@ export function createBurner(): Keypair {
 export const forgetBurner = () => localStorage.removeItem(KEY);
 
 /** Scoped session key for one wallet: it can play and trade, never cash out. */
-const skey = (w: string) => `clawstreet.session.${w}`;
+const skey = (w: string) => `clawstreet.session.${w}${floorKey}`;
 export function loadSession(wallet: string): { kp: Keypair; expires: number } | null {
   const raw = localStorage.getItem(skey(wallet));
   if (!raw) return null;

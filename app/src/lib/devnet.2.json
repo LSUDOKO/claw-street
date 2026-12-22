@@ -1,0 +1,27 @@
+{
+  "cabinetId": 2,
+  "programId": "8jhHEtXr1tyKVHp6LAz4ynrjQuJBSuqKqPSCTPNtZUsF",
+  "validator": "MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo",
+  "mints": {
+    "dUSDC": "8SFWySiVtr7SpXJ4nJiekkzezySCJHwxjpM1AhiRPrft",
+    "dSOL": "74Gxcttw1a6r1LFg49aRqcZDuzd3VpXfXH5ssB5eP4sv",
+    "dBTC": "4KKkJnGmiKebGM5ucaJJrbzpwR1mjmz92dx46S7ZeNhN",
+    "dETH": "4TTEaERWb3rWWgsxXVyXBtzsbcpupMxr4CKk5v8ivhj1"
+  },
+  "config": "H78RogcNDuxYXap99SUDrYQMi92MxuG47SzGc83jTYBW",
+  "cabinet": "9VBXrPsYRP7wjsHzSU8rFmBAgdhafp62fG433a2YT9Jn",
+  "dark": "GJLsNcFnvvdzAg7t5tdFQSy8oDm1qWPhWRKHhctDd2U4",
+  "vault": "3Ru7RmDDhjuJeXeNuPzxVDXbQYrJVHnEr5ZPQUCSc7Lp",
+  "vaultAtas": {
+    "dUSDC": "8sL8zD3z5yLtRL6BrCtwMoiRoUXSZhEHPEFnGQVRaeyT",
+    "dSOL": "3BNPU539LdPWnAuZE8y4ve1TJmDbYv9Pq75eBDHCuMSu",
+    "dBTC": "GkNApWPe689fb4YrZBQDkDxsZMBKEBKBufZsuWKNbGDh",
+    "dETH": "8AQN7qBEvzmZgHVfSnzneWw2d391mV4buVsNjkRrF77E"
+  },
+  "faucet": "4LbNeXT2gbCtq178XqCpyQAS7TqrvUCAmRPEEq92Cum4",
+  "darkPermission": "nfPZaumK82nka3JkKCidMnrarKfXUgBZaS8z3tiLUNa",
+  "initCabinetSig": "hFvkFXxN5JrNbopEfb6XEtj3ksQX2RgDzuTuiGbsg2xNBdMgcVRuAHTpzPViWqLTA2cTUxwM15zZhSXdhYupLV6",
+  "delegateCabinetSig": "3KuyRhTfsHSWMvxWFNaJdbiF4SVhNKpTbPUqjrYcCnyQGty4ZCwcf8T8zT3m9sLuL8kJzM8kNsMKnjyn6P8RrDft",
+  "sealSig": "56jCxeMorNt8Zk7ZA8zQ3N9NheunN2rzrC6UBmrEhfzfzZ7s6g5ddxMw25rhsfnREayAJx6C8pZGEkFNr4fFTq6p",
+  "openFloorSig": "4EeGA9Jd5wEKLGtGcVBwDFRskdsPH4GK5qZHA4HwmNDvnDuU47GSUPB7wiBrmjLSQ2GmfAzsfEM5za7zaDh7Eis5"
+}

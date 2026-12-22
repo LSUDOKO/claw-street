@@ -7,18 +7,30 @@ import { ASSOCIATED_TOKEN_PROGRAM_ID, TOKEN_PROGRAM_ID, createAssociatedTokenAcc
 import { getAuthToken } from "@magicblock-labs/ephemeral-rollups-sdk";
 import nacl from "tweetnacl";
 import idlJson from "./idl.json";
-import dev from "./devnet.json";
+import floor1 from "./devnet.json";
+import floor2 from "./devnet.2.json";
+import pit from "./devnet.3.json";
 
 export const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? "https://rpc.magicblock.app/devnet";
 export const ER_URL = process.env.NEXT_PUBLIC_ER_URL ?? "https://devnet-tee.magicblock.app";
-export const DEV = dev;
+/** One program, three live cabinets. Each has its own rules, vault and queue. Prices and turn lengths mirror the on-chain configs. */
+export const FLOORS = [
+  { id: 1, name: "Floor 1", secs: 25, price: 1_000_000n, dev: floor1 },
+  { id: 2, name: "Floor 2", secs: 25, price: 1_000_000n, dev: floor2 },
+  { id: 3, name: "The Pit", secs: 60, price: 600_000n, dev: pit },
+];
+/** Chosen by ?floor=, so a floor can be shared as a link. */
+export const FLOOR = FLOORS.find((f) => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("floor") === String(f.id)) ?? FLOORS[0];
+const dev = FLOOR.dev;
+/** Storage suffix: a session belongs to one floor's profile. */
+export const floorKey = FLOOR.id === 1 ? "" : `.${FLOOR.id}`;
 export const PROGRAM_ID = new PublicKey(dev.programId);
 export const CABINET_ID = dev.cabinetId as number;
 export const MINT_KEYS = ["dUSDC", "dSOL", "dBTC", "dETH"] as const;
 /** Market symbol per asset index (0 is the cash leg). */
 export const SYMBOLS = ["USD", "SOL", "BTC", "ETH"] as const;
 export const MINTS = MINT_KEYS.map((k) => new PublicKey((dev.mints as Record<string, string>)[k]));
-export const PLAY_PRICE = 1_000_000n;
+export const PLAY_PRICE = FLOOR.price;
 /** MagicBlock pricing oracle accounts on the ER. FEEDS[i] prices asset i + 1. */
 export const FEEDS = [
   new PublicKey("ENYwebBThHzmzwPLAQvCucUTsjyfBSZdD9ViXksS4jPu"),

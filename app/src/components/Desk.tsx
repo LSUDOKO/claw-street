@@ -2,11 +2,12 @@
 // The desk always shows the one thing to do next.
 import { useState } from "react";
 import { FAUCET_URL, type Game } from "@/lib/useGame";
-import { NO_TURN, SYMBOLS, explorerTx, short } from "@/lib/chain";
+import { FLOOR, FLOORS, NO_TURN, SYMBOLS, explorerTx, short } from "@/lib/chain";
 import { ago, px, signed, tone, usd } from "@/lib/format";
 import { useMarket } from "@/lib/market";
 import { movePpm } from "@/lib/math";
 import Crew from "./Crew";
+import Floors, { useBusyFloors } from "./Floors";
 import HowTo from "./HowTo";
 import ResultCard from "./ResultCard";
 import Ticket from "./Ticket";
@@ -72,15 +73,16 @@ function Intro({ game }: { game: Game }) {
         <img src="/art/logo.webp" alt="Claw Street" width={900} height={723} className="stamp-in h-[clamp(130px,25dvh,250px)] w-auto drop-shadow-[0_10px_16px_rgba(0,0,0,.6)]" />
         <span className="display title-stroke mt-1 text-[1.35rem] leading-tight lg:text-[1.6rem]">Call the market. Work the claw. Own what you grab.</span>
       </h1>
-      <Crew className="mx-auto h-[clamp(110px,21dvh,210px)] w-[min(100%,calc(clamp(110px,21dvh,210px)*2.1))]" />
+      <Crew className="mx-auto h-[clamp(96px,16dvh,180px)] w-[min(100%,calc(clamp(96px,16dvh,180px)*2.1))]" />
       <dl className="panel grid grid-cols-3 px-2 py-2">
         {stats.map(([v, l]) => <div key={l} className="flex flex-col-reverse"><dt className="text-xs text-mute">{l}</dt><dd className="display title-stroke text-2xl">{v ?? "…"}</dd></div>)}
       </dl>
-      {win && <p className="slime-bar flex items-center gap-2 px-3 py-1.5 text-left font-extrabold">
+      {win && <p className="slime-bar flex max-lg:hidden items-center gap-2 px-3 py-1.5 text-left font-extrabold">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/art/trophy.webp" alt="" className="-my-2 h-8 w-auto" /><span className="flex-1 truncate">{short(win.player)} won {usd(win.usd)} in {SYMBOLS[win.mintIdx]}</span><span className="text-xs">{ago(game.now - win.ts)}</span></p>}
+      <Floors className="overflow-hidden rounded-xl border-2 border-rail bg-pit/80" />
       <button className="btn btn-go min-h-16 text-3xl" disabled={!!game.busy} onClick={() => void game.playAsGuest()}>Play as guest</button>
-      <p className="-mt-1 text-xs text-chalk">No wallet needed. Devnet demo tokens, no real value.</p>
+      <p className="-mt-1 text-xs text-chalk">{FLOOR.id === 3 ? "Right call in the Pit: 55% at best. Wrong call: 25%." : "No wallet needed. Devnet demo tokens, no real value."}</p>
       {open ? (
         <div className="flex flex-wrap justify-center gap-2">
           {wallets.length ? wallets.map((w) => (
@@ -91,7 +93,7 @@ function Intro({ game }: { game: Game }) {
           )) : <p>No Solana wallet found in this browser. Playing as guest works everywhere.</p>}
         </div>
       ) : <button className="min-h-11 self-center underline" onClick={() => setOpen(true)}>Connect a wallet instead</button>}
-      <p className="text-xs text-mute short:hidden">A grab the market won, on chain: {REAL_ROUND.map(([label, sig, er]) => <a key={label} className="ml-1.5 inline-block py-1 text-chalk underline" href={explorerTx(sig, er)} target="_blank" rel="noreferrer">{label}</a>)}</p>
+      <p className="text-xs text-mute max-lg:hidden short:hidden">A grab the market won, on chain: {REAL_ROUND.map(([label, sig, er]) => <a key={label} className="ml-1.5 inline-block py-1 text-chalk underline" href={explorerTx(sig, er)} target="_blank" rel="noreferrer">{label}</a>)}</p>
     </div>
   );
 }
@@ -120,7 +122,7 @@ function Deposit({ game }: { game: Game }) {
   const [n, setN] = useState(left ? 0 : 10);
   return (
     <Card art="/art/token.webp" title={left ? `You have ${left} ${left === 1 ? "credit" : "credits"} left` : "Buy credits"}>
-      <p className="text-mute">One credit is one turn and costs 1 demo dUSDC. The first 20 dUSDC are free. One signature opens the session. After that, playing needs no popups and no fees.</p>
+      <p className="text-mute">One credit is one turn and costs {Number(FLOOR.price) / 1e6} demo dUSDC. The first 20 dUSDC are free. One signature opens the session. After that, playing needs no popups and no fees.</p>
       <div className="grid auto-cols-fr grid-flow-col gap-2" role="radiogroup" aria-label="Credits to buy">
         {(left ? [0, 5, 10, 20] : [5, 10, 20]).map((k) => (
           <button key={k} role="radio" aria-checked={n === k} onClick={() => setN(k)} className={`btn`}><span className="display text-2xl">{left ? `+${k}` : k}</span></button>
@@ -147,10 +149,12 @@ function Ready({ game }: { game: Game }) {
   const credits = player.profile?.credits ?? 0;
   const queued = stage === "queued";
   const occupied = !!cab && cab.turnOwner !== NO_TURN;
+  const floors = useBusyFloors();
+  const free = occupied && !queued ? FLOORS.find((f) => f.id !== FLOOR.id && floors[f.id] === false) : undefined;
   return (
     <>
       {result ? <ResultCard game={game} result={result} /> : (
-        <Card art={queued ? "/art/crew_bat.webp" : "/art/mascot_wave.webp"} title={queued ? `You are number ${queuePos + 1} in line` : "The claw is yours for 25 seconds"}>
+        <Card art={queued ? "/art/crew_bat.webp" : "/art/mascot_wave.webp"} title={queued ? `You are number ${queuePos + 1} in line` : `The claw is yours for ${FLOOR.secs} seconds`}>
           <div className="max-lg:hidden"><HowTo /></div>
         </Card>
       )}
@@ -166,6 +170,7 @@ function Ready({ game }: { game: Game }) {
       <p className="text-center text-xs text-mute">
         {credits} {credits === 1 ? "credit" : "credits"} left{occupied && !queued ? `. ${short(cab.turnOwner)} is playing, so you will join the line.` : ""}
       </p>
+      {free && <a className="btn w-full" href={free.id === 1 ? "/" : `/?floor=${free.id}`}>{free.name} is free. Play there</a>}
       {occupied && cab.call.asset > 0 && <Watching game={game} />}
     </>
   );
