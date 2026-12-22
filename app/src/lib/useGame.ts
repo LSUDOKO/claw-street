@@ -1,0 +1,320 @@
+"use client";
+// The turn loop and every player action. Components only render what this returns.
+import { useCallback, useEffect, useRef, useState } from "react";
+import { LAMPORTS_PER_SOL, PublicKey, type TransactionInstruction } from "@solana/web3.js";
+import {
+  type AppSigner, type Cabinet, type Capsule, type LastResult, type Sent, NO_TURN, PLAY_PRICE, PROGRAM_ID, SYMBOLS, base, decodeProfile, erFor, erPublic, explain,
+  ix, keypairSigner, loadGripRange, missingAtaIxs, playerPda, readWallet, send, sendBatch, short,
+} from "./chain";
+import { HELD, SLIP, TILT_MIN_PPM, movePpm, quoteTrade } from "./math";
+import { amountOf, arrow, signed, usd } from "./format";
+import { chainNow, market } from "./market";
+import { newSession } from "./burner";
+import { sfx } from "./sound";
+import { useCabinet } from "./useCabinet";
+import { usePlayer } from "./usePlayer";
+
+const SESSION_SECS = 4 * 3600;
+const GUEST_CREDITS = 10;
+const MIN_SOL = 0.02;
+export const FAUCET_URL = "https://faucet.solana.com";
+
+export type View = "floor" | "top" | "tour";
+export type Anim = { phase: "idle" | "drop" | "hold" | "lift"; t0: number; outcome?: number; capsule?: Capsule };
+export type ProofItem = { label: string; sig: string; er: boolean; ms?: number };
+export type Outcome = { last: LastResult; mine: boolean };
+export type Step = { label: string; state: "todo" | "now" | "done"; ms?: number };
+export type Toast = { text: string; tone: "up" | "down" | "flat" };
+export type Stage = "intro" | "opening" | "loading" | "deposit" | "resume" | "ready" | "queued" | "turn" | "resolving";
+
+const pause = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
+const idle = (): Anim => ({ phase: "idle", t0: performance.now() });
+const sessionBase = (w: string) => `clawstreet.base.${w}`;
+
+export function useGame() {
+  const player = usePlayer();
+  const { me, actor, signer, refresh } = player;
+  const [claw, setClaw] = useState({ x: 120, z: 120 });
+  const [anim, setAnim] = useState<Anim>({ phase: "idle", t0: 0 });
+  const [view, setView] = useState<View>("tour");
+  const [range, setRange] = useState<{ max: number; min: number } | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [needsSol, setNeedsSol] = useState(false);
+  const [toast, setToast] = useState<Toast | null>(null);
+  const [steps, setSteps] = useState<Step[] | null>(null);
+  const [result, setResult] = useState<Outcome | null>(null);
+  const [proof, setProof] = useState<ProofItem[]>([]);
+  const [now, setNow] = useState(0);
+  const vec = useRef({ x: 0, z: 0 });
+  const inflight = useRef(0);
+  const lastMove = useRef(0);
+  const seq = useRef(1);
+  const droppedAt = useRef(-1e9);
+  const meRef = useRef(me);
+  meRef.current = me;
+
+  const log = useCallback((label: string, s: Sent, er: boolean) => setProof((p) => [{ label, sig: s.sig, er, ms: s.ms }, ...p].slice(0, 80)), []);
+  const say = useCallback((t: Toast) => setToast(t), []);
+  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 5000); return () => clearTimeout(t); }, [toast]);
+  useEffect(() => { setNow(chainNow()); const t = setInterval(() => setNow(chainNow()), 250); return () => clearInterval(t); }, []);
+  useEffect(() => {
+    let alive = true;
+    const load = () => loadGripRange().then((r) => alive && setRange(r)).catch(() => { if (alive) setTimeout(load, 4000); });
+    void load();
+    return () => { alive = false; };
+  }, []);
+
+  // ───── A drop settled ─────
+  const onResult = useCallback((before: Cabinet, after: Cabinet) => {
+    const L = after.last, mine = L.player === meRef.current;
+    setClaw({ x: L.clawX, z: L.clawZ });
+    setAnim({ phase: "lift", t0: performance.now(), outcome: L.outcome, capsule: before.capsules.find((c) => c.active && c.id === L.capsuleId) });
+    setTimeout(() => setAnim(idle()), L.outcome === HELD ? 2100 : 1000);
+    if (L.outcome === HELD) sfx.win(); else if (L.outcome === SLIP) sfx.slip(); else sfx.miss();
+    if (mine) { setResult({ last: L, mine }); void refresh(); }
+    else {
+      const who = short(L.player);
+      say(L.outcome === HELD ? { text: `${who} grabbed ${amountOf(L.mintIdx, L.amount)}, worth ${usd(L.usd)}`, tone: "up" } : { text: `${who} ${L.outcome === SLIP ? "lost the grip: the capsule slid toward the chute" : "missed"}`, tone: "flat" });
+    }
+  }, [refresh, say]);
+  const { cab, offline } = useCabinet(onResult, droppedAt);
+  const cabRef = useRef(cab);
+  cabRef.current = cab;
+
+  const myTurn = !!cab && !!me && cab.turnOwner === me;
+  const queuePos = cab && me ? cab.queue.indexOf(me) : -1;
+  const turnLeft = cab && cab.turnOwner !== NO_TURN ? Math.max(0, cab.turnExpiresAt - now) : 0;
+  const canControl = myTurn && !!actor && !cab.pendingVrf && turnLeft > 0 && anim.phase === "idle";
+  const profile = player.profile;
+
+  let stage: Stage = "intro";
+  if (steps) stage = "opening";
+  else if (!signer) stage = "intro";
+  else if (!player.loaded) stage = "loading";
+  else if (!player.delegated) stage = "deposit";
+  else if (!actor) stage = "resume";
+  else if (myTurn && (cab.pendingVrf || anim.phase === "drop" || anim.phase === "hold")) stage = "resolving";
+  else if (myTurn && turnLeft > 0) stage = "turn";
+  else if (queuePos >= 0) stage = "queued";
+  else stage = "ready";
+
+  // Follow the chain unless our own moves are still on their way.
+  useEffect(() => {
+    if (cab && anim.phase === "idle" && inflight.current === 0 && performance.now() - lastMove.current > 600) setClaw({ x: cab.clawX, z: cab.clawZ });
+  }, [cab, anim.phase]);
+  // Someone else's drop: start the claw when the roll is requested.
+  useEffect(() => {
+    if (!cab?.pendingVrf || cab.turnOwner === meRef.current) return;
+    droppedAt.current = performance.now();
+    setAnim({ phase: "drop", t0: performance.now() });
+    const t = setTimeout(() => setAnim((a) => (a.phase === "drop" ? { phase: "hold", t0: performance.now() } : a)), 900);
+    return () => clearTimeout(t);
+  }, [cab?.pendingVrf, cab?.turnOwner]);
+  const wasMine = useRef(false);
+  useEffect(() => {
+    if (myTurn && !wasMine.current) { sfx.turn(); setResult(null); setView("floor"); }
+    wasMine.current = myTurn;
+  }, [myTurn]);
+  useEffect(() => { if (signer) setView((v) => (v === "tour" ? "floor" : v)); }, [signer]);
+  // The heartbeat moved the floor.
+  const tilt = useRef<{ n: number; ref: bigint } | null>(null);
+  useEffect(() => {
+    if (!cab) return;
+    const t = tilt.current;
+    if (t && cab.tilts > t.n && t.ref > 0n) {
+      const ppm = movePpm(t.ref, cab.tiltRef);
+      say({ text: `SOL ${arrow(ppm)} ${signed(ppm / 1e4, 3)}%. The floor tilted ${ppm > 0 ? "right" : "left"}.`, tone: ppm > 0 ? "up" : "down" });
+      sfx.servo();
+    }
+    tilt.current = { n: cab.tilts, ref: cab.tiltRef };
+  }, [cab, say]);
+
+  // ───── Joystick and keys → throttled move_claw, predicted locally ─────
+  useEffect(() => {
+    if (!canControl || !actor || !me) return;
+    const owner = new PublicKey(me);
+    let ramp = 0;
+    const t = setInterval(async () => {
+      const v = vec.current;
+      if (Math.hypot(v.x, v.z) < 0.12 || inflight.current > 6) { if (inflight.current <= 6) ramp = 0; return; }
+      // Tap for a nudge, hold to travel.
+      ramp = Math.min(1, ramp + 0.25);
+      const dx = Math.round(v.x * 80 * ramp), dz = Math.round(v.z * 80 * ramp);
+      if (!dx && !dz) return;
+      setClaw((c) => ({ x: Math.max(0, Math.min(1000, c.x + dx)), z: Math.max(0, Math.min(1000, c.z + dz)) }));
+      sfx.whirr();
+      inflight.current++;
+      lastMove.current = performance.now();
+      try { log("Move claw", await send(await erFor(actor), [await ix.moveClaw(actor.publicKey, owner, dx, dz, seq.current++)], actor), true); }
+      catch (e) { setError(explain(e)); }
+      finally { inflight.current--; lastMove.current = performance.now(); }
+    }, 120);
+    return () => clearInterval(t);
+  }, [canControl, actor, me, log]);
+
+  // ───── Housekeeping anyone may do: end idle turns, tilt the floor, cancel a drop whose roll never came ─────
+  useEffect(() => {
+    if (!actor) return;
+    let next = 0;
+    const t = setInterval(async () => {
+      const c = cabRef.current, sol = market().quotes[1], at = chainNow();
+      if (!c || Date.now() < next) return;
+      const taken = c.turnOwner !== NO_TURN;
+      const stuck = c.pendingVrf && at > c.dropAt + 31;
+      const expired = taken && !c.pendingVrf && at > c.turnExpiresAt + 1;
+      const tiltDue = !taken && !!sol && (c.tiltRef === 0n || Math.abs(movePpm(c.tiltRef, sol.price)) >= TILT_MIN_PPM);
+      if (!stuck && !expired && !tiltDue) return;
+      next = Date.now() + 5000 + Math.random() * 2000;
+      try {
+        const i = stuck ? await ix.expireTurn(actor.publicKey, new PublicKey(c.turnOwner)) : await ix.heartbeat();
+        log(stuck ? "Cancel overdue drop, refund credit" : expired ? "End expired turn" : "Heartbeat: tilt the floor", await send(await erFor(actor), [i], actor), true);
+        if (stuck) { setAnim(idle()); void refresh(); }
+      } catch { /* another client got there first */ }
+    }, 1000);
+    return () => clearInterval(t);
+  }, [actor, log, refresh]);
+
+  // ───── Actions ─────
+  const run = async (label: string, f: () => Promise<void>) => {
+    if (busy) return;
+    setBusy(label); setError(null);
+    try { await f(); } catch (e) { setError(explain(e)); }
+    finally { setBusy(null); setSteps(null); void refresh(); }
+  };
+
+  /** Fund if needed, then one L1 transaction: profile, demo dUSDC, credits, session key, delegation. */
+  const openSession = async (s: AppSigner, want: number) => {
+    const w = s.publicKey, key = w.toBase58();
+    const list: Step[] = ["Get devnet SOL for fees", "Open your account and buy credits", "Move your account to the live rollup"].map((label) => ({ label, state: "todo" }));
+    let t0 = Date.now();
+    const at = (i: number) => {
+      list.forEach((x, k) => { if (k < i && x.state !== "done") { x.state = "done"; x.ms = Date.now() - t0; } if (k === i) x.state = "now"; });
+      t0 = Date.now();
+      setSteps(list.map((x) => ({ ...x })));
+    };
+    at(0);
+    setNeedsSol(false);
+    let wallet = await readWallet(w);
+    if (wallet.sol < MIN_SOL) {
+      await drip(key);
+      for (let i = 0; i < 25 && wallet.sol < MIN_SOL / 2; i++) { await pause(1000); wallet = await readWallet(w); }
+      if (wallet.sol < MIN_SOL / 2) { setNeedsSol(true); throw new Error("The devnet SOL faucets are busy. Send a little devnet SOL to your address, then try again."); }
+    }
+    at(1);
+    if (wallet.profile && !wallet.profile.owner.equals(PROGRAM_ID)) return; // already on the rollup
+    const prof = wallet.profile ? decodeProfile(wallet.profile.data) : null;
+    const ixs: TransactionInstruction[] = [];
+    if (!prof) ixs.push(await ix.initPlayer(w));
+    let credits = want;
+    if (wallet.tokens[0] < PLAY_PRICE * BigInt(want)) {
+      const wait = prof?.faucetLast ? prof.faucetLast + 3600 - chainNow() : 0;
+      if (wait <= 0) ixs.push(await ix.faucet(w));
+      else {
+        credits = Number(wallet.tokens[0] / PLAY_PRICE);
+        if (credits + (prof?.credits ?? 0) === 0) throw new Error(`No dUSDC left. The demo faucet refills in ${Math.ceil(wait / 60)} min.`);
+      }
+    }
+    if (credits > 0) ixs.push(await ix.buyCredits(w, credits));
+    const session = newSession(key, SESSION_SECS);
+    ixs.push(await ix.registerSession(w, session.kp.publicKey, session.expires), await ix.delegatePlayer(w));
+    log(`Open session: ${credits} credits, session key, delegate`, await send(base, ixs, s, 400_000), false);
+    localStorage.setItem(sessionBase(key), String(prof?.plays ?? 0));
+    sfx.coin();
+    at(2);
+    const auth = erFor(keypairSigner(session.kp)).catch(() => null); // warm up the rollup login
+    for (let i = 0; i < 30 && !(await erPublic.getAccountInfo(playerPda(w))); i++) await pause(700);
+    await auth;
+    await refresh();
+  };
+  const drip = async (address: string) => {
+    try {
+      const r = await fetch("/api/drip", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ wallet: address }) });
+      if (r.ok && (await r.json()).ok) return;
+    } catch { /* fall through to the public faucet */ }
+    try { await base.requestAirdrop(new PublicKey(address), LAMPORTS_PER_SOL / 10); } catch { /* the balance check reports it */ }
+  };
+
+  const playAsGuest = () => run("Opening your account", () => openSession(player.enterAsGuest(), GUEST_CREDITS));
+  const deposit = (credits: number) => run("Opening your account", async () => { if (signer) await openSession(signer, credits); });
+
+  const act = (label: string, f: (a: AppSigner, w: PublicKey) => Promise<void>) => run(label, async () => { if (actor && me) await f(actor, new PublicKey(me)); });
+  const join = () => act("Starting your turn", async (a, w) => {
+    log("Start turn", await send(await erFor(a), [await ix.joinQueue(a.publicKey, w)], a), true);
+    sfx.coin();
+  });
+  const callMarket = (asset: number, side: number) => act("Placing your call", async (a, w) => {
+    log(`Call ${side > 0 ? "long" : "short"} ${SYMBOLS[asset]}`, await send(await erFor(a), [await ix.callMarket(a.publicKey, w, asset, side)], a), true);
+    sfx.clink();
+  });
+  const drop = () => {
+    if (!canControl) return;
+    return act("Dropping", async (a, w) => {
+      vec.current = { x: 0, z: 0 };
+      for (let i = 0; i < 30 && inflight.current > 0; i++) await pause(80);
+      droppedAt.current = performance.now();
+      setAnim({ phase: "drop", t0: performance.now() });
+      sfx.servo();
+      try { log("Drop claw, request the roll", await send(await erFor(a), [await ix.dropClaw(a.publicKey, w, Math.floor(Math.random() * 256))], a, 400_000), true); }
+      catch (e) { setAnim(idle()); throw e; }
+      // The result can land before this confirmation: only move on from the drop itself.
+      setAnim((x) => (x.phase === "drop" ? { phase: "hold", t0: performance.now() } : x));
+      sfx.drumroll();
+    });
+  };
+  const trade = (from: number, to: number, amount: bigint) => act("Trading", async (a, w) => {
+    const q = market().quotes;
+    if (!q[from] || !q[to]) throw new Error("Waiting for a live price. Try again in a second.");
+    const out = quoteTrade(from, to, amount, q[from].price, q[to].price);
+    const s = await send(await erFor(a), [await ix.trade(a.publicKey, w, from, to, amount, (out * 99n) / 100n)], a);
+    log(`Trade ${amountOf(from, amount)} for ${amountOf(to, out)}`, s, true);
+    sfx.clink();
+    say({ text: `Filled in ${s.ms} ms: ${amountOf(from, amount)} for about ${amountOf(to, out)}`, tone: "up" });
+  });
+
+  const cashOut = () => run("Cashing out", async () => {
+    if (!signer) return;
+    const w = signer.publicKey;
+    const er = await erFor(signer);
+    const live = await er.getAccountInfo(playerPda(w));
+    const won = (live ? decodeProfile(live.data).pending : []).flatMap((v, i) => (v > 0n ? [amountOf(i, v)] : []));
+    if (won.length) {
+      // The payout runs on L1 right after settlement and pays into these accounts, so they must exist first.
+      const atas = await missingAtaIxs(w);
+      if (atas.length) log("Create token accounts for your prizes", await send(base, atas, signer), false);
+    }
+    log("Cash out: settle to Solana and pay prizes", await send(er, [await ix.cashOutAndSettle(w)], signer), true);
+    const home = async () => { const a = await base.getAccountInfo(playerPda(w)); return a && a.owner.equals(PROGRAM_ID) ? decodeProfile(a.data) : null; };
+    let p = await home();
+    for (let i = 0; i < 40 && !p; i++) { await pause(1000); p = await home(); }
+    if (!p) throw new Error("Solana has not confirmed the settlement yet. Your prizes are safe; try again in a few seconds.");
+    for (let i = 0; i < 12 && p.pending.some((v) => v > 0n); i++) { await pause(1000); p = (await home()) ?? p; }
+    if (p.pending.some((v) => v > 0n)) await claim();
+    else if (won.length) {
+      const [last] = await base.getSignaturesForAddress(playerPda(w), { limit: 1 });
+      if (last) setProof((x) => [{ label: "Prizes paid to your wallet on Solana", sig: last.signature, er: false }, ...x]);
+    }
+    if (won.length) sfx.win();
+    say({ text: won.length ? `Paid to your wallet: ${won.join(", ")}` : "Session closed. Nothing to pay out.", tone: won.length ? "up" : "flat" });
+  });
+  /** Fallback if the automatic payout did not run: claim each prize on L1. */
+  const claim = async () => {
+    if (!signer) return;
+    const w = signer.publicKey, a = await base.getAccountInfo(playerPda(w));
+    const pending = a ? decodeProfile(a.data).pending : [];
+    const due = pending.flatMap((v, i) => (v > 0n ? [i] : []));
+    const groups = await Promise.all(due.map(async (i) => [await ix.claimPrize(w, i)]));
+    (await sendBatch(base, groups, signer)).forEach((s, k) => log(`Claim ${amountOf(due[k], pending[due[k]])}`, s, false));
+  };
+
+  const moves = proof.filter((p) => p.er && p.ms && p.label === "Move claw").slice(0, 20);
+  const latency = moves.length ? Math.round(moves.reduce((s, m) => s + m.ms!, 0) / moves.length) : null;
+  const spent = me && profile ? Math.max(0, profile.plays - Number(localStorage.getItem(sessionBase(me)) ?? 0)) : 0;
+
+  return {
+    player, cab, offline, claw, anim, view, setView, range, busy, error, setError, needsSol, toast, steps, result, setResult, proof, latency, now, vec,
+    stage, myTurn, queuePos, turnLeft, canControl, spent, claimable: !player.delegated && !!profile?.pending.some((v) => v > 0n),
+    playAsGuest, deposit, join, callMarket, drop, trade, cashOut, claimAll: () => run("Claiming", claim),
+  };
+}
+export type Game = ReturnType<typeof useGame>;
