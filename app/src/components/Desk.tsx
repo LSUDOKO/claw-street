@@ -3,21 +3,22 @@
 import { useState } from "react";
 import { FAUCET_URL, type Game } from "@/lib/useGame";
 import { NO_TURN, SYMBOLS, short } from "@/lib/chain";
-import { px, signed, tone } from "@/lib/format";
+import { ago, px, signed, tone, usd } from "@/lib/format";
 import { useMarket } from "@/lib/market";
 import { movePpm } from "@/lib/math";
+import Crew from "./Crew";
 import HowTo from "./HowTo";
 import ResultCard from "./ResultCard";
 import Ticket from "./Ticket";
 
-const GO = "btn btn-go min-h-14 text-lg";
+const GO = "btn btn-go min-h-14 text-xl";
 
 export default function Desk({ game }: { game: Game }) {
   const { stage } = game;
   return (
     <div className="flex flex-col gap-3">
       {game.error && (
-        <div role="alert" className="flex items-start gap-3 rounded-[4px] border border-down bg-steel px-3 py-2">
+        <div role="alert" className="flex items-start gap-3 rounded-2xl border-2 border-down bg-[#5c0f3c] px-3 py-2">
           <div className="flex-1">
             {game.error}
             {game.needsSol && game.player.me && (
@@ -38,35 +39,58 @@ export default function Desk({ game }: { game: Game }) {
   );
 }
 
+/** Panel with a piece of art perched on its top edge. */
+function Card({ art, title, children }: { art: string; title: string; children: React.ReactNode }) {
+  return (
+    <section className="panel mt-9 flex flex-col gap-3 px-4 pb-3 lg:mt-14">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={art} alt="" className="float -mt-10 -mb-2 h-20 self-center object-contain drop-shadow-[0_8px_8px_rgba(0,0,0,.6)] lg:-mt-14 lg:h-28" />
+      <h2 className="display title-stroke text-center text-2xl lg:text-3xl">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
 function Intro({ game }: { game: Game }) {
+  const { cab } = game;
   const { wallets, select } = game.player.wallet;
   const [open, setOpen] = useState(false);
+  const win = cab?.recentWins[0];
+  const stats: [number | undefined, string][] = [[cab?.capsules.filter((c) => c.active).length, "prizes inside"], [cab?.plays, "plays"], [cab?.wins, "prizes won"]];
   return (
-    <>
-      <h1 className="display text-[2.6rem] lg:text-[2.35rem] xl:text-[2.9rem]">Call the market.<br />Work the claw.<br /><span className="text-jacket">Own what you grab.</span></h1>
-      <p className="text-base text-mute max-lg:hidden">A claw machine that runs on live prices. When your trade is right, the claw grips harder.</p>
-      <button className={GO} disabled={!!game.busy} onClick={() => void game.playAsGuest()}>Play as guest</button>
-      <p className="-mt-1 text-center text-xs text-mute">No wallet needed. Devnet demo tokens, no real value.</p>
-      <div className="max-lg:hidden"><HowTo /></div>
+    <div className="mx-auto flex w-full max-w-[460px] flex-col gap-3 pb-2 text-center">
+      <h1 className="flex flex-col items-center">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/art/logo.webp" alt="Claw Street" width={900} height={723} className="stamp-in h-[clamp(130px,25dvh,250px)] w-auto drop-shadow-[0_10px_16px_rgba(0,0,0,.6)]" />
+        <span className="display title-stroke mt-1 text-[1.35rem] leading-tight lg:text-[1.6rem]">Call the market. Work the claw. Own what you grab.</span>
+      </h1>
+      <Crew className="mx-auto h-[clamp(110px,21dvh,210px)] w-[min(100%,calc(clamp(110px,21dvh,210px)*2.1))]" />
+      <dl className="panel grid grid-cols-3 px-2 py-2">
+        {stats.map(([v, l]) => <div key={l} className="flex flex-col-reverse"><dt className="text-xs text-mute">{l}</dt><dd className="display title-stroke text-2xl">{v ?? "…"}</dd></div>)}
+      </dl>
+      {win && <p className="slime-bar flex items-center gap-2 px-3 py-1.5 text-left font-extrabold">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/art/trophy.webp" alt="" className="-my-2 h-8 w-auto" /><span className="flex-1 truncate">{short(win.player)} won {usd(win.usd)} in {SYMBOLS[win.mintIdx]}</span><span className="text-xs">{ago(game.now - win.ts)}</span></p>}
+      <button className="btn btn-go min-h-16 text-3xl" disabled={!!game.busy} onClick={() => void game.playAsGuest()}>Play as guest</button>
+      <p className="-mt-1 text-xs text-chalk">No wallet needed. Devnet demo tokens, no real value.</p>
       {open ? (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap justify-center gap-2">
           {wallets.length ? wallets.map((w) => (
-            <button key={w.adapter.name} className="btn btn-line" onClick={() => select(w.adapter.name)}>
+            <button key={w.adapter.name} className="btn" onClick={() => select(w.adapter.name)}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={w.adapter.icon} alt="" className="size-5" />{w.adapter.name}
             </button>
-          )) : <p className="text-mute">No Solana wallet found in this browser. Playing as guest works everywhere.</p>}
+          )) : <p>No Solana wallet found in this browser. Playing as guest works everywhere.</p>}
         </div>
-      ) : <button className="min-h-11 self-center text-mute underline" onClick={() => setOpen(true)}>Connect a wallet instead</button>}
-    </>
+      ) : <button className="min-h-11 self-center underline" onClick={() => setOpen(true)}>Connect a wallet instead</button>}
+    </div>
   );
 }
 
 function Opening({ game }: { game: Game }) {
   return (
-    <>
-      <h2 className="display text-4xl">Opening your account</h2>
-      <ol className="panel divide-y divide-rail px-3" aria-live="polite">
+    <Card art="/art/crew_bat2.webp" title="Opening your account">
+      <ol className="divide-y divide-rail rounded-xl bg-pit/60 px-3" aria-live="polite">
         {game.steps!.map((s) => (
           <li key={s.label} className={`flex items-center gap-3 py-2.5 ${s.state === "todo" ? "text-mute" : ""}`}>
             <span aria-hidden className={`size-3 shrink-0 rounded-full border-2 ${s.state === "done" ? "border-up bg-up" : s.state === "now" ? "animate-pulse border-jacket bg-jacket" : "border-rail"}`} />
@@ -77,7 +101,7 @@ function Opening({ game }: { game: Game }) {
       </ol>
       <p className="text-mute">Your turn does not start until you say so. Meanwhile:</p>
       <HowTo />
-    </>
+    </Card>
   );
 }
 
@@ -86,28 +110,26 @@ function Deposit({ game }: { game: Game }) {
   const left = player.profile?.credits ?? 0;
   const [n, setN] = useState(left ? 0 : 10);
   return (
-    <>
-      <h2 className="display text-4xl">{left ? `You have ${left} ${left === 1 ? "credit" : "credits"} left` : "Buy credits"}</h2>
+    <Card art="/art/token.webp" title={left ? `You have ${left} ${left === 1 ? "credit" : "credits"} left` : "Buy credits"}>
       <p className="text-mute">One credit is one turn and costs 1 demo dUSDC. The first 20 dUSDC are free. One signature opens the session. After that, playing needs no popups and no fees.</p>
       <div className="grid auto-cols-fr grid-flow-col gap-2" role="radiogroup" aria-label="Credits to buy">
         {(left ? [0, 5, 10, 20] : [5, 10, 20]).map((k) => (
-          <button key={k} role="radio" aria-checked={n === k} onClick={() => setN(k)} className={`btn btn-line ${n === k ? "!border-jacket" : ""}`}><span className="display text-2xl">{left ? `+${k}` : k}</span></button>
+          <button key={k} role="radio" aria-checked={n === k} onClick={() => setN(k)} className={`btn`}><span className="display text-2xl">{left ? `+${k}` : k}</span></button>
         ))}
       </div>
       <button className={GO} disabled={!!game.busy} onClick={() => void game.deposit(n)}>{game.busy ?? `Open session with ${left + n} credits`}</button>
       <p className="text-xs text-mute">You have {(Number(player.tokens[0]) / 1e6).toFixed(2)} dUSDC and {player.sol.toFixed(3)} SOL.</p>
-      {game.claimable && <button className="btn btn-line" disabled={!!game.busy} onClick={() => void game.claimAll()}>Claim prizes still waiting on Solana</button>}
-    </>
+      {game.claimable && <button className="btn" disabled={!!game.busy} onClick={() => void game.claimAll()}>Claim prizes still waiting on Solana</button>}
+    </Card>
   );
 }
 
 function Resume({ game }: { game: Game }) {
   return (
-    <>
-      <h2 className="display text-4xl">Your last session expired</h2>
+    <Card art="/art/crew_slime.webp" title="Your last session expired">
       <p className="text-mute">Your credits and prizes are safe. Cash out with one signature, then open a new session.</p>
       <button className={GO} disabled={!!game.busy} onClick={() => void game.cashOut()}>{game.busy ?? "Cash out"}</button>
-    </>
+    </Card>
   );
 }
 
@@ -119,15 +141,15 @@ function Ready({ game }: { game: Game }) {
   return (
     <>
       {result ? <ResultCard game={game} result={result} /> : (
-        <>
-          <h2 className="display text-4xl lg:text-5xl">{queued ? `You are number ${queuePos + 1} in line` : "The claw is yours for 25 seconds"}</h2>
+        <Card art={queued ? "/art/crew_bat.webp" : "/art/mascot_wave.webp"} title={queued ? `You are number ${queuePos + 1} in line` : "The claw is yours for 25 seconds"}>
           <div className="max-lg:hidden"><HowTo /></div>
-        </>
+        </Card>
       )}
       {credits > 0 || queued ? (
         <button className={GO} disabled={!!busy || queued} onClick={() => void game.join()}>
           {busy ?? (queued ? "Waiting for the claw" : result ? "Play again" : "Start my turn")}
-          {!queued && !busy && <span className="font-normal">1 credit</span>}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {!queued && !busy && <img src="/art/token.webp" alt="" className="h-7 w-auto" />}
         </button>
       ) : (
         <button className={GO} disabled={!!busy} onClick={() => void game.cashOut()}>{busy ?? "Out of credits. Cash out to buy more"}</button>

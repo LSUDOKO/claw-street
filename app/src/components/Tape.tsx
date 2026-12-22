@@ -8,10 +8,10 @@ function Print({ asset, q, c }: { asset: number; q: Quote | null; c: Context }) 
   const pts = c?.week.length ? c.week.filter((_, i, a) => i % Math.ceil(a.length / 40) === 0) : [];
   const lo = Math.min(...pts), hi = Math.max(...pts);
   return (
-    <li className="flex min-w-0 flex-1 items-center justify-center gap-2 border-l border-rail px-2 first:border-l-0 lg:flex-none lg:px-4">
+    <li className="flex min-w-0 flex-1 items-center justify-center gap-2 border-l border-rail px-2 max-sm:flex-auto max-sm:gap-1.5 max-sm:px-1 first:border-l-0 lg:flex-none lg:px-4">
       <span className="max-sm:hidden"><AssetMark asset={asset} size={18} /></span>
       <span className="font-bold text-mute max-sm:text-xs">{SYMBOLS[asset]}</span>
-      <span key={q ? String(q.price) : "none"} className={`rounded-sm px-1 font-bold max-sm:text-xs ${q?.move ? (q.move > 0 ? "tick-up" : "tick-down") : ""}`}>
+      <span key={q ? String(q.price) : "none"} className={`rounded-sm px-1 font-bold whitespace-nowrap max-sm:px-0 max-sm:text-xs ${q?.move ? (q.move > 0 ? "tick-up" : "tick-down") : ""}`}>
         {q ? px(q.price) : "…"} <span aria-hidden className={`text-[9px] ${tone(q?.move ?? 0)}`}>{arrow(q?.move ?? 0)}</span>
       </span>
       {c && <span className={`text-xs max-xl:hidden ${tone(c.change24h)}`}>{signed(c.change24h, 2)}% <span className="text-mute">24h</span></span>}
@@ -27,7 +27,7 @@ function Print({ asset, q, c }: { asset: number; q: Quote | null; c: Context }) 
 export default function Tape() {
   const { quotes, context } = useMarket();
   return (
-    <ul aria-label="Live oracle prices" className="flex min-w-0 flex-1 items-center">
+    <ul aria-label="Live oracle prices" className="flex min-w-0 flex-1 items-center lg:flex-none lg:rounded-full lg:border-2 lg:border-brass lg:bg-pit/90 lg:py-1.5 lg:shadow-[0_0_0_2px_var(--color-ink)]">
       {[1, 2, 3].map((a) => <Print key={a} asset={a} q={quotes[a]} c={context[a]} />)}
     </ul>
   );

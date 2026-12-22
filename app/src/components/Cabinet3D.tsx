@@ -11,129 +11,108 @@ import { arrow, px, signed, usd } from "@/lib/format";
 import { history, market } from "@/lib/market";
 import { predict } from "@/lib/predict";
 import type { Anim, View } from "@/lib/useGame";
-import { ASSET_COLORS, MARKS } from "./AssetMark";
+import { ASSET_COLORS, PLUSH } from "./AssetMark";
 import CabinetMap from "./CabinetMap";
 
 const U = 100;
 const wx = (x: number) => (x - GRID / 2) / U;
 const wz = (z: number) => (GRID / 2 - z) / U;
 const CAMS = {
-  floor: { pos: new THREE.Vector3(0, 9.1, 11.2), look: new THREE.Vector3(0, 0.75, -0.3) },
+  floor: { pos: new THREE.Vector3(0, 9.4, 12.1), look: new THREE.Vector3(0, 0.62, -0.1) },
   top: { pos: new THREE.Vector3(0, 15.2, 1.2), look: new THREE.Vector3(0, 0, 0.1) },
 };
-const REST_Y = 3.9, DROP_Y = 1.35, CEIL = 8.5;
-// Deeper than the UI colours: the key light washes pale plastic out
-const SHELLS = ["#ecdcae", "#7a55ff", "#ff7a00", "#8fa9bf"];
-const UP = "#43d69b", DOWN = "#ff8370", JACKET = "#ffd23f", CHALK = "#e8f0eb";
+const REST_Y = 3.9, DROP_Y = 1.35, CEIL = 7.1, TOP = 5.9;
+const UP = "#a6ff2e", DOWN = "#ff9cc4", GOLD = "#ffcf3a", MAGENTA = "#ff2fb2", INK = "#1a0630", CHALK = "#ffffff";
+const PLUSH_H = 3.1, SEALED_H = 2.35; // in capsule radii
 
 type Props = { cabinet: Cabinet | null; claw: { x: number; z: number }; view: View; anim: Anim; range: { max: number; min: number } | null; reduced: boolean };
-type Entry = { g: THREE.Group; coin: THREE.Object3D; target: THREE.Vector3; key: string; id: number };
+type Entry = { g: THREE.Group; toy: THREE.Sprite; h: number; target: THREE.Vector3; key: string; id: number };
 
-/** Coin face: asset colour, milled edge, mark. */
-function coinTexture(asset: number) {
-  const c = document.createElement("canvas"); c.width = c.height = 256;
-  const g = c.getContext("2d")!;
-  g.fillStyle = ASSET_COLORS[asset]; g.fillRect(0, 0, 256, 256);
-  g.strokeStyle = "rgba(20,28,26,.55)"; g.lineWidth = 8;
-  g.beginPath(); g.arc(128, 128, 110, 0, Math.PI * 2); g.stroke();
-  g.translate(50, 50); g.scale(6.5, 6.5);
-  const p = new Path2D(MARKS[asset]);
-  g.fillStyle = g.strokeStyle = "#1b2320"; g.lineWidth = 2.6;
-  if (asset === 0) g.stroke(p); else g.fill(p, "evenodd");
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  t.center.set(0.5, 0.5); t.rotation = Math.PI / 2; // cylinder caps are mapped a quarter turn off
+function canvasTexture(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  draw(c.getContext("2d")!);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   return t;
 }
+const blob = () => canvasTexture(128, 128, (g) => {
+  const r = g.createRadialGradient(64, 64, 6, 64, 64, 62);
+  r.addColorStop(0, "rgba(6,0,14,.85)"); r.addColorStop(0.55, "rgba(6,0,14,.5)"); r.addColorStop(1, "rgba(6,0,14,0)");
+  g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+});
 
 function makeParts() {
   const phys = (o: THREE.MeshPhysicalMaterialParameters) => new THREE.MeshPhysicalMaterial(o);
-  const steel = phys({ color: "#dfe7e6", metalness: 1, roughness: 0.2, envMapIntensity: 1.4 });
-  const brass = phys({ color: "#d9a648", metalness: 1, roughness: 0.28 });
-  const dome = phys({ color: "#ffffff", transparent: true, opacity: 0.2, roughness: 0.05, clearcoat: 1, depthWrite: false });
-  const black = phys({ color: "#0c0f0f", roughness: 0.16, clearcoat: 1 });
-  const shells = SHELLS.map((color) => phys({ color, roughness: 0.32, clearcoat: 0.8, side: THREE.DoubleSide }));
-  const coins = SHELLS.map((color, i) => {
-    const face = new THREE.MeshStandardMaterial({ map: coinTexture(i), roughness: 0.45, metalness: 0.15 });
-    return [new THREE.MeshStandardMaterial({ color, metalness: 0.6, roughness: 0.4 }), face, face];
-  });
-  const geo = {
-    lower: new THREE.SphereGeometry(1, 32, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2),
-    upper: new THREE.SphereGeometry(1, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2),
-    ball: new THREE.SphereGeometry(1, 32, 24),
-    band: new THREE.TorusGeometry(1.01, 0.07, 8, 40),
-    coin: new THREE.CylinderGeometry(0.7, 0.7, 0.14, 32),
+  const load = (src: string) => { const t = new THREE.TextureLoader().load(src); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+  const toy = (src: string) => new THREE.SpriteMaterial({ map: load(src), alphaTest: 0.35, toneMapped: false });
+  return {
+    chrome: phys({ color: "#f1eefb", metalness: 1, roughness: 0.14, envMapIntensity: 2 }),
+    gold: phys({ color: "#ffc23a", metalness: 1, roughness: 0.2, envMapIntensity: 1.9 }),
+    velvet: new THREE.MeshStandardMaterial({ map: load("/art/wall.webp"), roughness: 0.8 }),
+    toys: PLUSH.map(toy), sealed: toy("/art/sealed.webp"),
+    pads: ["#e39a00", "#6a24e8", "#ee5a00", "#3f86d0", "#4da800"].map((color) => phys({ color, roughness: 0.35, clearcoat: 1 })),
+    shadow: new THREE.MeshBasicMaterial({ map: blob(), transparent: true, depthWrite: false }),
+    glow: (color: string) => new THREE.MeshBasicMaterial({ color, toneMapped: false }),
   };
-  return { steel, brass, dome, black, shells, coins, geo };
 }
 type Parts = ReturnType<typeof makeParts>;
 
-function buildCapsule(kind: number, asset: number, r: number, P: Parts) {
-  const g = new THREE.Group(), body = new THREE.Group(), coin = new THREE.Group();
-  const add = (geo: THREE.BufferGeometry, mat: THREE.Material | THREE.Material[], shadow = false) => {
-    const m = new THREE.Mesh(geo, mat); m.castShadow = shadow; body.add(m); return m;
-  };
-  if (kind === SEALED) add(P.geo.ball, P.black, true);
-  else {
-    add(P.geo.lower, P.shells[asset], true);
-    add(P.geo.upper, P.dome);
-    const disc = new THREE.Mesh(P.geo.coin, P.coins[asset]);
-    disc.rotation.x = Math.PI / 2; disc.castShadow = true;
-    coin.add(disc); coin.position.y = 0.2;
-    body.add(coin);
-  }
-  const band = add(P.geo.band, kind === SEALED ? P.brass : P.steel);
-  band.rotation.x = Math.PI / 2;
-  body.scale.setScalar(r); body.position.y = r;
-  g.add(body);
-  return { g, coin };
+/** A prize: plush (or slimed mystery ball) on a gold-rimmed pad as wide as its on-chain radius. */
+function buildPrize(kind: number, asset: number, r: number, P: Parts) {
+  const g = new THREE.Group(), base = new THREE.Group(), sealed = kind === SEALED;
+  const shade = new THREE.Mesh(new THREE.PlaneGeometry(r * 3, r * 3), P.shadow); shade.rotation.x = -Math.PI / 2; shade.position.y = 0.012;
+  const pad = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.92, r, 0.09, 40), P.pads[sealed ? 4 : asset]); pad.position.y = 0.05;
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(r, 0.045, 10, 44), P.gold); rim.rotation.x = Math.PI / 2; rim.position.y = 0.06;
+  base.add(shade, pad, rim);
+  const toy = new THREE.Sprite(sealed ? P.sealed : P.toys[asset]), h = r * (sealed ? SEALED_H : PLUSH_H);
+  toy.scale.setScalar(h); toy.center.set(0.5, 0.06); toy.position.y = 0.1;
+  g.add(base, toy);
+  return { g, base, toy, h };
 }
 
 function buildClaw(P: Parts) {
   const claw = new THREE.Group();
-  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.4, 0.5, 24), P.brass); hub.castShadow = true;
-  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.06, 10, 32), P.steel); collar.rotation.x = Math.PI / 2; collar.position.y = -0.24;
-  claw.add(hub, collar);
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.4, 0.5, 24), P.gold); hub.castShadow = true;
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.06, 10, 32), P.chrome); collar.rotation.x = Math.PI / 2; collar.position.y = -0.24;
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.28, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), P.gold); dome.position.y = 0.25;
+  const lamp = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.045, 10, 32), P.glow(MAGENTA)); lamp.rotation.x = Math.PI / 2; lamp.position.y = -0.04;
+  claw.add(hub, collar, dome, lamp);
   const prongs: THREE.Group[] = [];
   const arm = new THREE.BoxGeometry(0.13, 0.8, 0.09), tip = new THREE.BoxGeometry(0.12, 0.52, 0.08);
   for (let i = 0; i < 3; i++) {
     const yaw = new THREE.Group(); yaw.rotation.y = (i * Math.PI * 2) / 3;
     const hinge = new THREE.Group(); hinge.position.set(0, -0.2, 0.3);
-    const a = new THREE.Mesh(arm, P.steel); a.position.y = -0.4; a.castShadow = true;
+    const a = new THREE.Mesh(arm, P.chrome); a.position.y = -0.4; a.castShadow = true;
     const knuckle = new THREE.Group(); knuckle.position.y = -0.8; knuckle.rotation.x = 0.95;
-    const t = new THREE.Mesh(tip, P.steel); t.position.y = -0.25; t.castShadow = true;
+    const t = new THREE.Mesh(tip, P.chrome); t.position.y = -0.25; t.castShadow = true;
     knuckle.add(t); hinge.add(a, knuckle); yaw.add(hinge); claw.add(yaw);
     prongs.push(hinge);
   }
   return { claw, prongs };
 }
 
-/** Lettered plate along the front of the cabinet. */
-function plateTexture(font: string) {
-  const c = document.createElement("canvas"); c.width = 2048; c.height = 190;
-  const g = c.getContext("2d")!;
-  g.fillStyle = JACKET; g.fillRect(0, 0, 2048, 190);
-  g.fillStyle = "#1b2320"; g.textAlign = "center"; g.textBaseline = "middle";
-  g.font = `900 150px ${font}`; g.fillText("CLAW STREET", 1024, 102);
-  g.font = `800 58px ${font}`;
-  g.fillText("LONG", 330, 100); g.fillText("SHORT", 1718, 100);
-  g.beginPath(); g.moveTo(230, 120); g.lineTo(250, 78); g.lineTo(270, 120); g.fill();
-  g.beginPath(); g.moveTo(1800, 78); g.lineTo(1820, 120); g.lineTo(1840, 78); g.fill();
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  return t;
-}
+/** Lettered marquee along the front of the cabinet. */
+const plateTexture = (font: string) => canvasTexture(2048, 190, (g) => {
+  const bg = g.createLinearGradient(0, 0, 0, 190);
+  bg.addColorStop(0, "#ff6ccb"); bg.addColorStop(0.45, MAGENTA); bg.addColorStop(1, "#8f0d62");
+  g.fillStyle = bg; g.fillRect(0, 0, 2048, 190);
+  g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round"; g.strokeStyle = INK; g.fillStyle = GOLD;
+  const text = (t: string, x: number, size: number) => { g.font = `${size}px ${font}`; g.lineWidth = size * 0.18; g.strokeText(t, x, 104); g.fillText(t, x, 104); };
+  text("CLAW STREET", 1024, 142); text("LONG", 300, 74); text("SHORT", 1748, 74);
+  g.fillStyle = "#fff8c9";
+  for (let x = 32; x < 2048; x += 64) for (const y of [14, 176]) { g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); }
+});
 
 /** The back wall: big price, change since entry, and the live line. */
 function drawBoard(g: CanvasRenderingContext2D, font: string, cab: Cabinet | null) {
   const W = g.canvas.width, H = g.canvas.height;
   const call = cab?.call.asset && cab.turnOwner !== NO_TURN ? cab.call : null, asset = call?.asset ?? 1;
-  g.fillStyle = "#0c2024"; g.fillRect(0, 0, W, H);
-  g.strokeStyle = "rgba(163,186,184,.13)"; g.lineWidth = 2;
+  g.fillStyle = "#0d0218"; g.fillRect(0, 0, W, H);
+  g.strokeStyle = "rgba(196,160,255,.14)"; g.lineWidth = 2;
   for (let i = 1; i < 12; i++) { g.beginPath(); g.moveTo((i * W) / 12, 0); g.lineTo((i * W) / 12, H); g.stroke(); }
   for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(0, (i * H) / 6); g.lineTo(W, (i * H) / 6); g.stroke(); }
   const q = market().quotes[asset], h = history(asset);
   g.textBaseline = "alphabetic"; g.textAlign = "left";
-  g.fillStyle = ASSET_COLORS[asset]; g.font = `900 120px ${font}`; g.fillText(SYMBOLS[asset], 40, 128);
+  g.fillStyle = ASSET_COLORS[asset]; g.font = `112px ${font}`; g.fillText(SYMBOLS[asset], 40, 128);
   const w = g.measureText(SYMBOLS[asset]).width;
   g.fillStyle = CHALK; g.fillText(q ? px(q.price) : "", 40 + w + 34, 128);
   const ppm = call && q ? call.side * movePpm(call.entry, q.price) : 0;
@@ -149,9 +128,9 @@ function drawBoard(g: CanvasRenderingContext2D, font: string, cab: Cabinet | nul
   const y = (p: number) => H - 30 - ((p - lo + pad) / (hi - lo + 2 * pad)) * (H - 200);
   const t1 = h[h.length - 1].t, t0 = Math.min(h[0].t, t1 - 20_000), x = (t: number) => ((t - t0) / (t1 - t0)) * (W - 60);
   if (entry !== null) {
-    g.strokeStyle = g.fillStyle = "#ecdcae"; g.lineWidth = 4; g.setLineDash([18, 14]);
+    g.strokeStyle = g.fillStyle = GOLD; g.lineWidth = 4; g.setLineDash([18, 14]);
     g.beginPath(); g.moveTo(0, y(entry)); g.lineTo(W, y(entry)); g.stroke(); g.setLineDash([]);
-    g.textAlign = "left"; g.font = `800 44px ${font}`; g.fillText("ENTRY", 40, y(entry) - 12);
+    g.textAlign = "left"; g.font = `42px ${font}`; g.fillText("ENTRY", 40, y(entry) - 12);
   }
   g.strokeStyle = color; g.lineWidth = 9; g.lineJoin = "round";
   g.beginPath(); h.forEach((t, i) => (i ? g.lineTo(x(t.t), y(t.p)) : g.moveTo(x(t.t), y(t.p)))); g.stroke();
@@ -177,7 +156,7 @@ export default function Cabinet3D(props: Props) {
     renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.domElement.className = "block h-full w-full";
     el.prepend(renderer.domElement);
-    const font = getComputedStyle(document.documentElement).getPropertyValue("--font-big") || "sans-serif";
+    const font = getComputedStyle(document.documentElement).getPropertyValue("--font-lucky") || "sans-serif";
 
     const scene = new THREE.Scene();
     const pmrem = new THREE.PMREMGenerator(renderer);
@@ -187,49 +166,67 @@ export default function Cabinet3D(props: Props) {
     const look = CAMS.floor.look.clone();
     cam.position.set(0, 8.2, 12.8).sub(look).multiplyScalar(Math.max(1, (1.2 * el.clientHeight) / (el.clientWidth || 1))).add(look);
 
-    scene.add(new THREE.HemisphereLight("#dfeeee", "#0a1719", 0.9));
-    const spot = new THREE.SpotLight("#ffeccb", 120, 32, 0.75, 0.6, 1.6);
+    scene.add(new THREE.HemisphereLight("#f0dcff", "#2a0b48", 1.1));
+    const spot = new THREE.SpotLight("#ffeccb", 92, 32, 0.75, 0.6, 1.6);
     spot.position.set(1.5, 11, 4); spot.castShadow = true;
     spot.shadow.mapSize.set(1024, 1024); spot.shadow.bias = -0.0004;
     scene.add(spot, spot.target);
+    for (const [color, x] of [[MAGENTA, -5], ["#3df5ff", 5]] as const) { const l = new THREE.PointLight(color, 38, 14, 1.7); l.position.set(x, 4.2, -2.5); scene.add(l); }
 
     const P = makeParts();
     const board = document.createElement("canvas"); board.width = 1280; board.height = 620;
     const boardTex = new THREE.CanvasTexture(board); boardTex.colorSpace = THREE.SRGBColorSpace; boardTex.anisotropy = 8;
-    const wall = new THREE.Mesh(new THREE.PlaneGeometry(10.8, 5.23), new THREE.MeshBasicMaterial({ map: boardTex, toneMapped: false }));
-    wall.position.set(0, 2.9, -5.45); scene.add(wall);
+    const screen = new THREE.Mesh(new THREE.PlaneGeometry(8.2, 3.97), new THREE.MeshBasicMaterial({ map: boardTex, toneMapped: false }));
+    screen.position.set(0, 2.95, -5.27); scene.add(screen);
 
-    // Frame: brass posts and rails, steel base, lettered plate
     const box = (w: number, h: number, d: number, x: number, y: number, z: number, m: THREE.Material) => {
       const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.receiveShadow = true; scene.add(b); return b;
     };
-    for (const x of [-5.55, 5.55]) { box(0.22, 6.4, 0.22, x, 2.6, -5.45, P.brass); box(0.22, 1.5, 0.22, x, 0.05, 5.55, P.brass); box(0.14, 0.14, 11, x, 0.75, 0, P.brass); }
-    box(11.3, 0.24, 0.24, 0, 5.65, -5.45, P.brass);
-    box(11.3, 0.14, 0.14, 0, 0.75, 5.55, P.brass);
-    box(11.1, 0.5, 11.1, 0, -0.95, 0, new THREE.MeshStandardMaterial({ color: "#0d1f22", roughness: 0.8 }));
-    const plate = new THREE.Mesh(new THREE.PlaneGeometry(10.8, 1), new THREE.MeshBasicMaterial({ map: plateTexture(font), toneMapped: false }));
-    plate.position.set(0, -0.5, 5.68); plate.rotation.x = -0.35; scene.add(plate);
+    // Tufted back wall with the quote board set in a gold frame
+    for (const x of [-2.75, 2.75]) box(5.5, 5.8, 0.1, x, 2.8, -5.45, P.velvet);
+    box(8.6, 4.35, 0.12, 0, 2.95, -5.36, P.gold);
+    const pink = P.glow(MAGENTA), cyan = P.glow("#3df5ff"), bulb = P.glow("#fff3b8");
+    box(10.8, 0.07, 0.07, 0, 0.1, -5.36, pink);
+    // Gold frame, neon side strips, glass, marquee
+    const glass = new THREE.MeshPhysicalMaterial({ color: "#d9c4ff", transparent: true, opacity: 0.07, roughness: 0.05, clearcoat: 1, depthWrite: false, side: THREE.DoubleSide });
+    for (const x of [-5.6, 5.6]) {
+      box(0.26, 8, 0.26, x, 3.3, -5.45, P.gold); box(0.26, 1.6, 0.26, x, 0.05, 5.6, P.gold);
+      box(0.16, 0.16, 11, x, 0.75, 0, P.gold); box(0.12, 0.16, 11.2, x, CEIL, 0, P.gold);
+      box(0.05, 0.05, 10.8, x * 0.978, 0.86, 0, x < 0 ? pink : cyan);
+      const pane = new THREE.Mesh(new THREE.PlaneGeometry(11, 5.2), glass); pane.rotation.y = Math.PI / 2; pane.position.set(x, 3.3, 0); scene.add(pane);
+    }
+    box(11.5, 0.3, 0.3, 0, TOP, -5.45, P.gold);
+    for (let x = -5; x <= 5; x++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), bulb); b.position.set(x, TOP, -5.27); scene.add(b); }
+    box(11.4, 0.16, 0.16, 0, 0.75, 5.6, P.gold);
+    box(11.2, 0.5, 11.2, 0, -0.95, 0, new THREE.MeshStandardMaterial({ color: "#1d0636", roughness: 0.6 }));
+    const plate = new THREE.Mesh(new THREE.PlaneGeometry(10.9, 1.01), new THREE.MeshBasicMaterial({ toneMapped: false }));
+    plate.position.set(0, -0.5, 5.7); plate.rotation.x = -0.35; scene.add(plate);
+    // Canvas text needs the display face loaded first
+    void document.fonts.load(`20px ${font}`, "CLAW").catch(() => {}).then(() => { plate.material.map = plateTexture(font); plate.material.needsUpdate = true; });
+    // Gantry: a rail that follows the claw front to back, with a trolley over the cable
+    const rail = box(11.2, 0.13, 0.13, 0, CEIL, 0, P.chrome), trolley = box(0.62, 0.3, 0.5, 0, CEIL, 0, P.gold);
 
     // The floor and everything on it lean together
     const tray = new THREE.Group(); scene.add(tray);
-    const floor = new THREE.Mesh(new THREE.BoxGeometry(10.7, 0.16, 10.7), new THREE.MeshStandardMaterial({ color: "#1d4a4c", roughness: 0.75 }));
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(10.7, 0.16, 10.7), new THREE.MeshPhysicalMaterial({ color: "#35106b", roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.22, envMapIntensity: 0.7 }));
     floor.position.y = -0.08; floor.receiveShadow = true;
-    const grid = new THREE.GridHelper(10, 10, "#7fb1ad", "#7fb1ad");
-    (grid.material as THREE.Material).transparent = true; (grid.material as THREE.Material).opacity = 0.2; grid.position.y = 0.008;
+    const grid = new THREE.GridHelper(10, 10, "#d9b8ff", "#d9b8ff");
+    (grid.material as THREE.Material).transparent = true; (grid.material as THREE.Material).opacity = 0.16; grid.position.y = 0.008;
     tray.add(floor, grid);
     const cr = CHUTE_KEEP_OUT / U;
     const chute = new THREE.Group(); chute.position.set(wx(CHUTE_X), 0, wz(CHUTE_Z));
-    const pit = new THREE.Mesh(new THREE.CircleGeometry(cr * 0.94, 40), new THREE.MeshBasicMaterial({ color: "#04090a" })); pit.rotation.x = -Math.PI / 2; pit.position.y = 0.014;
-    const lip = new THREE.Mesh(new THREE.TorusGeometry(cr, 0.09, 10, 48), P.brass); lip.rotation.x = Math.PI / 2; lip.position.y = 0.05;
-    chute.add(pit, lip); tray.add(chute);
+    const pit = new THREE.Mesh(new THREE.CircleGeometry(cr * 0.94, 40), new THREE.MeshBasicMaterial({ color: "#050009" })); pit.rotation.x = -Math.PI / 2; pit.position.y = 0.014;
+    const lip = new THREE.Mesh(new THREE.TorusGeometry(cr, 0.09, 10, 48), P.gold); lip.rotation.x = Math.PI / 2; lip.position.y = 0.05;
+    const slime = new THREE.Mesh(new THREE.TorusGeometry(cr * 0.86, 0.05, 10, 48), P.glow(UP)); slime.rotation.x = Math.PI / 2; slime.position.y = 0.06;
+    chute.add(pit, lip, slime); tray.add(chute);
 
     const { claw, prongs } = buildClaw(P);
-    const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1, 8), P.steel);
+    const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1, 8), P.chrome);
     scene.add(claw, cable);
     // Aim: a full thin ring, and a thick one that fills to the live grip
     const flat = (color: string, opacity: number) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthTest: false, toneMapped: false });
-    const track = new THREE.Mesh(new THREE.RingGeometry(0.8, 0.98, 64), flat("#04090a", 0.55));
-    const fill = new THREE.Mesh(new THREE.RingGeometry(0.8, 0.98, 64, 1, Math.PI / 2, -Math.PI * 2), flat(JACKET, 1));
+    const track = new THREE.Mesh(new THREE.RingGeometry(0.8, 0.98, 64), flat(INK, 0.6));
+    const fill = new THREE.Mesh(new THREE.RingGeometry(0.8, 0.98, 64, 1, Math.PI / 2, -Math.PI * 2), flat(GOLD, 1));
     (fill.material as THREE.Material).side = THREE.DoubleSide;
     const dot = new THREE.Mesh(new THREE.CircleGeometry(0.09, 20), flat(CHALK, 1));
     const aim = new THREE.Group(); aim.add(track, fill, dot); aim.rotation.x = -Math.PI / 2; aim.position.y = 0.03; tray.add(aim);
@@ -238,7 +235,7 @@ export default function Cabinet3D(props: Props) {
     const entries = new Map<number, Entry>(), labels = new Map<number, HTMLDivElement>();
     let held: { t0: number; g: THREE.Group; r: number } | null = null;
     const chuteLabel = document.createElement("div");
-    chuteLabel.className = "absolute top-0 left-0 rounded-sm bg-pit px-1 text-xs font-bold whitespace-nowrap text-brass"; chuteLabel.textContent = "Prize chute";
+    chuteLabel.className = "chute-tag"; chuteLabel.textContent = "Prize chute";
     ov.appendChild(chuteLabel);
 
     let far = 1;
@@ -288,10 +285,10 @@ export default function Cabinet3D(props: Props) {
         let e = entries.get(i);
         if (e && e.key !== key) { tray.remove(e.g); e = undefined; }
         if (!e) {
-          const { g, coin } = buildCapsule(c.kind, c.mintIdx, c.radius / U, P);
+          const { g, toy, h } = buildPrize(c.kind, c.mintIdx, c.radius / U, P);
           g.position.set(wx(c.x), reduced ? 0 : 2.5, wz(c.z)); // new stock drops in from above
           tray.add(g);
-          e = { g, coin, target: new THREE.Vector3(), key, id: c.id };
+          e = { g, toy, h, target: new THREE.Vector3(), key, id: c.id };
           entries.set(i, e);
         }
         e.target.set(wx(c.x), 0, wz(c.z));
@@ -304,8 +301,11 @@ export default function Cabinet3D(props: Props) {
         const y = e.g.position.y;
         e.g.position.lerp(e.target, ease);
         e.g.position.y = hop || Math.max(0, y - dt * 7);
-        e.coin.lookAt(cam.position);
-        if (!reduced) e.coin.rotateY(Math.sin(now / 1100 + i * 1.7) * 0.35);
+        // Feet on the pad from the front, centred on it from above, so the aim ring always meets the prize
+        const above = view === "top" ? 0.5 : 0.06;
+        e.toy.center.y += (above - e.toy.center.y) * ease;
+        const sway = reduced ? 0 : Math.sin(now / 900 + i * 1.7) * 0.035;
+        e.toy.scale.set(e.h * (1 + sway * 0.5), e.h * (1 - sway), 1);
       }
 
       // Claw: drop 0.9 s, hold until the roll, lift 0.9 s, then carry a prize to the chute
@@ -321,11 +321,12 @@ export default function Cabinet3D(props: Props) {
       const shut = letGo ? 0 : anim.phase === "hold" || anim.phase === "lift" ? 1 : anim.phase === "drop" ? Math.max(0, (t - 0.75) / 0.15) : 0;
       for (const p of prongs) p.rotation.x = -0.62 + 0.62 * Math.min(1, shut) - (won && !letGo ? 0.12 : 0);
       const len = CEIL - claw.position.y;
+      rail.position.z = claw.position.z; trolley.position.set(claw.position.x, CEIL, claw.position.z);
       cable.scale.y = len; cable.position.set(claw.position.x, claw.position.y + len / 2, claw.position.z);
       if (won) {
         if (held?.t0 !== anim.t0) {
           if (held) scene.remove(held.g);
-          held = { t0: anim.t0, r: won.radius / U, g: buildCapsule(won.kind, won.mintIdx, won.radius / U, P).g };
+          held = { t0: anim.t0, r: won.radius / U, g: buildPrize(won.kind, won.mintIdx, won.radius / U, P).g };
           scene.add(held.g);
         }
         const fall = letGo ? (t - 1.55) ** 2 * 30 : 0;
@@ -336,7 +337,7 @@ export default function Cabinet3D(props: Props) {
       aim.visible = anim.phase === "idle" || anim.phase === "drop";
       aim.position.x = claw.position.x; aim.position.z = claw.position.z;
       fill.geometry.setDrawRange(0, Math.round((64 * (p?.grip ?? 0)) / BPS) * 6);
-      (fill.material as THREE.MeshBasicMaterial).color.set(!p?.boost ? JACKET : p.boost > 0 ? UP : DOWN);
+      (fill.material as THREE.MeshBasicMaterial).color.set(!p?.boost ? GOLD : p.boost > 0 ? UP : DOWN);
 
       if (now - slow > 250) { slow = now; drawBoard(board.getContext("2d")!, font, cabinet); boardTex.needsUpdate = true; }
       renderer.render(scene, cam);
@@ -344,7 +345,7 @@ export default function Cabinet3D(props: Props) {
       // Value chips: nearest first, nudged up until they stop overlapping
       const W = el.clientWidth;
       const items = [...entries].map(([i, e]) => {
-        e.g.getWorldPosition(v); v.y += (cabinet!.capsules[i].radius / U) * 2 + 0.12;
+        e.g.getWorldPosition(v); v.y += view === "top" ? 0 : e.h * 0.94 + 0.1; if (view === "top") v.z -= e.h * 0.5;
         return { i, ...toScreen(v.clone()) };
       }).sort((a, b) => b.y - a.y);
       const cs = toScreen(v.set(chute.position.x, 0, chute.position.z)), cw = chuteLabel.offsetWidth / 2;
@@ -358,7 +359,7 @@ export default function Cabinet3D(props: Props) {
         const cls = `chip${sealed ? " sealed" : ""}${p?.capsule === it.i ? " aimed" : ""}`;
         const text = sealed ? "Sealed" : q ? usd(unitsToUsd(c.mintIdx, c.amount, q.price)) : SYMBOLS[c.mintIdx];
         if (lab.className !== cls) lab.className = cls;
-        if (lab.textContent !== text) { lab.textContent = text; lab.style.setProperty("--c", sealed ? "#d9a648" : ASSET_COLORS[c.mintIdx]); }
+        if (lab.textContent !== text) { lab.textContent = text; }
         const w = lab.offsetWidth, h = lab.offsetHeight, x = Math.max(2, Math.min(W - w - 2, it.x - w / 2));
         let y = it.y - h;
         for (let k = 0; k < 6 && placed.some((o) => x < o.x1 && x + w > o.x0 && y < o.y1 && y + h > o.y0); k++) y -= h * 0.6;

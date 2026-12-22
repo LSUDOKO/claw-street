@@ -17,6 +17,12 @@ type Tab = "floor" | "portfolio" | "board" | "proof";
 const TABS: [Tab, string][] = [["floor", "Floor"], ["portfolio", "Portfolio"], ["board", "Board"], ["proof", "Proof"]];
 const VIEWS: [View, string][] = [["floor", "Front"], ["top", "Top"]];
 
+// Marquee bulbs along the gold frame, clockwise from the top left
+const BULBS = Array.from({ length: 40 }, (_, i) => {
+  const side = Math.floor(i / 10), at = `${(i % 10) * 9 + 9.5}%`;
+  return <i key={i} style={[{ top: 6, left: at }, { right: 6, top: at }, { bottom: 6, left: at }, { left: 6, top: at }][side]} />;
+});
+
 export default function Game() {
   const game = useGame();
   const { cab, player, stage, view, toast } = game;
@@ -25,6 +31,7 @@ export default function Game() {
   const [mute, setMute] = useState(isMuted());
   const [reduced, setReduced] = useState(false);
   const help = useRef<HTMLDialogElement>(null);
+  const intro = stage === "intro";
   const playing = stage === "turn" || stage === "resolving";
 
   useEffect(() => {
@@ -37,53 +44,56 @@ export default function Game() {
 
   const on = (t: Tab) => (tab === t ? "" : "max-lg:hidden");
   return (
-    <div className="mx-auto flex h-dvh max-w-[1720px] flex-col overflow-hidden">
-      <header className="flex min-h-13 flex-wrap items-center gap-x-3 border-b border-rail px-3 lg:flex-nowrap lg:px-4">
-        <p className="display flex items-center gap-2 text-2xl whitespace-nowrap uppercase">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icon.png" alt="" width={28} height={28} className="rounded-[4px]" />Claw Street
-        </p>
-        <div className="flex min-w-0 max-lg:order-last max-lg:-mx-3 max-lg:h-9 max-lg:w-[calc(100%+24px)] max-lg:border-t max-lg:border-rail lg:flex-1 lg:justify-center"><Tape /></div>
-        <nav className="ml-auto flex items-center gap-1 lg:ml-0">
+    <div className="scene h-dvh"><div className="mx-auto flex h-full max-w-[1720px] flex-col overflow-hidden">
+      <header className="flex min-h-13 flex-wrap items-center gap-x-2 px-3 lg:min-h-16 lg:flex-nowrap lg:px-4">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/art/logo.webp" alt="Claw Street" width={900} height={723} className={`h-12 w-auto drop-shadow-[0_4px_5px_rgba(0,0,0,.6)] lg:h-15 ${intro ? "invisible" : ""}`} />
+        <div className="flex min-w-0 max-lg:order-last max-lg:h-8 max-lg:w-full max-lg:rounded-full max-lg:border-2 max-lg:border-brass max-lg:bg-pit/90 lg:flex-1 lg:justify-center"><Tape /></div>
+        <nav className="ml-auto flex items-center gap-1.5 lg:ml-0">
+          {player.profile && <span className="pill font-extrabold" title="Play credits">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/art/token.webp" alt="Credits" className="h-6 w-auto" />{player.profile.credits}</span>}
           <span className={`mr-1 text-xs ${live ? "up" : "text-mute"}`} title="Oracle feed"><span aria-hidden>●</span> <span className="max-sm:sr-only">{live ? "Live" : "Connecting"}</span></span>
-          {player.me && <button className="min-h-11 px-2 text-xs text-mute underline" onClick={player.leave} title="Leave this wallet">{player.guest && "Guest "}<span className={player.guest ? "max-lg:hidden" : ""}>{short(player.me)}</span></button>}
-          <button className="min-h-11 min-w-11 px-1 text-xs text-mute hover:text-chalk" aria-pressed={mute} onClick={() => { setMuted(!mute); setMute(!mute); }}>{mute ? "Sound off" : "Sound on"}</button>
-          <button className="min-h-11 min-w-11 text-lg font-bold text-mute hover:text-chalk" aria-label="How it works" onClick={() => help.current?.showModal()}>?</button>
+          {player.me && <button className="min-h-11 px-2 text-xs underline" onClick={player.leave} title="Leave this wallet">{player.guest && "Guest "}<span className={player.guest ? "max-lg:hidden" : ""}>{short(player.me)}</span></button>}
+          <button className="btn !min-h-10 !px-2.5" aria-label={mute ? "Sound is off" : "Sound is on"} onClick={() => { setMuted(!mute); setMute(!mute); }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z" fill="currentColor" />{mute ? <path d="M16 9.500l5 5m0-5l-5 5" /> : <path d="M15.500 9a4.200 4.200 0 010 6M18 6.500a7.800 7.800 0 010 11" />}</svg></button>
+          <button className="btn !min-h-10 !px-3.5 text-lg" aria-label="How it works" onClick={() => help.current?.showModal()}>?</button>
         </nav>
       </header>
 
-      <main className="grid min-h-0 flex-1 gap-3 p-3 max-lg:flex max-lg:flex-col max-lg:gap-2 max-lg:p-2 lg:grid-cols-[270px_minmax(0,1fr)_270px] xl:grid-cols-[340px_minmax(0,1fr)_340px]">
-        <div className={`scroll max-lg:order-2 max-lg:shrink-0 max-lg:max-h-[58%] lg:min-h-0 ${on("floor")}`}><Desk game={game} /></div>
+      <main className={`grid min-h-0 flex-1 gap-3 p-3 max-lg:flex max-lg:flex-col max-lg:gap-2 max-lg:p-2 ${intro ? "lg:grid-cols-[minmax(400px,.8fr)_minmax(0,1.2fr)] lg:gap-8 lg:px-8" : "lg:grid-cols-[280px_minmax(0,1fr)_280px] xl:grid-cols-[340px_minmax(0,1fr)_340px]"}`}>
+        <div className={`scroll p-1 pb-3 max-lg:order-2 lg:min-h-0 ${intro ? "max-lg:flex-1" : "max-lg:max-h-[62%] max-lg:shrink-0"} ${on("floor")}`}><Desk game={game} /></div>
 
-        <div className={`flex min-h-0 flex-col gap-3 max-lg:order-1 max-lg:flex-1 ${on("floor")}`}>
-          <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[4px] border border-rail">
-          <div className="relative min-h-0 flex-1 bg-[radial-gradient(ellipse_at_50%_35%,#1c3b40,var(--color-pit)_75%)]">
+        <div className={`flex min-h-0 flex-col gap-3 max-lg:order-1 max-lg:flex-1 ${intro ? "max-lg:hidden" : on("floor")}`}>
+          <div className="cabinet m-1 flex min-h-0 flex-1 flex-col"><div className="bulbs" aria-hidden>{BULBS}</div>
+          <div className="cabinet-inner flex min-h-0 flex-1 flex-col">
+          <div className="relative min-h-0 flex-1">
             <Cabinet3D cabinet={cab} claw={game.claw} view={view} anim={game.anim} range={game.range} reduced={reduced} />
             {!cab && <p className="absolute inset-x-0 top-1/2 text-center text-mute">{game.offline ? "Can't reach the machine right now. Retrying…" : "Connecting to the machine…"}</p>}
             <div aria-live="polite" className="pointer-events-none absolute inset-x-2 top-2 flex justify-center">
-              {toast && <p key={toast.text} className={`toast rounded-[4px] border border-current bg-pit/95 px-3 py-2 font-bold ${toast.tone}`}>{toast.text}</p>}
+              {toast && <p key={toast.text} className={`toast rounded-2xl border-2 border-current bg-pit/95 px-3 py-2 font-extrabold ${toast.tone}`}>{toast.text}</p>}
             </div>
           </div>
-          <div className="flex min-h-10 items-center justify-between border-t border-rail pl-3">
+          <div className="flex min-h-10 items-center justify-between border-t-2 border-ink bg-steel pl-3">
             <p className="text-xs text-mute">Devnet demo tokens, no real value</p>
             {player.me && (
               <div className="flex self-stretch" role="group" aria-label="Camera">
-                {VIEWS.map(([v, label]) => <button key={v} aria-pressed={view === v} onClick={(e) => { game.setView(v); e.currentTarget.blur(); }} className={`min-w-14 border-l border-rail px-3 text-xs font-bold ${view === v ? "bg-steel2 text-jacket" : "text-mute hover:text-chalk"}`}>{label}</button>)}
+                {VIEWS.map(([v, label]) => <button key={v} aria-pressed={view === v} onClick={(e) => { game.setView(v); e.currentTarget.blur(); }} className={`min-w-14 border-l border-rail px-3 text-xs font-bold ${view === v ? "bg-jacket text-ink" : "text-chalk hover:bg-steel2"}`}>{label}</button>)}
               </div>
             )}
           </div>
           </div>
-          <div className="max-lg:hidden"><Deck game={game} /></div>
+          </div>
+          <div className={intro ? "hidden" : "px-1 pb-1 max-lg:hidden"}><Deck game={game} /></div>
         </div>
         {playing && <div className="order-3 lg:hidden"><Deck game={game} /></div>}
 
-        <aside className={`flex min-h-0 flex-col gap-3 max-lg:flex-1 ${tab === "floor" ? "max-lg:hidden" : ""}`}>
+        <aside className={`flex min-h-0 flex-col gap-3 max-lg:flex-1 p-1 ${intro ? "hidden" : tab === "floor" ? "max-lg:hidden" : ""}`}>
           <div className={on("portfolio")}><Portfolio game={game} /></div>
-          <div className={`panel flex min-h-0 flex-1 flex-col ${tab === "portfolio" ? "max-lg:hidden" : ""}`}>
+          <div className={`panel flex min-h-0 flex-1 flex-col overflow-hidden ${tab === "portfolio" ? "max-lg:hidden" : ""}`}>
             <div className="flex border-b border-rail max-lg:hidden" role="tablist">
               {TABS.slice(2).map(([t, label]) => {
                 const active = t === "proof" ? tab === "proof" : tab !== "proof";
-                return <button key={t} role="tab" aria-selected={active} onClick={() => setTab(t)} className={`min-h-11 flex-1 font-bold ${active ? "border-b-2 border-jacket" : "text-mute"}`}>{t === "board" ? "Leaderboard" : label}</button>;
+                return <button key={t} role="tab" aria-selected={active} onClick={() => setTab(t)} className={`min-h-11 flex-1 font-bold ${active ? "border-b-3 border-jacket text-jacket" : "text-mute"}`}>{t === "board" ? "Leaderboard" : label}</button>;
               })}
             </div>
             <div className="scroll min-h-0 flex-1">{tab === "proof" ? <ProofDrawer game={game} /> : <Leaderboard cab={cab} me={player.me} now={game.now} />}</div>
@@ -91,20 +101,20 @@ export default function Game() {
         </aside>
       </main>
 
-      {!playing && (
-        <nav aria-label="Sections" className="grid grid-cols-4 border-t border-rail lg:hidden">
-          {TABS.map(([t, label]) => <button key={t} aria-current={tab === t ? "page" : undefined} onClick={() => setTab(t)} className={`min-h-12 border-t-2 text-xs font-bold ${tab === t ? "border-jacket" : "border-transparent text-mute"}`}>{label}</button>)}
+      {!playing && !intro && (
+        <nav aria-label="Sections" className="grid grid-cols-4 border-t-2 border-brass bg-steel lg:hidden">
+          {TABS.map(([t, label]) => <button key={t} aria-current={tab === t ? "page" : undefined} onClick={() => setTab(t)} className={`min-h-12 border-t-2 text-xs font-bold ${tab === t ? "border-jacket text-jacket" : "border-transparent"}`}>{label}</button>)}
         </nav>
       )}
 
       <dialog ref={help} onClick={(e) => { if (e.target === help.current) help.current.close(); }} className="panel m-auto w-[min(440px,calc(100vw-24px))] p-5 text-chalk">
-        <h2 className="display mb-3 text-4xl">How it works</h2>
+        <h2 className="display title-stroke mb-3 text-3xl">How it works</h2>
         <HowTo />
         <p className="mt-3 text-mute">Grip is your aim plus your trade. The market can move it 15 points either way. When SOL moves 0.03%, the floor can tilt and slide every capsule.</p>
         <p className="mt-2 text-mute">Sealed capsules hide a prize worth between $0.35 and $20 until someone wins them.</p>
         <p className="mt-2 text-mute">Everything runs on Solana devnet with demo tokens. Nothing here has real value.</p>
-        <button className="btn btn-go mt-4 w-full" onClick={() => help.current?.close()}>Got it</button>
+        <button className="btn btn-go mt-4 w-full text-lg" onClick={() => help.current?.close()}>Got it</button>
       </dialog>
-    </div>
+    </div></div>
   );
 }

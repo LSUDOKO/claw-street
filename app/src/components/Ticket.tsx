@@ -34,12 +34,12 @@ export default function Ticket({ game }: { game: Game }) {
   const pnl = open ? call.side * p.ppm : 0;
 
   return (
-    <section aria-label="Order ticket" className="paper px-3 pt-3.5 pb-4 lg:px-4 lg:pb-5">
+    <section aria-label="Order ticket" className="panel px-3 py-3 lg:px-4 lg:py-4">
       {open ? (
         <>
           <div className="flex items-center gap-2">
             <span className={`stamp stamp-in text-xl ${call.side > 0 ? "up" : "down"}`}>{call.side > 0 ? "▲ Long" : "▼ Short"} {SYMBOLS[call.asset]}</span>
-            <span className="ml-auto text-right leading-tight"><span className="text-xs text-ink2">Entry</span><br /><b>{px(call.entry)}</b></span>
+            <span className="ml-auto text-right leading-tight"><span className="text-xs text-mute">Entry</span><br /><b>{px(call.entry)}</b></span>
           </div>
           <div className={`mt-1 flex items-center gap-3 ${tone(pnl)}`}>
             <PriceLine asset={call.asset} entry={call.entry} className="h-9 min-w-0 flex-1 lg:h-20" />
@@ -53,18 +53,18 @@ export default function Ticket({ game }: { game: Game }) {
               const m = recentPpm(a);
               return (
                 <button key={a} role="radio" aria-checked={asset === a} onClick={(e) => { setAsset(a); e.currentTarget.blur(); }}
-                  className={`flex min-h-11 items-center justify-center gap-1.5 rounded-[3px] border-2 px-1 ${asset === a ? "border-ink bg-paper2" : "border-transparent bg-paper2/50 hover:border-ink/40"}`}>
+                  className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl border-2 px-1 ${asset === a ? "border-jacket bg-pit" : "border-transparent bg-pit/50 hover:border-rail"}`}>
                   <AssetMark asset={a} size={20} />
                   <span className="text-left leading-tight"><b>{SYMBOLS[a]}</b><br /><span className={`text-xs ${tone(m)}`}>{arrow(m)}{signed(m / 1e4, 3)}</span></span>
                 </button>
               );
             })}
           </div>
-          <div className="text-ink2 max-lg:hidden"><PriceLine asset={asset} className="mt-2 h-16 w-full" /></div>
+          <div className="text-mute max-lg:hidden"><PriceLine asset={asset} className="mt-2 h-16 w-full" /></div>
           <div className="mt-1.5 grid grid-cols-2 gap-1.5">
             {[-1, 1].map((side) => (
               <button key={side} disabled={!canControl || !!busy} onClick={(e) => { e.currentTarget.blur(); void callMarket(asset, side); }}
-                className={`btn min-h-12 text-paper ${side > 0 ? "bg-upink hover:bg-[#0d6a45]" : "bg-downink hover:bg-[#b32a1a]"}`}>
+                className={`btn min-h-12 ${side > 0 ? "btn-lime" : "btn-pink"}`}>
                 <span className="display text-2xl">{side > 0 ? "▲ Long" : "▼ Short"}</span>
                 <kbd className="text-xs font-normal max-lg:hidden">{side > 0 ? "E" : "Q"}</kbd>
               </button>
@@ -72,9 +72,9 @@ export default function Ticket({ game }: { game: Game }) {
           </div>
         </>
       )}
-      <div className="rule mt-2.5 pt-2.5">
+      <div className="mt-2.5 border-t border-rail pt-2.5">
         <GripGauge aim={p.aim} boost={p.boost} grip={p.grip} />
-        <p className="mt-2 text-xs text-ink2 max-lg:hidden">
+        <p className="mt-2 text-xs text-mute max-lg:hidden">
           {p.capsule === null ? "Nothing under the claw yet. Put it over a capsule." : open ? "Every 0.001% your way adds 0.3 points of grip, up to 15." : "Right on your call, the claw grips harder. Wrong, it weakens."}
         </p>
       </div>

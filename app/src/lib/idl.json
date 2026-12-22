@@ -2090,6 +2090,13 @@
         {
           "name": "dark",
           "writable": true
+        },
+        {
+          "name": "instructions",
+          "docs": [
+            "Instructions sysvar: proves the VRF program is the caller"
+          ],
+          "address": "Sysvar1nstructions1111111111111111111111111"
         }
       ],
       "args": [

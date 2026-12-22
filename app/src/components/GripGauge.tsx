@@ -1,7 +1,7 @@
 import { arrow, signed, tone } from "@/lib/format";
 import { BPS, GRIP_CEIL_BPS, GRIP_FLOOR_BPS } from "@/lib/math";
 
-/** Aim plus market equals grip. With `roll`, the same bar shows why the drop held or slipped. Lives on paper. */
+/** Aim plus market equals grip. With `roll`, the same bar shows why the drop held or slipped. */
 export default function GripGauge({ aim, boost, grip, roll }: { aim: number; boost: number; grip: number; roll?: number }) {
   const pc = (v: number) => `${(v / BPS) * 100}%`;
   const over = grip > 0;
@@ -10,17 +10,17 @@ export default function GripGauge({ aim, boost, grip, roll }: { aim: number; boo
     <div>
       <div className="flex items-end justify-between gap-2 leading-none">
         <Part label="Aim" value={over ? `${(aim / 100).toFixed(0)}%` : "0%"} />
-        <span className="pb-0.5 text-ink2">+</span>
+        <span className="pb-0.5 text-mute">+</span>
         <Part label="Market" value={<span className={tone(boost)}><span aria-hidden className="text-[10px]">{arrow(boost)}</span> {signed(boost / 100, 1)}</span>} />
-        <span className="pb-0.5 text-ink2">=</span>
+        <span className="pb-0.5 text-mute">=</span>
         <Part label="Grip" value={over ? `${(grip / 100).toFixed(1)}%` : "0%"} big />
       </div>
-      <div className="relative mt-1.5 h-4 overflow-visible rounded-[2px] bg-paper2" role="meter" aria-label="Grip chance" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(grip / 100)}>
-        <div className="absolute inset-y-0 left-0 bg-ink transition-[width] duration-150" style={{ width: pc(solid) }} />
+      <div className="relative mt-1.5 h-4 overflow-visible rounded-full bg-pit ring-2 ring-ink" role="meter" aria-label="Grip chance" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(grip / 100)}>
+        <div className="absolute inset-y-0 left-0 rounded-l-full bg-jacket transition-[width] duration-150" style={{ width: pc(solid) }} />
         {over && boost !== 0 && <div className={`absolute inset-y-0 transition-all duration-150 ${boost > 0 ? "hatch-up" : "hatch-down"}`} style={{ left: pc(Math.min(aim, grip)), width: pc(Math.abs(grip - aim)) }} />}
-        {[GRIP_FLOOR_BPS, GRIP_CEIL_BPS].map((v) => <i key={v} aria-hidden className="absolute -bottom-1 h-1 w-px bg-ink" style={{ left: pc(v) }} />)}
+        {[GRIP_FLOOR_BPS, GRIP_CEIL_BPS].map((v) => <i key={v} aria-hidden className="absolute -bottom-1 h-1 w-px bg-chalk" style={{ left: pc(v) }} />)}
         {roll !== undefined && (
-          <div className="absolute -inset-y-1.5 w-[3px] -translate-x-1/2 bg-ink ring-2 ring-paper" style={{ left: pc(roll) }}>
+          <div className="absolute -inset-y-1.5 w-[3px] -translate-x-1/2 bg-chalk ring-2 ring-ink" style={{ left: pc(roll) }}>
             <span className="absolute top-full left-1/2 mt-0.5 -translate-x-1/2 text-xs font-bold whitespace-nowrap">roll {(roll / 100).toFixed(1)}</span>
           </div>
         )}
@@ -30,5 +30,5 @@ export default function GripGauge({ aim, boost, grip, roll }: { aim: number; boo
 }
 
 const Part = ({ label, value, big }: { label: string; value: React.ReactNode; big?: boolean }) => (
-  <div><p className="text-xs text-ink2">{label}</p><p className={`display mt-1 ${big ? "text-3xl" : "text-2xl"}`}>{value}</p></div>
+  <div><p className="text-xs text-mute">{label}</p><p className={`display mt-1 ${big ? "text-3xl" : "text-2xl"}`}>{value}</p></div>
 );

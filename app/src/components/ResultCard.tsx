@@ -15,32 +15,37 @@ export default function ResultCard({ game, result }: { game: Game; result: Outco
   const tx = game.proof.find((p) => p.label.startsWith("Drop claw"));
   const aim = game.range ? gripBps(L.alignErrBps, game.range.max, game.range.min) : L.gripBps - L.boostBps;
   return (
-    <section aria-label="Result" aria-live="polite" className="paper px-4 pt-4 pb-4">
-      <div className="flex items-center justify-between gap-3">
-        <span className={`stamp stamp-in text-4xl ${held ? "up" : "down"}`}>{STAMP[L.outcome]}</span>
+    <>
+    {held && <div className="coin-rain" aria-hidden>{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ left: `${(i * 7.3 + 2) % 100}%`, animationDelay: `${(i % 7) * 0.2}s` }} />)}</div>}
+    <section aria-label="Result" aria-live="polite" className="panel relative px-4 pt-4 pb-4">
+      <div className="flex items-center flex-wrap justify-between gap-x-2 gap-y-1">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={held ? "/art/mascot_win.webp" : "/art/mascot_sad.webp"} alt="" className="stamp-in -my-2 w-18 shrink-0 drop-shadow-[0_8px_10px_rgba(0,0,0,.6)] lg:w-28" />
+        <span className={`stamp stamp-in text-3xl ${held ? "up" : "down"}`}>{STAMP[L.outcome]}</span>
         {call.asset > 0 && (
-          <span className="text-right text-xs leading-tight text-ink2">
+          <span className="text-right text-xs leading-tight text-mute">
             {call.side > 0 ? "▲ Long" : "▼ Short"} {SYMBOLS[call.asset]}<br /><b className={`text-base ${tone(pnl)}`}>{signed(pnl / 1e4, 3)}%</b>
           </span>
         )}
       </div>
       {held ? (
         <p className="mt-3 flex items-center gap-2 text-base font-bold">
-          <AssetMark asset={L.mintIdx} size={28} />
-          <span className="leading-tight">{amountOf(L.mintIdx, L.amount)}<br /><span className="font-normal text-ink2">{usd(L.usd)} at the grab{L.kind === SEALED ? ", from a sealed capsule" : ""}</span></span>
+          <AssetMark asset={L.mintIdx} size={52} />
+          <span className="leading-tight">{amountOf(L.mintIdx, L.amount)}<br /><span className="font-normal text-mute">{usd(L.usd)} at the grab{L.kind === SEALED ? ", from a sealed capsule" : ""}</span></span>
         </p>
       ) : (
         <p className="mt-3">{L.outcome === SLIP ? "The claw touched it but lost the grip. The capsule slid closer to the chute, so line it up again." : "The claw closed on air. Line the ring up with a capsule before you drop."}</p>
       )}
       {L.outcome !== MISS && (
-        <div className="rule mt-3 pt-3 pb-5">
+        <div className="mt-3 border-t border-rail pt-3 pb-5">
           <GripGauge aim={aim} boost={L.boostBps} grip={L.gripBps} roll={L.rollBps} />
         </div>
       )}
-      <p className="rule mt-3 pt-2 text-xs text-ink2">
+      <p className="mt-3 border-t border-rail pt-2 text-xs text-mute">
         {L.outcome !== MISS && `Rolled ${(L.rollBps / 100).toFixed(1)}, needed under ${(L.gripBps / 100).toFixed(1)}. The roll is verifiable randomness, not ours. `}
-        {tx && <a className="font-bold text-ink underline" href={explorerTx(tx.sig, true)} target="_blank" rel="noreferrer">See the drop on Explorer</a>}
+        {tx && <a className="font-bold underline" href={explorerTx(tx.sig, true)} target="_blank" rel="noreferrer">See the drop on Explorer</a>}
       </p>
     </section>
+    </>
   );
 }

@@ -34,7 +34,7 @@ export default function Portfolio({ game }: { game: Game }) {
       <header className="flex items-end justify-between px-3 pt-3 pb-2">
         <div>
           <h2 className="text-mute">Portfolio</h2>
-          <p className="display text-4xl">{usd(total)}</p>
+          <p className="display mt-1.5 text-3xl">{usd(total)}</p>
         </div>
         {player.delegated && (
           <p className="text-right text-xs text-mute">Against {spent} {spent === 1 ? "credit" : "credits"} played<br />
@@ -46,34 +46,34 @@ export default function Portfolio({ game }: { game: Game }) {
         <ul className="border-t border-rail">
           {held.map((a) => (
             <li key={a} className="flex min-h-13 items-center gap-2.5 border-b border-rail px-3">
-              <AssetMark asset={a} size={26} />
+              <AssetMark asset={a} size={38} />
               <span className="flex-1 leading-tight"><b>{MINT_KEYS[a]}</b><br /><span className="text-xs text-mute">{units(a, pending[a])}</span></span>
               <span key={String(quotes[a]?.price)} className={`rounded-sm px-1 font-bold ${quotes[a]?.move ? (quotes[a].move > 0 ? "tick-up" : "tick-down") : ""}`}>{usd(value(a, pending[a]), 3)}</span>
-              {player.delegated && <button className="btn btn-line px-3" aria-expanded={src === a} onClick={() => setFrom(src === a ? null : a)}>Trade</button>}
+              {player.delegated && <button className="btn px-3" aria-expanded={src === a} onClick={() => setFrom(src === a ? null : a)}>Trade</button>}
             </li>
           ))}
         </ul>
       ) : <p className="border-t border-rail px-3 py-3 text-mute">Nothing held yet. A capsule you win lands here as a live position.</p>}
 
       {src !== null && (
-        <form className="space-y-2 border-b border-rail bg-steel2 px-3 py-3" onSubmit={(e) => { e.preventDefault(); void game.trade(src, dst, amount); }}>
+        <form className="space-y-2 border-b border-rail bg-pit/50 px-3 py-3" onSubmit={(e) => { e.preventDefault(); void game.trade(src, dst, amount); }}>
           <div className="flex items-center gap-2">
             <span className="flex-1">Sell {MINT_KEYS[src]} for</span>
-            <select aria-label="Buy asset" value={dst} onChange={(e) => setTo(Number(e.target.value))} className="min-h-11 rounded-[4px] border border-rail bg-steel px-2 font-bold">
+            <select aria-label="Buy asset" value={dst} onChange={(e) => setTo(Number(e.target.value))} className="min-h-11 rounded-xl border-2 border-rail bg-pit px-2 font-bold">
               {ASSETS.filter((a) => a !== src).map((a) => <option key={a} value={a}>{MINT_KEYS[a]}</option>)}
             </select>
           </div>
           <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Amount to sell">
-            {[25, 50, 100].map((k) => <button type="button" key={k} role="radio" aria-checked={part === k} onClick={() => setPart(k)} className={`btn btn-line ${part === k ? "!border-jacket" : ""}`}>{k}%</button>)}
+            {[25, 50, 100].map((k) => <button type="button" key={k} role="radio" aria-checked={part === k} onClick={() => setPart(k)} className={`btn`}>{k}%</button>)}
           </div>
-          <button className="btn btn-go w-full" disabled={!!busy || out === 0n || !player.actor}>{busy ?? `Get ${amountOf(dst, out)}`}</button>
+          <button className="btn btn-go w-full text-lg" disabled={!!busy || out === 0n || !player.actor}>{busy ?? `Get ${amountOf(dst, out)}`}</button>
           <p className="text-xs text-mute">Oracle price less 0.5% spread. Fills only within 1% of this quote.</p>
         </form>
       )}
 
       {player.delegated && (
         <div className="p-3">
-          <button className="btn btn-line w-full" disabled={!!busy || playing || !held.length} onClick={() => void game.cashOut()}>{busy ?? "Cash out to my wallet"}</button>
+          <button className="btn w-full" disabled={!!busy || playing || !held.length} onClick={() => void game.cashOut()}>{busy ?? "Cash out to my wallet"}</button>
           {(playing || !held.length) && <p className="mt-1.5 text-center text-xs text-mute">{held.length ? "Finish your turn first." : "Opens once you hold a prize. Unused credits stay in your account."}</p>}
         </div>
       )}

@@ -15,7 +15,8 @@ export default function Leaderboard({ cab, me, now }: { cab: Cabinet | null; me:
           <tbody>
             {rows.map((r, i) => (
               <tr key={r.player} className={`border-t border-rail ${r.player === me ? "text-jacket" : ""}`}>
-                <td className="display w-7 py-2 text-xl text-brass">{i + 1}</td>
+                <td className="display w-7 py-2 text-xl text-brass">{/* eslint-disable-next-line @next/next/no-img-element */}
+                  {i ? i + 1 : <img src="/art/trophy.webp" alt="1" className="h-6 w-auto" />}</td>
                 <td><b>{name(r.player)}</b> <span className="text-xs text-mute">{r.wins} {r.wins === 1 ? "win" : "wins"}</span></td>
                 <td className="text-right">{r.bestPpm ? `${signed(r.bestPpm / 1e4, 3)}%` : "none"}</td>
                 <td className="text-right font-bold">{usd(r.wonUsd)}</td>

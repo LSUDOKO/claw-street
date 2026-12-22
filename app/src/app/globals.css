@@ -1,106 +1,152 @@
 @import "tailwindcss";
 
-/* A trading floor at night: petrol steel, brass rails, one jacket-yellow action colour, and a paper order ticket. */
+/* Night-carnival arcade: plum glass panels, polished gold rims, hot magenta and slime lime. */
 @theme inline {
-  --font-display: var(--font-big), "Arial Narrow", sans-serif;
-  --font-body: var(--font-archivo), system-ui, sans-serif;
+  --font-display: var(--font-lucky), var(--font-nunito), sans-serif;
+  --font-body: var(--font-nunito), ui-rounded, system-ui, sans-serif;
 }
 @theme {
-  --color-pit: #0a1719;
-  --color-steel: #11262a;
-  --color-steel2: #1a353a;
-  --color-rail: #2c4a50;
-  --color-chalk: #e8f0eb;
-  --color-mute: #a3bab8;
-  --color-brass: #d9a648;
-  --color-jacket: #ffd23f;
-  --color-paper: #ecdcae;
-  --color-paper2: #dcc88f;
-  --color-ink: #1b2320;
-  --color-ink2: #4c5144;
-  --color-up: #43d69b;
-  --color-down: #ff8370;
-  --color-upink: #0b5638;
-  --color-downink: #992012;
-  --color-sol: #b8a4ff;
-  --color-btc: #ff9a2e;
-  --color-eth: #e3ebf2;
+  --color-pit: #14041f;
+  --color-steel: #2c0a50;
+  --color-steel2: #45157a;
+  --color-rail: #7443b0;
+  --color-chalk: #ffffff;
+  --color-mute: #dac8f3;
+  --color-brass: #ffcf3a;
+  --color-jacket: #ffcf3a;
+  --color-ink: #1a0630;
+  --color-up: #a6ff2e;
+  --color-down: #ff9cc4;
+  --color-magenta: #ff2fb2;
 }
 
 html, body { height: 100%; }
 body {
   background: var(--color-pit); color: var(--color-chalk);
-  font-family: var(--font-body); font-size: 14px; line-height: 1.4;
-  font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased;
+  font-family: var(--font-body); font-size: 14px; font-weight: 600; line-height: 1.4;
+  font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
 }
+b { font-weight: 800; }
 ::selection { background: var(--color-jacket); color: var(--color-ink); }
-:focus-visible { outline: 2px solid var(--color-jacket); outline-offset: 2px; }
-.paper :focus-visible { outline-color: var(--color-ink); }
+:focus-visible { outline: 3px solid #3df5ff; outline-offset: 2px; }
 button { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
 
-.display { font-family: var(--font-display); font-weight: 800; line-height: 0.92; letter-spacing: 0.002em; }
-.tight { font-stretch: 82%; }
+@layer components {
+.scene { background: linear-gradient(180deg, rgba(18, 4, 31, 0.1), rgba(18, 4, 31, 0.5) 55%, rgba(18, 4, 31, 0.92)), url("/art/bg_tall.webp") center top / cover no-repeat, var(--color-pit); }
+@media (min-width: 1024px) { .scene { background-image: linear-gradient(180deg, rgba(18, 4, 31, 0.15), rgba(18, 4, 31, 0.45) 60%, rgba(18, 4, 31, 0.88)), url("/art/bg_wide.webp"); } }
+
+.display { font-family: var(--font-display); font-weight: 400; line-height: 1; letter-spacing: 0.02em; }
+.title-stroke { color: var(--color-jacket); -webkit-text-stroke: 4px var(--color-ink); paint-order: stroke fill; text-shadow: 0 3px 0 var(--color-ink), 0 0 18px rgba(255, 47, 178, 0.5); }
 .up { color: var(--color-up); }
 .down { color: var(--color-down); }
 .flat { color: var(--color-mute); }
-.paper .up { color: var(--color-upink); }
-.paper .down { color: var(--color-downink); }
-.paper .flat { color: var(--color-ink2); }
 
-.panel { background: var(--color-steel); border: 1px solid var(--color-rail); border-radius: 4px; }
+/* Glossy gold-rimmed panel */
+.panel {
+  border-radius: 18px; border: 2.5px solid var(--color-brass);
+  background: linear-gradient(180deg, rgba(74, 22, 122, 0.95), rgba(32, 8, 58, 0.97));
+  box-shadow: 0 0 0 2.5px var(--color-ink), inset 0 2px 0 rgba(255, 255, 255, 0.22), inset 0 -6px 14px rgba(0, 0, 0, 0.3), 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+.pill {
+  display: inline-flex; align-items: center; gap: 0.35rem; min-height: 32px; border-radius: 99px; padding: 0 0.75rem 0 0.25rem;
+  background: linear-gradient(180deg, #3d0f68, #1d0636); border: 2px solid var(--color-brass);
+  box-shadow: 0 0 0 2px var(--color-ink), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
 
+/* Chunky arcade buttons */
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px;
-  border-radius: 4px; font-weight: 700; white-space: nowrap; transition: transform 80ms, background-color 120ms;
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; margin-bottom: 4px;
+  border-radius: 14px; border: 2.5px solid var(--color-ink); font-weight: 800; white-space: nowrap; user-select: none;
+  background: linear-gradient(180deg, #8a4df0, #5b21c4 45%, #3b1084); color: #fff; box-shadow: 0 4px 0 #24074f, 0 4px 0 2px var(--color-ink);
+  transition: transform 80ms, box-shadow 80ms, filter 120ms;
 }
-.btn:active:not(:disabled) { transform: translateY(1px); }
-.btn:disabled { opacity: 0.5; }
-.btn-go { background: var(--color-jacket); color: var(--color-ink); }
-.btn-go:hover:not(:disabled) { background: #ffdf74; }
-.btn-line { border: 1px solid var(--color-rail); background: var(--color-steel2); color: var(--color-chalk); }
-.btn-line:hover:not(:disabled) { border-color: var(--color-mute); }
-.btn-ink { background: var(--color-ink); color: var(--color-paper); }
+.btn::after { content: ""; position: absolute; inset: 3px 7px auto; height: 36%; border-radius: 9px 9px 20px 20px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0)); pointer-events: none; }
+.btn:hover:not(:disabled) { filter: brightness(1.08); }
+.btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #24074f, 0 1px 0 2px var(--color-ink); }
+.btn:disabled { filter: saturate(0.45) brightness(0.8); }
+.btn-go, .btn[aria-checked="true"], .btn[aria-pressed="true"] { background: linear-gradient(180deg, #fff3a0, var(--color-jacket) 35%, #f5a21c); color: var(--color-ink); box-shadow: 0 4px 0 #b9770e, 0 4px 0 2px var(--color-ink); }
+.btn-go { padding-top: 5px; font-family: var(--font-display); font-weight: 400; letter-spacing: 0.03em; }
+.btn-go:active:not(:disabled) { box-shadow: 0 1px 0 #b9770e, 0 1px 0 2px var(--color-ink); }
+.btn-lime { background: linear-gradient(180deg, #e9ffb0, var(--color-up) 38%, #6fcc1a); color: var(--color-ink); box-shadow: 0 4px 0 #2f6c06, 0 4px 0 2px var(--color-ink); }
+.btn-pink { background: linear-gradient(180deg, #ffb3e4, #ff5cc4 38%, #e8309f); color: var(--color-ink); box-shadow: 0 4px 0 #6e0a4d, 0 4px 0 2px var(--color-ink); }
+.btn-drop {
+  position: relative; border-radius: 50%; color: #fff; -webkit-text-stroke: 4px var(--color-ink); paint-order: stroke fill;
+  background: radial-gradient(circle at 50% 28%, #ff8a9e, #ff1f4b 45%, #a3001f);
+  box-shadow: 0 6px 0 #5c0012, 0 6px 0 3px var(--color-ink), 0 2px 0 8px var(--color-brass), 0 2px 0 10px var(--color-ink), 0 0 34px rgba(255, 31, 75, 0.55);
+}
+.btn-drop::after { content: ""; position: absolute; inset: 7% 18% auto; height: 32%; border-radius: 50%; background: linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0)); }
+.btn-drop:active:not(:disabled) { transform: translateY(4px); }
+.btn-drop:disabled { filter: saturate(0.35) brightness(0.65); }
 
-/* The order ticket: manila card, perforated along the top, printed rules. */
-.paper {
-  background: var(--color-paper); color: var(--color-ink); position: relative; border-radius: 2px;
-  -webkit-mask: radial-gradient(circle 4px at 8px 0, #0000 98%, #000) 0 0 / 16px 100% repeat-x;
-  mask: radial-gradient(circle 4px at 8px 0, #0000 98%, #000) 0 0 / 16px 100% repeat-x;
+/* Cabinet: polished gold frame with chasing bulbs */
+.cabinet {
+  position: relative; padding: 11px; border-radius: 26px;
+  background: linear-gradient(135deg, #fff0a8, #ffcf3a 22%, #c97f0f 48%, #ffd95e 70%, #b06c0a);
+  box-shadow: 0 0 0 3px var(--color-ink), inset 0 2px 0 rgba(255, 255, 255, 0.7), 0 14px 34px rgba(0, 0, 0, 0.6), 0 0 44px rgba(255, 47, 178, 0.3);
 }
-.rule { border-top: 1px solid color-mix(in srgb, var(--color-ink) 28%, transparent); }
-.stamp {
-  font-family: var(--font-display); font-weight: 900; line-height: 1; text-transform: uppercase; display: inline-block;
-  border: 3px solid currentColor; border-radius: 4px; padding: 3px 9px 4px; transform: rotate(-5deg);
-}
-.stamp-in { animation: stamp 260ms cubic-bezier(0.2, 1.4, 0.4, 1) both; }
-@keyframes stamp { from { transform: rotate(-9deg) scale(1.9); opacity: 0; } }
+.cabinet-inner { border-radius: 17px; border: 3px solid var(--color-ink); overflow: hidden; background: radial-gradient(ellipse at 50% 30%, #4a167a, var(--color-pit) 78%); }
+.bulbs i { position: absolute; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #fffbe0; box-shadow: 0 0 7px 2px #ffe98a; animation: bulb 1.2s steps(2) infinite; pointer-events: none; }
+.bulbs i:nth-child(odd) { animation-delay: 0.6s; }
+@keyframes bulb { to { opacity: 0.3; } }
+@media (max-width: 1023px) { .cabinet { padding: 8px; border-radius: 20px; } .cabinet-inner { border-radius: 13px; } }
+
+.slime-bar { border-radius: 12px; border: 2.5px solid var(--color-ink); color: var(--color-ink); background: linear-gradient(180deg, #d8ff7a, var(--color-up) 45%, #7bd61d); box-shadow: 0 3px 0 #2f6c06, 0 0 18px rgba(166, 255, 46, 0.35); }
+
+.stamp { font-family: var(--font-display); line-height: 1; text-transform: uppercase; display: inline-block; border: 3px solid currentColor; border-radius: 10px; padding: 5px 10px 2px; transform: rotate(-4deg); background: var(--color-pit); }
+.stamp-in { animation: pop 380ms cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+@keyframes pop { from { transform: scale(0.4); opacity: 0; } }
 
 /* Market segment of the grip gauge is hatched, so it reads apart from aim without colour. */
-.hatch-up { background: repeating-linear-gradient(135deg, var(--color-upink) 0 4px, #2f8f66 4px 7px); }
-.hatch-down { background: repeating-linear-gradient(45deg, var(--color-downink) 0 4px, #cf5a45 4px 7px); }
+.hatch-up { background: repeating-linear-gradient(135deg, var(--color-up) 0 4px, #4d8f0c 4px 7px); }
+.hatch-down { background: repeating-linear-gradient(45deg, var(--color-magenta) 0 4px, #7d0f55 4px 7px); }
 
-/* Value chips floating over the capsules */
+/* Value tags floating over the prizes */
 .chip {
-  position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 5px; padding: 1px 6px 2px; border-radius: 3px;
-  background: rgba(8, 20, 22, 0.86); color: var(--color-chalk); font-size: 12px; font-weight: 700; white-space: nowrap; will-change: transform;
+  position: absolute; left: 0; top: 0; display: flex; align-items: center; padding: 1px 8px; border-radius: 99px; will-change: transform;
+  background: linear-gradient(180deg, #fff3a0, var(--color-jacket)); color: var(--color-ink); border: 2px solid var(--color-ink); font-size: 12px; font-weight: 900; line-height: 1.35; white-space: nowrap;
 }
-.chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
-.chip.sealed::before { border-radius: 1px; }
-@media (max-width: 639px) { .chip { font-size: 11px; padding: 0 4px 1px; gap: 3px; } .chip::before { width: 6px; height: 6px; } }
-.chip.aimed { background: var(--color-jacket); color: var(--color-ink); }
-.chip.aimed::before { background: var(--color-ink); }
+.chip.sealed { background: linear-gradient(180deg, #e3ff9f, var(--color-up)); }
+.chip.aimed { background: #fff; box-shadow: 0 0 0 2px var(--color-magenta), 0 0 14px var(--color-magenta); }
+.chute-tag { position: absolute; left: 0; top: 0; font-family: var(--font-display); font-size: 14px; color: var(--color-up); white-space: nowrap; -webkit-text-stroke: 3px var(--color-ink); paint-order: stroke fill; }
+@media (max-width: 639px) { .chip { font-size: 11px; padding: 0 5px; border-width: 1.5px; } }
 
 .toast { animation: rise 200ms ease-out both; }
 @keyframes rise { from { transform: translateY(8px); opacity: 0; } }
 .tick-up { animation: tick-up 500ms ease-out; }
 .tick-down { animation: tick-down 500ms ease-out; }
-@keyframes tick-up { from { background: color-mix(in srgb, var(--color-up) 30%, transparent); } }
-@keyframes tick-down { from { background: color-mix(in srgb, var(--color-down) 30%, transparent); } }
+@keyframes tick-up { from { background: color-mix(in srgb, var(--color-up) 35%, transparent); } }
+@keyframes tick-down { from { background: color-mix(in srgb, var(--color-down) 35%, transparent); } }
 .scroll { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--color-rail) transparent; }
-dialog::backdrop { background: rgba(4, 12, 13, 0.72); }
+dialog::backdrop { background: rgba(10, 2, 20, 0.75); }
+
+/* Crew motion: squash and stretch on a shared ground line */
+.contact { position: absolute; left: 12%; right: 12%; bottom: -5px; height: 14px; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.6), transparent 70%); }
+.float { animation: float 3.2s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-7px); } }
+.hop { animation: hop 3.6s cubic-bezier(0.3, 0, 0.3, 1) infinite; transform-origin: 50% 100%; }
+@keyframes hop {
+  0%, 62%, 100% { transform: none; }
+  30% { transform: scale(1.025, 0.975); }
+  68% { transform: scale(1.08, 0.9); }
+  78% { transform: translateY(-14%) scale(0.95, 1.06); }
+  88% { transform: scale(1.07, 0.93); }
+  94% { transform: scale(0.98, 1.02); }
+}
+.squish { animation: squish 1.7s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes squish { 35% { transform: scale(1.1, 0.88); } 60% { transform: translateY(-9%) scale(0.94, 1.08); } 80% { transform: scale(1.04, 0.96); } }
+.hover-bat { animation: hoverbat 2.4s ease-in-out infinite; }
+@keyframes hoverbat { 0%, 100% { transform: rotate(-3deg); } 50% { transform: translateY(-12%) rotate(3deg); } }
+.rays { border-radius: 50%; background: repeating-conic-gradient(rgba(255, 207, 58, 0.28) 0 10deg, transparent 10deg 20deg); mask: radial-gradient(#000 30%, transparent 70%); animation: spin 14s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.coin-rain { position: fixed; inset: 0; z-index: 40; overflow: hidden; pointer-events: none; }
+.coin-rain i { position: absolute; top: -40px; width: 26px; height: 28px; background: url("/art/token.webp") center / contain no-repeat; animation: rain 1.8s linear 2 both; }
+@keyframes rain { to { transform: translateY(112vh) rotate(540deg); } }
+
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  .coin-rain { display: none; }
 }

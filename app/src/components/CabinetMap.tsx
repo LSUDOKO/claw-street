@@ -18,7 +18,7 @@ export default function CabinetMap({ cabinet, claw }: { cabinet: Cabinet | null;
         const sealed = c.kind === SEALED, q = quotes[c.mintIdx];
         return (
           <g key={c.id}>
-            <circle cx={c.x} cy={y(c.z)} r={c.radius} fill={sealed ? "#0b0d0d" : ASSET_COLORS[c.mintIdx]} stroke={sealed ? "var(--color-brass)" : "none"} strokeWidth="6" />
+            <circle cx={c.x} cy={y(c.z)} r={c.radius} fill={sealed ? "#3a0f63" : ASSET_COLORS[c.mintIdx]} stroke={sealed ? "var(--color-brass)" : "none"} strokeWidth="6" />
             <text x={c.x} y={y(c.z) - c.radius - 8} textAnchor="middle" fontSize="30" fontWeight="700" fill="var(--color-chalk)">{sealed ? "Sealed" : q ? usd(unitsToUsd(c.mintIdx, c.amount, q.price)) : ""}</text>
           </g>
         );

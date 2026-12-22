@@ -1,1 +1,1 @@
-{ "name": "Claw Street", "short_name": "Claw Street", "start_url": "/", "display": "standalone", "background_color": "#0a1719", "theme_color": "#0a1719", "icons": [{ "src": "/icon.png", "sizes": "512x512", "type": "image/png" }] }
+{ "name": "Claw Street", "short_name": "Claw Street", "start_url": "/", "display": "standalone", "background_color": "#14041f", "theme_color": "#14041f", "icons": [{ "src": "/icon.png", "sizes": "512x512", "type": "image/png" }] }

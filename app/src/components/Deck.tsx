@@ -25,16 +25,16 @@ export default function Deck({ game }: { game: Game }) {
   const secs = Math.ceil(turnLeft);
   const status = stage === "resolving" ? "Rolling" : stage === "turn" ? "Your turn" : live ? "Someone is playing" : "Claw is free";
   return (
-    <section aria-label="Claw controls" className="panel flex items-center justify-between gap-3 px-3 py-2 xl:gap-6 xl:px-6">
+    <section aria-label="Claw controls" className="panel flex items-center justify-between gap-3 px-2 py-1.5 sm:px-3 xl:gap-6 xl:px-6">
       <Joystick vec={vec} disabled={!canControl} />
       <div className="min-w-0 flex-1 text-center">
-        <p className="text-mute">{status}</p>
-        <p className={`display text-6xl ${stage === "turn" && secs <= 6 ? "text-down" : ""}`} role="timer">{live && stage !== "resolving" ? secs : "–"}</p>
-        <div className="mx-auto mt-1 h-1.5 max-w-60 rounded-full bg-pit"><div className="h-full rounded-full bg-brass" style={{ width: `${live ? Math.min(100, (turnLeft / TURN) * 100) : 0}%` }} /></div>
+        <p className={stage === "turn" ? "display text-base whitespace-nowrap text-up lg:text-lg" : "text-mute"}>{status}</p>
+        <p className={`display mt-1 text-5xl lg:text-6xl ${stage === "turn" && secs <= 6 ? "text-down" : stage === "turn" ? "text-jacket" : "opacity-45"}`} role="timer">{stage === "resolving" ? "…" : live ? secs : TURN}</p>
+        <div className="mx-auto mt-1 h-2.5 max-w-60 rounded-full border border-ink bg-pit"><div className="h-full rounded-full bg-brass" style={{ width: `${live ? Math.min(100, (turnLeft / TURN) * 100) : 0}%` }} /></div>
         <p className="mt-1.5 text-xs text-mute max-lg:hidden">{latency ? `Moves confirm in ${latency} ms, no fees` : "Arrow keys or WASD to steer, Space to drop"}</p>
       </div>
       <button disabled={!canControl} onClick={() => void drop()}
-        className="display grid size-28 shrink-0 place-items-center rounded-full border-4 border-brass bg-jacket text-3xl text-ink shadow-[inset_0_-8px_0_rgba(0,0,0,.18)] active:shadow-none disabled:border-rail disabled:bg-steel2 disabled:text-mute disabled:shadow-none">
+className="btn-drop display m-3 grid size-26 shrink-0 place-items-center text-3xl">
         Drop
       </button>
     </section>
