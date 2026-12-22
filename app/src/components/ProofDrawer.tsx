@@ -13,7 +13,7 @@ export default function ProofDrawer({ game }: { game: Game }) {
   useEffect(() => {
     // Ask the rollup for the sealed prize account with no credentials. It should refuse.
     erPublic.getAccountInfo(darkPda)
-      .then((a) => setSealed(a ? "Warning: the sealed prize account is readable right now." : "Checked just now: the rollup refuses to show what is inside the sealed capsules, to us or anyone."))
+      .then((a) => setSealed(a ? "Warning: the sealed prize account is readable right now." : "Checked just now: the rollup refused a public request to read the sealed prizes."))
       .catch(() => setSealed("Couldn't reach the rollup to check the sealed prizes."));
   }, [round]);
 
