@@ -2,7 +2,8 @@
 // sealing the dark pool, stocking the floor, and two funded test players.
 // Idempotent: re-running skips finished steps (state in scripts/state.devnet.<id>.json).
 //
-//   npx tsx scripts/setup_devnet.ts
+//   npx tsx scripts/setup_devnet.ts                 # floor 1
+//   CABINET_ID=3 npx tsx scripts/setup_devnet.ts    # the pit (floors 2 and 3 reuse floor 1's mints through their state file)
 import anchor from "@coral-xyz/anchor";
 import { Keypair, PublicKey, SystemProgram, LAMPORTS_PER_SOL, Transaction } from "@solana/web3.js";
 import {
@@ -17,6 +18,11 @@ import { openFloor, syncInventory } from "./lib/admin.ts";
 
 const authority = loadKeypair(process.env.AUTHORITY ?? "~/.config/solana/id.json");
 const BN = anchor.BN;
+// Rules live in each cabinet's config account. In the pit, aim gives at most 40%, so the market call (up to 15 points) decides more.
+const RULES = {
+  floor: { playPrice: new BN(1_000_000), turnSecs: 25, gripMaxBps: 8000, gripMinBps: 2500 },
+  pit: { playPrice: new BN(600_000), turnSecs: 60, gripMaxBps: 4000, gripMinBps: 1000 },
+};
 
 async function main() {
   const st = loadState();
@@ -53,10 +59,7 @@ async function main() {
     const sig = await pg.methods
       .initCabinet(CABINET_ID, {
         validator: ER_VALIDATOR,
-        playPrice: new BN(1_000_000),
-        turnSecs: 25,
-        gripMaxBps: 8000,
-        gripMinBps: 2500,
+        ...RULES[CABINET_ID === 3 ? "pit" : "floor"],
         mints: mintKeys,
       })
       .accountsPartial({ authority: authority.publicKey, config, cabinet, dark, vault, systemProgram: SystemProgram.programId })

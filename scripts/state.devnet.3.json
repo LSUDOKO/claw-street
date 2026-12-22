@@ -1,0 +1,30 @@
+{
+  "cabinetId": 3,
+  "mints": {
+    "dUSDC": "8SFWySiVtr7SpXJ4nJiekkzezySCJHwxjpM1AhiRPrft",
+    "dSOL": "74Gxcttw1a6r1LFg49aRqcZDuzd3VpXfXH5ssB5eP4sv",
+    "dBTC": "4KKkJnGmiKebGM5ucaJJrbzpwR1mjmz92dx46S7ZeNhN",
+    "dETH": "4TTEaERWb3rWWgsxXVyXBtzsbcpupMxr4CKk5v8ivhj1"
+  },
+  "programId": "8jhHEtXr1tyKVHp6LAz4ynrjQuJBSuqKqPSCTPNtZUsF",
+  "validator": "MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo",
+  "initCabinetSig": "2qrCGYZSygmsKjfpZyTWMYYzcjebEt26f78KUbdiL8zrofGyhPw5Zsu7Zj1BNYJDkMiANacraT54c3MuM2zd33Uj",
+  "config": "5waGyGEA1upkGLPAi4besHc8s4r5wPVVgXbq7EsbBAY9",
+  "cabinet": "25Zpr5AbQtaysvQMJjN94SnDUDwqF9hEF8n3TTJcKDM8",
+  "dark": "8XtdnCpoJfSwYLd1KgMtEkeaLa5A1tQuDcywYYA9sH9P",
+  "vault": "vwTuMXDjvpLSm5tNWypJJxwh8zQjae5NbN6icMVZWW8",
+  "vaultAtas": {
+    "dUSDC": "HwayVK3zp9zJCc5tMbjxj6BbhaEvHr9Ruhp1eKibBieK",
+    "dSOL": "CXnXJhf9nJgFQdDJ44E5TYYCNaXtEJYzsDa9JyEtFdkq",
+    "dBTC": "BhywJKN4Nq2HvU3NRWGereGP8p4n6YhaLS6pzyZVdrpn",
+    "dETH": "66gHa4mVYPSEVTtmofCVckEUBAaFBeoZoA9MpgeMopGv"
+  },
+  "faucet": "4LbNeXT2gbCtq178XqCpyQAS7TqrvUCAmRPEEq92Cum4",
+  "delegateCabinetSig": "3droXmc6Qx9SxvQHbynC4cTjuhjVPHRTt5HXFiiHe6Acg33CacSLSgtkgLtYWtQg98o4fg1owADZPF6abiSis6cX",
+  "darkPermission": "HAWzXcAxzi9PvW7vZrAzTKDby4nG8DLm1FCud3aPwbSa",
+  "sealSig": "5JNf65couK8aCpEX5gQj9XkGMvLgSCLhpfxxW2Lrbfc6Wqjv7CgdLqgLHZmtxzgrZkNHMrGAryQG4R5rYZJwfkjB",
+  "openFloorSig": "5aeNj1mj2gPndAbQ8StpBfN24f4vZBmr786TofoLDuifEx61oFS4ewRMqdGWxR4gs3bVP46GsJFTUVPaNUC2SoBw",
+  "players": {
+    "playerA": "7TBv3DCsAXDB7qxJk1X7Z9uc9pfdrjQPzcrpMLfF5jLc"
+  }
+}
