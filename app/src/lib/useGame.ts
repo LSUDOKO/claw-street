@@ -6,7 +6,7 @@ import {
   type AppSigner, type Cabinet, type Capsule, type LastResult, type Sent, NO_TURN, PLAY_PRICE, PROGRAM_ID, SYMBOLS, base, decodeProfile, erFor, erPublic, explain,
   ix, keypairSigner, loadGripRange, missingAtaIxs, playerPda, readWallet, send, sendBatch, short,
 } from "./chain";
-import { HELD, SLIP, TILT_MIN_PPM, movePpm, quoteTrade } from "./math";
+import { HELD, SLIP, movePpm, quoteTrade } from "./math";
 import { amountOf, arrow, signed, usd } from "./format";
 import { chainNow, market } from "./market";
 import { newSession } from "./burner";
@@ -153,22 +153,20 @@ export function useGame() {
     return () => clearInterval(t);
   }, [canControl, actor, me, log]);
 
-  // ───── Housekeeping anyone may do: end idle turns, tilt the floor, cancel a drop whose roll never came ─────
+  // ───── The rollup ticks the cabinet by itself. Step in only if a turn or a roll is stuck ─────
   useEffect(() => {
     if (!actor) return;
     let next = 0;
     const t = setInterval(async () => {
-      const c = cabRef.current, sol = market().quotes[1], at = chainNow();
+      const c = cabRef.current, at = chainNow();
       if (!c || Date.now() < next) return;
-      const taken = c.turnOwner !== NO_TURN;
       const stuck = c.pendingVrf && at > c.dropAt + 31;
-      const expired = taken && !c.pendingVrf && at > c.turnExpiresAt + 1;
-      const tiltDue = !taken && !!sol && (c.tiltRef === 0n || Math.abs(movePpm(c.tiltRef, sol.price)) >= TILT_MIN_PPM);
-      if (!stuck && !expired && !tiltDue) return;
+      const expired = c.turnOwner !== NO_TURN && !c.pendingVrf && at > c.turnExpiresAt + 8;
+      if (!stuck && !expired) return;
       next = Date.now() + 5000 + Math.random() * 2000;
       try {
         const i = stuck ? await ix.expireTurn(actor.publicKey, new PublicKey(c.turnOwner)) : await ix.heartbeat();
-        log(stuck ? "Cancel overdue drop, refund credit" : expired ? "End expired turn" : "Heartbeat: tilt the floor", await send(await erFor(actor), [i], actor), true);
+        log(stuck ? "Cancel overdue drop, refund credit" : "End expired turn", await send(await erFor(actor), [i], actor), true);
         if (stuck) { setAnim(idle()); void refresh(); }
       } catch { /* another client got there first */ }
     }, 1000);
