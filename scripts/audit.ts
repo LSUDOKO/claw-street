@@ -64,7 +64,7 @@ async function history(key: string, tag: string): Promise<Row[]> {
   return all.map((s) => have.get(s.signature)!);
 }
 
-// The account that sends the rollup's scheduled instructions. Since 22 December, 14:00 UTC, the program takes a price from nobody else.
+// The account that sends the rollup's scheduled instructions. Since 22 December, 14:00 UTC, the program takes a price only from our own schedule.
 const SCHEDULER = "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce";
 const checks = new Map<string, { n: number; bad: string[] }>();
 const check = (what: string, ok: boolean, where: string) => { const c = checks.get(what) ?? { n: 0, bad: [] }; c.n++; if (!ok) c.bad.push(where); checks.set(what, c); };
@@ -209,7 +209,7 @@ Nobody presses a button to keep the floors alive. These are the transactions the
 |---|---|---|---|---|---|
 ${clocks.map((c) => `| ${FLOORS[c.floor]} | ${c.what} | ${c.n.toLocaleString("en")} | ${iso(c.from)} | ${iso(c.to)} | ${c.gap} s |`).join("\n")}
 
-${clocks.some((c) => c.stops.length) ? `**Outages.** ${clocks.flatMap((c) => c.stops.map((x: any) => `${FLOORS[c.floor]}, ${c.what.split(",")[0].toLowerCase()}: ${iso(x.from)} UTC for ${Math.floor(x.secs / 60)} min ${x.secs % 60} s`)).join("; ")}. At 11:11 UTC all six schedules of that time stopped within three seconds of each other, most likely because the rollup was restarted. No face-off was running. At 14:05 UTC we upgraded the program and replaced the lift and face-off schedules, which paused them for less than a minute. We scheduled them again, and the app now sends the tick itself when the scheduler goes quiet.` : ""}
+${clocks.some((c) => c.stops.length) ? `**Outages.** ${clocks.flatMap((c) => c.stops.map((x: any) => `${FLOORS[c.floor]}, ${c.what.split(",")[0].toLowerCase()}: ${iso(x.from)} UTC for ${Math.floor(x.secs / 60)} min ${x.secs % 60} s`)).join("; ")}. At 11:11 UTC all six schedules of that time stopped within three seconds of each other, most likely because the rollup was restarted. No face-off was running, and we scheduled them again. At 14:05 UTC we upgraded the program and replaced the lift and face-off schedules, which paused them for less than a minute.` : ""}
 
 ## What real play looks like
 

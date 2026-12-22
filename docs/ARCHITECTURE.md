@@ -84,6 +84,8 @@ The oracle account carries a publish time in whole seconds, but its price moves 
 
 A tick from anybody else runs without a price. It can end a lift that is past its 32 seconds, void an overdue match or close an old offer, and nothing else. So a stopped scheduler costs players the trade, never the prize: a hanging lift goes to the VRF at the grip it has.
 
+One gap is left. Hydra lets anyone send the `Trigger` of a schedule that is due, so a stranger can run our tick in the moment before the scheduler does. We simulated that 5,880 times over 45 seconds on all three floors, and 66 tries passed: the schedule is open for about 11 ms of every second (`scripts/clock_window.ts`). The oracle changes about every 52 ms, so that moment usually holds the same price the scheduler reads next. Somebody very fast could still pick between two prices in some seconds. Accepting only the scheduler's own key would close the gap, but the game would then stop working if MagicBlock changed that key.
+
 ## The heartbeat
 
 `heartbeat` is permissionless and idempotent. It does two things:
@@ -105,7 +107,7 @@ A slot moves through `open`, `matched`, `live` and `done`.
 | `claim_faceoff` | anyone | Pays the plays a player is owed, only to that player |
 
 - Both the rollup clock and the price's own publish time must have passed the deadline, so a price from before it is never used.
-- Prices come only through [our own schedule](#the-clock-is-the-only-way-in), so neither player can choose the instant.
+- Prices come only through [our own schedule](#the-clock-is-the-only-way-in), so neither player can choose the instant, apart from the 11 ms described there.
 - If the scheduler stops, a running face-off is void after six more seconds and both stakes go back. On 22 December at 11:11 UTC all six schedules of that time stopped within three seconds of each other, most likely because the rollup was restarted, and stayed off for 12 to 13 minutes until we scheduled them again. No face-off was running.
 - A mark more than 6 s late voids the match and returns both stakes. The same rule frees stakes when a feed goes down.
 - An offer nobody takes comes back after two minutes, or at once with `cancel_faceoff`.
@@ -123,7 +125,7 @@ Between players the stakes only change hands. Against the house a win adds one p
 - If an oracle feed is older than 20 seconds, new lifts and trades are refused. A turn that runs out this way costs its credit. A lift already in the air gets no steps from it and ends in the VRF roll.
 - The scheduler cannot ask the VRF for randomness, so a won prize waits for somebody to send `land_lift`. The winner's page does it at once, and any other open page does it after four seconds. If nobody is there, the prize hangs until the next player arrives, and is then paid to its winner.
 - Real prices have short trends, so the odds of a lift are close to its starting grip but not equal to it. [ODDS.md](ODDS.md) has the measured table.
-- The price of a second is the one the oracle account holds when the scheduler's tick runs, one of about 19 in that second. Nobody can choose it, but it is a sample, not an average.
+- The price of a second is the one the oracle account holds when the scheduler's tick runs, one of about 19 in that second. It is a sample, not an average, and [about 11 ms of each second](#the-clock-is-the-only-way-in) are open to a stranger who runs our schedule first.
 - The address of a schedule is derived from our key and a number, and the rollup lets whoever comes first create an account there. Ours exist. If one ever disappeared, somebody else could in theory create it before we do.
 - A VRF request that never returns can be cancelled by anyone after 30 seconds. The credit is refunded.
 - The first stocking of the empty cabinet is done by the authority (`open_floor`), under the same value caps and solvency rule. After that, every prize comes from the VRF.
