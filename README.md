@@ -76,7 +76,7 @@ Real prices have small trends, so the match is close, not exact. Following the l
 Three ways to cheat a rule like this, and what stops them:
 
 - **Know the price first.** The entry price is the first one published at least two seconds after the claw closes.
-- **Wait for a better moment.** There is nothing to press. The program takes a price only from its own schedule on the rollup, once a second, and proves on chain that the schedule sent it.
+- **Wait for a better moment.** There is nothing to press. The program takes a price only from its own schedule on the rollup, once a second, and checks on chain that the schedule started it.
 - **Stall when losing.** A drop that never gets an answer is refunded, so a losing player could have tried to run out the clock. While a prize hangs, that refund is out of reach. After 32 seconds, whatever grip is left becomes the odds of one VRF roll.
 
 ## Creativity
@@ -107,7 +107,7 @@ Three ways to cheat a rule like this, and what stops them:
 
 ### Two holes we found in our own design
 
-**A player could have picked the price.** At first anyone could send `tick_lift`, in case the scheduler stopped. Then we measured the oracle account: it changes [about 19 times a second](docs/ARCHITECTURE.md#the-clock-is-the-only-way-in). Late in a lift, the usual spread inside one second is worth half the meter, so a bot that ticked at the right instants could have steered the result. Now a price counts only if the instruction before the tick is the scheduler's `Trigger` for the one schedule we created ([`clock.rs`](programs/claw-street/src/clock.rs)). A tick from anyone else moves nothing. None of the 187 lifts in the audit had a price from another sender.
+**A player could have picked the price.** At first anyone could send `tick_lift`, in case the scheduler stopped. Then we measured the oracle account: it changes [about 19 times a second](docs/ARCHITECTURE.md#the-clock-is-the-only-way-in). Late in a lift, the usual spread inside one second is worth half the meter, so a bot that ticked at the right instants could have steered the result. Now a price counts only if the instruction before the tick is the scheduler's `Trigger` for the one schedule we created ([`clock.rs`](programs/claw-street/src/clock.rs)). A plain tick from anyone else moves nothing. One small gap is left: anyone may run a schedule that is already due, and ours stays due for [about 11 ms of every second](docs/ARCHITECTURE.md#the-clock-is-the-only-way-in) before the scheduler gets to it. None of the 187 lifts in the audit had a price from another sender.
 
 **A sealed prize could have leaked.** A sealed prize is opened by the VRF callback, which checked the VRF's signature. But a *simulated* transaction can skip signature checks. Anyone could have simulated that callback with a forged signature and learned from what succeeded afterwards what a sealed capsule holds, without sending anything. Now the program also checks which program the runtime really started, and a caller cannot forge that ([the fix](https://github.com/LSUDOKO/claw-street/commit/0a1ce5a)). We kept the attack as a [test](tests/forged_callback.ts).
 
