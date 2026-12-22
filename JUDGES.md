@@ -6,7 +6,7 @@
 2. Join, call LONG or SHORT, and watch the market half of your grip move with the price.
 3. Aim at a capsule and drop. The result card shows aim, market move, roll and grip.
 4. Won something? Trade half of it, then cash out.
-5. Open the proof drawer. Every action is there with its explorer link.
+5. Open the **Proof** tab. Every action is there with its explorer link. Rollup links open Solana Explorer against the MagicBlock endpoint, so Explorer asks you to connect to an unknown RPC server first. Press **Connect** to see the transaction.
 
 ## Claim, code, check
 
