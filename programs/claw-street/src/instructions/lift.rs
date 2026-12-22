@@ -10,6 +10,7 @@
 //! The rollup scheduler sends `tick_lift` every second and settles a loss by itself. A win needs fresh
 //! randomness to refill the floor, so anyone may send `land_lift`, which asks the VRF for it.
 use super::play::{authorize, emit_turn_started, geos, request_roll};
+use crate::clock;
 use crate::constants::*;
 use crate::errors::ClawError;
 use crate::events::*;
@@ -203,7 +204,9 @@ pub fn tick_lift(ctx: Context<TickLift>) -> Result<()> {
         return Ok(());
     }
     let feed = [&a.sol_feed, &a.btc_feed, &a.eth_feed][l.asset as usize - 1];
-    let reading = market::read_feed(feed, l.asset as usize, now).ok();
+    // A tick from anyone else carries no price. It can only end a lift that has run out of time.
+    let ours = clock::is_ours(&a.instructions, &a.config.authority, &l.key());
+    let reading = if ours { market::read_feed(feed, l.asset as usize, now).ok() } else { None };
     if !l.mark(reading, now) {
         return Ok(());
     }
@@ -258,6 +261,9 @@ pub struct TickLift<'info> {
     pub btc_feed: UncheckedAccount<'info>,
     /// CHECK: ETH/USD, verified by market::read_feed
     pub eth_feed: UncheckedAccount<'info>,
+    /// CHECK: instructions sysvar, read by clock::is_ours
+    #[account(address = solana_instructions_sysvar::ID)]
+    pub instructions: UncheckedAccount<'info>,
 }
 
 // ───────────────────────── land_lift (ER, anyone) ─────────────────────────
@@ -311,10 +317,11 @@ pub fn schedule_lift<'info>(ctx: Context<'info, ScheduleLift<'info>>, interval_m
             AccountMeta::new_readonly(FEEDS[0], false),
             AccountMeta::new_readonly(FEEDS[1], false),
             AccountMeta::new_readonly(FEEDS[2], false),
+            AccountMeta::new_readonly(solana_instructions_sysvar::ID, false),
         ],
         data: anchor_lang::InstructionData::data(&crate::instruction::TickLift {}),
     };
-    let task_id = i64::from_le_bytes(ctx.accounts.lift.key().to_bytes()[..8].try_into().unwrap()) & i64::MAX;
+    let task_id = clock::task_id(&ctx.accounts.lift.key());
     let accts = [
         ctx.accounts.authority.to_account_info(),
         ctx.accounts.config.to_account_info(),
@@ -323,6 +330,7 @@ pub fn schedule_lift<'info>(ctx: Context<'info, ScheduleLift<'info>>, interval_m
         ctx.accounts.sol_feed.to_account_info(),
         ctx.accounts.btc_feed.to_account_info(),
         ctx.accounts.eth_feed.to_account_info(),
+        ctx.accounts.instructions.to_account_info(),
     ];
     ScheduleCrankCpi {
         payer: &ctx.accounts.authority,
@@ -353,6 +361,9 @@ pub struct ScheduleLift<'info> {
     /// CHECK: feed the scheduled tick reads
     #[account(address = FEEDS[2] @ ClawError::WrongFeed)]
     pub eth_feed: UncheckedAccount<'info>,
+    /// CHECK: instructions sysvar, read by clock::is_ours
+    #[account(address = solana_instructions_sysvar::ID)]
+    pub instructions: UncheckedAccount<'info>,
     /// CHECK: MagicBlock magic program
     #[account(address = ephemeral_rollups_sdk::consts::MAGIC_PROGRAM_ID)]
     pub magic_program: UncheckedAccount<'info>,
