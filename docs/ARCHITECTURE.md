@@ -1,0 +1,81 @@
+# Architecture
+
+Claw Street runs on two layers. Solana holds the money. A MagicBlock Private Ephemeral Rollup (a TEE validator) holds the machine while people play.
+
+```mermaid
+flowchart TD
+  W[Wallet or guest key] -->|"one L1 tx: credits, session key, delegate"| P[Player profile]
+  P -->|delegated| ER[Rollup session]
+  O[MagicBlock Pricing Oracle] -->|SOL BTC ETH| ER
+  ER -->|call_market| C[Entry price locked]
+  C -->|move_claw| A[Aim]
+  A -->|"drop_claw: price move becomes grip"| V[VRF request]
+  V -->|vrf_grip_callback| R{Roll under grip?}
+  R -->|yes| H["Prize credited, slot refilled"]
+  R -->|no| S[Capsule slips or neighbours nudge]
+  H -->|trade| T[Swap at the oracle price]
+  T -->|cash_out_and_settle| L["Solana: commit, undelegate, pay out"]
+  H -->|cash_out_and_settle| L
+```
+
+## Accounts
+
+| Account | Home | While playing | Who can read it |
+|---|---|---|---|
+| `CabinetConfig` | Solana | stays on Solana, cloned read-only | anyone |
+| `CabinetState` | Solana | delegated to the rollup | anyone |
+| `DarkPool` | Solana | delegated, private permission with no members | nobody, including the operator |
+| `PlayerProfile` | Solana | delegated for the session | anyone |
+| Vault token accounts | Solana | never delegated | anyone |
+
+## One turn
+
+1. **`call_market(asset, side)`** reads the pinned oracle feed and locks the entry price. One call per turn.
+2. **`move_claw(dx, dz, seq)`** moves the claw at most 80 grid units per transaction. A session key signs, so there are no popups.
+3. **`drop_claw(seed)`** reads all three feeds, closes the call, stores the boost and the marks, and requests randomness.
+   - `move_ppm = (exit - entry) / entry`
+   - `boost = clamp(side × move_ppm × 3, ±1500 bps)`
+   - `grip = clamp(aim + boost, 500, 9500)`
+4. **`vrf_grip_callback`** accepts only the VRF program's scoped identity and only the current nonce. It rolls against the grip, credits the prize, updates the leaderboard, refills the empty slot and starts the next turn.
+
+The boost is fixed in the drop transaction, before the randomness exists, so nobody can change the odds after seeing the roll.
+
+The factor of 3 comes from measurement. Over about 18 seconds on the live feed, the median move was roughly 290 parts per million on SOL, BTC and ETH, which is worth about 9 points of grip. The cap is 15 points.
+
+## Why the machine needs no operator
+
+The callback that empties a slot also refills it. It draws an asset and a USD value from unused VRF bytes, then converts them to tokens with the oracle marks from the drop. The capsule is placed only if
+
+`inventory ≥ won + every live prize + this prize`
+
+for that mint. If not, the slot stays empty until the vault can pay. `sync_inventory` is permissionless, and the recorded inventory is a lower bound of `vault + claimed`.
+
+## Dark-pool capsules
+
+Four slots hold sealed capsules. Their contents live in `DarkPool`, whose rollup permission has no members, so the RPC returns nothing to anyone. A transaction that lists a private account is hidden by the TEE. `drop_claw` therefore derives that address on chain and hands it only to the VRF callback, which keeps every drop public and only the reveal private. The prize becomes public the moment it is won.
+
+The first four sealed capsules were drawn by the setup script on the operator's machine and sent straight to the rollup without being logged. Every later one is drawn from the VRF inside the TEE.
+
+## Trading
+
+`trade(from, to, amount, min_out)` converts pending winnings at the oracle price minus 0.5%. It moves `pending` and `total_won` together, so solvency accounting stays exact. Buying an asset also reserves the worst case for every sealed capsule, without reading them.
+
+## The heartbeat
+
+`heartbeat` is permissionless and idempotent. It does two things:
+
+- It ends a turn that ran out of time.
+- When nobody is playing and SOL has moved at least 0.03% since the last tilt, it slides every capsule: right if SOL rose, left if it fell.
+
+The rollup's own scheduler calls it every 5 seconds (`schedule_crank`). Any client can call it too, so the machine keeps moving if the scheduler stops.
+
+## Settlement
+
+`cash_out_and_settle` commits and undelegates the profile, and attaches a Magic Action that calls `settle_prizes` on Solana in the same settlement. One wallet signature pays every prize. If the action fails, the profile still returns with its balances and `claim_prize` pays each mint. Both paths zero the balance as they pay.
+
+## Known limits
+
+- If an oracle feed is older than 20 seconds, calls, drops and trades are refused. A turn that runs out this way costs its credit.
+- A VRF request that never returns can be cancelled by anyone after 30 seconds. The credit is refunded.
+- The authority key can undelegate the cabinet for recovery and can upgrade the program.
+- All assets are demo tokens on devnet. The program has not been audited.
