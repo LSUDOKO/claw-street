@@ -238,7 +238,7 @@ export default function Cabinet3D(props: Props) {
     const entries = new Map<number, Entry>(), labels = new Map<number, HTMLDivElement>();
     let held: { t0: number; g: THREE.Group; r: number } | null = null;
     const chuteLabel = document.createElement("div");
-    chuteLabel.className = "absolute top-0 left-0 text-xs font-bold text-brass"; chuteLabel.textContent = "Prize chute";
+    chuteLabel.className = "absolute top-0 left-0 rounded-sm bg-pit px-1 text-xs font-bold whitespace-nowrap text-brass"; chuteLabel.textContent = "Prize chute";
     ov.appendChild(chuteLabel);
 
     let far = 1;
@@ -347,7 +347,10 @@ export default function Cabinet3D(props: Props) {
         e.g.getWorldPosition(v); v.y += (cabinet!.capsules[i].radius / U) * 2 + 0.12;
         return { i, ...toScreen(v.clone()) };
       }).sort((a, b) => b.y - a.y);
-      const placed: { x0: number; x1: number; y0: number; y1: number }[] = [];
+      const cs = toScreen(v.set(chute.position.x, 0, chute.position.z)), cw = chuteLabel.offsetWidth / 2;
+      chuteLabel.style.transform = `translate(${(cs.x - cw).toFixed(1)}px, ${(cs.y - 9).toFixed(1)}px)`;
+      chuteLabel.hidden = W < 500; // too crowded on a phone
+      const placed = chuteLabel.hidden ? [] : [{ x0: cs.x - cw, x1: cs.x + cw, y0: cs.y - 9, y1: cs.y + 9 }]; // chips make room for it
       for (const it of items) {
         const c = cabinet!.capsules[it.i], q = quotes[c.mintIdx], sealed = c.kind === SEALED;
         let lab = labels.get(it.i);
@@ -362,8 +365,6 @@ export default function Cabinet3D(props: Props) {
         placed.push({ x0: x, x1: x + w, y0: y, y1: y + h });
         lab.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
       }
-      const cs = toScreen(v.set(chute.position.x, 0, chute.position.z - cr));
-      chuteLabel.style.transform = `translate(${(cs.x - chuteLabel.offsetWidth / 2).toFixed(1)}px, ${(cs.y - 18).toFixed(1)}px)`;
     };
     raf = requestAnimationFrame(frame);
 
