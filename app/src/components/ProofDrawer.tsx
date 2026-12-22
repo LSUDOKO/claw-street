@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { Game } from "@/lib/useGame";
 import { FEEDS, PROGRAM_ID, SYMBOLS, arenaPda, cabinetPda, darkPda, erPublic, explorerAddr, explorerTx, short, vaultPda } from "@/lib/chain";
 import { BPS, HELD, boostBps, boostedGrip, gripBps, movePpm, outcome } from "@/lib/math";
@@ -10,13 +10,17 @@ export default function ProofDrawer({ game }: { game: Game }) {
   const { cab, proof, range, latency } = game;
   const [sealed, setSealed] = useState("Checking the sealed prizes…");
   const round = cab?.last.round;
-  useEffect(() => {
+  const [busy, setBusy] = useState(false);
+  const trySealed = useCallback(() => {
+    setBusy(true);
     // Ask the rollup for the sealed prize account with no credentials. It should refuse.
     // The same request must be able to read the public cabinet, or an empty answer would prove nothing.
     Promise.all([erPublic.getAccountInfo(darkPda), erPublic.getAccountInfo(cabinetPda)])
-      .then(([a, open]) => setSealed(a ? "Warning: the sealed prize account is readable right now." : open ? `Checked just now: a public request read all ${open.data.length.toLocaleString("en")} bytes of the cabinet and got nothing for the sealed prizes.` : "Couldn't reach the rollup to check the sealed prizes."))
-      .catch(() => setSealed("Couldn't reach the rollup to check the sealed prizes."));
-  }, [round]);
+      .then(([a, open]) => setSealed(a ? "Warning: the sealed prize account is readable right now." : open ? `Checked at ${new Date().toLocaleTimeString()}: a public request read all ${open.data.length.toLocaleString("en")} bytes of the cabinet and got nothing for the sealed prizes.` : "Couldn't reach the rollup to check the sealed prizes."))
+      .catch(() => setSealed("Couldn't reach the rollup to check the sealed prizes."))
+      .finally(() => setBusy(false));
+  }, []);
+  useEffect(trySealed, [trySealed, round]);
 
   const L = cab?.last;
   let check = null;
@@ -55,7 +59,11 @@ export default function ProofDrawer({ game }: { game: Game }) {
         ) : <p className="text-mute">Every action you take is a real transaction and appears here.</p>}
       </div>
       {check}
-      <p className="text-mute">{sealed} Drops themselves are public. Only opening a sealed capsule is hidden until it is won.</p>
+      <div className="border-b border-rail pb-3">
+        <h3 className="font-bold">Sealed prizes</h3>
+        <p className="text-mute" aria-live="polite">{sealed} Drops themselves are public. Only opening a sealed capsule is hidden until it is won.</p>
+        <button type="button" className="mt-2 min-h-11 rounded border border-rail px-3 font-bold hover:border-chalk disabled:opacity-60" onClick={trySealed} disabled={busy}>{busy ? "Asking the rollup…" : "Try to read the sealed prizes"}</button>
+      </div>
       <ul className="flex flex-wrap gap-x-4 gap-y-1">
         {links.map(([label, a]) => <li key={a}><span className="text-mute">{label}</span> <a className="underline" href={explorerAddr(a)} target="_blank" rel="noreferrer">{short(a)}</a></li>)}
       </ul>
