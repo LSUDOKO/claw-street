@@ -43,7 +43,7 @@ function Intro({ game }: { game: Game }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <h1 className="display text-[2.6rem] lg:text-6xl">Call the market. Work the claw. <span className="text-jacket">Own what you grab.</span></h1>
+      <h1 className="display text-[2.6rem] lg:text-[2.9rem]">Call the market.<br />Work the claw.<br /><span className="text-jacket">Own what you grab.</span></h1>
       <p className="text-base text-mute max-lg:hidden">A claw machine that runs on live prices. When your trade is right, the claw grips harder.</p>
       <button className={GO} disabled={!!game.busy} onClick={() => void game.playAsGuest()}>Play as guest</button>
       <p className="-mt-1 text-center text-xs text-mute">No wallet needed. Devnet demo tokens, no real value.</p>

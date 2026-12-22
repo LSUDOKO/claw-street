@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { type Cabinet, SEALED, SYMBOLS } from "@/lib/chain";
+import { type Cabinet, NO_TURN, SEALED, SYMBOLS } from "@/lib/chain";
 import { BPS, CHUTE_KEEP_OUT, CHUTE_X, CHUTE_Z, GRID, HELD, SLIP, movePpm, unitsToUsd } from "@/lib/math";
 import { arrow, px, signed, usd } from "@/lib/format";
 import { history, market } from "@/lib/market";
@@ -22,6 +22,8 @@ const CAMS = {
   top: { pos: new THREE.Vector3(0, 15.2, 1.2), look: new THREE.Vector3(0, 0, 0.1) },
 };
 const REST_Y = 3.9, DROP_Y = 1.35, CEIL = 8.5;
+// Deeper than the UI colours: the key light washes pale plastic out
+const SHELLS = ["#ecdcae", "#7a55ff", "#ff7a00", "#8fa9bf"];
 const UP = "#43d69b", DOWN = "#ff8370", JACKET = "#ffd23f", CHALK = "#e8f0eb";
 
 type Props = { cabinet: Cabinet | null; claw: { x: number; z: number }; view: View; anim: Anim; range: { max: number; min: number } | null; reduced: boolean };
@@ -50,8 +52,8 @@ function makeParts() {
   const brass = phys({ color: "#d9a648", metalness: 1, roughness: 0.28 });
   const dome = phys({ color: "#ffffff", transparent: true, opacity: 0.2, roughness: 0.05, clearcoat: 1, depthWrite: false });
   const black = phys({ color: "#0c0f0f", roughness: 0.16, clearcoat: 1 });
-  const shells = ASSET_COLORS.map((color) => phys({ color, roughness: 0.32, clearcoat: 0.8, side: THREE.DoubleSide }));
-  const coins = ASSET_COLORS.map((color, i) => {
+  const shells = SHELLS.map((color) => phys({ color, roughness: 0.32, clearcoat: 0.8, side: THREE.DoubleSide }));
+  const coins = SHELLS.map((color, i) => {
     const face = new THREE.MeshStandardMaterial({ map: coinTexture(i), roughness: 0.45, metalness: 0.15 });
     return [new THREE.MeshStandardMaterial({ color, metalness: 0.6, roughness: 0.4 }), face, face];
   });
@@ -124,7 +126,7 @@ function plateTexture(font: string) {
 /** The back wall: big price, change since entry, and the live line. */
 function drawBoard(g: CanvasRenderingContext2D, font: string, cab: Cabinet | null) {
   const W = g.canvas.width, H = g.canvas.height;
-  const call = cab?.call.asset ? cab.call : null, asset = call?.asset ?? 1;
+  const call = cab?.call.asset && cab.turnOwner !== NO_TURN ? cab.call : null, asset = call?.asset ?? 1;
   g.fillStyle = "#0c2024"; g.fillRect(0, 0, W, H);
   g.strokeStyle = "rgba(163,186,184,.13)"; g.lineWidth = 2;
   for (let i = 1; i < 12; i++) { g.beginPath(); g.moveTo((i * W) / 12, 0); g.lineTo((i * W) / 12, H); g.stroke(); }
@@ -183,7 +185,7 @@ export default function Cabinet3D(props: Props) {
     scene.environmentIntensity = 0.5;
     const cam = new THREE.PerspectiveCamera(46, 1, 0.1, 60);
     const look = CAMS.floor.look.clone();
-    cam.position.set(6, 9, 11);
+    cam.position.set(0, 8.2, 12.8).sub(look).multiplyScalar(Math.max(1, (1.2 * el.clientHeight) / (el.clientWidth || 1))).add(look);
 
     scene.add(new THREE.HemisphereLight("#dfeeee", "#0a1719", 0.9));
     const spot = new THREE.SpotLight("#ffeccb", 120, 32, 0.75, 0.6, 1.6);
@@ -360,8 +362,8 @@ export default function Cabinet3D(props: Props) {
         placed.push({ x0: x, x1: x + w, y0: y, y1: y + h });
         lab.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
       }
-      const cs = toScreen(v.set(chute.position.x, 0, chute.position.z));
-      chuteLabel.style.transform = `translate(${(cs.x - chuteLabel.offsetWidth / 2).toFixed(1)}px, ${(cs.y - 8).toFixed(1)}px)`;
+      const cs = toScreen(v.set(chute.position.x, 0, chute.position.z - cr));
+      chuteLabel.style.transform = `translate(${(cs.x - chuteLabel.offsetWidth / 2).toFixed(1)}px, ${(cs.y - 18).toFixed(1)}px)`;
     };
     raf = requestAnimationFrame(frame);
 

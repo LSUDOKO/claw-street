@@ -88,6 +88,7 @@ button:disabled { cursor: not-allowed; }
 }
 .chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
 .chip.sealed::before { border-radius: 1px; }
+@media (max-width: 639px) { .chip { font-size: 11px; padding: 0 4px 1px; gap: 3px; } .chip::before { width: 6px; height: 6px; } }
 .chip.aimed { background: var(--color-jacket); color: var(--color-ink); }
 .chip.aimed::before { background: var(--color-ink); }
 

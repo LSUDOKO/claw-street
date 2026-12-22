@@ -45,8 +45,8 @@ export default function Game() {
         </p>
         <div className="flex min-w-0 max-lg:order-last max-lg:-mx-3 max-lg:h-9 max-lg:w-[calc(100%+24px)] max-lg:border-t max-lg:border-rail lg:flex-1 lg:justify-center"><Tape /></div>
         <nav className="ml-auto flex items-center gap-1 lg:ml-0">
-          <span className={`mr-1 text-xs ${live ? "up" : "text-mute"}`} title="Oracle feed"><span aria-hidden>●</span> {live ? "Live" : "Connecting"}</span>
-          {player.me && <button className="min-h-11 px-2 text-xs text-mute underline" onClick={player.leave} title="Leave this wallet">{player.guest ? "Guest" : ""} {short(player.me)}</button>}
+          <span className={`mr-1 text-xs ${live ? "up" : "text-mute"}`} title="Oracle feed"><span aria-hidden>●</span> <span className="max-sm:sr-only">{live ? "Live" : "Connecting"}</span></span>
+          {player.me && <button className="min-h-11 px-2 text-xs text-mute underline" onClick={player.leave} title="Leave this wallet">{player.guest && "Guest "}<span className={player.guest ? "max-lg:hidden" : ""}>{short(player.me)}</span></button>}
           <button className="min-h-11 min-w-11 px-1 text-xs text-mute hover:text-chalk" aria-pressed={mute} onClick={() => { setMuted(!mute); setMute(!mute); }}>{mute ? "Sound off" : "Sound on"}</button>
           <button className="min-h-11 min-w-11 text-lg font-bold text-mute hover:text-chalk" aria-label="How it works" onClick={() => help.current?.showModal()}>?</button>
         </nav>
@@ -56,18 +56,22 @@ export default function Game() {
         <div className={`scroll max-lg:order-2 max-lg:shrink-0 max-lg:max-h-[58%] lg:min-h-0 ${on("floor")}`}><Desk game={game} /></div>
 
         <div className={`flex min-h-0 flex-col gap-3 max-lg:order-1 max-lg:flex-1 ${on("floor")}`}>
-          <div className="relative min-h-0 flex-1 overflow-hidden rounded-[4px] border border-rail bg-[radial-gradient(ellipse_at_50%_35%,#1c3b40,var(--color-pit)_75%)]">
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[4px] border border-rail">
+          <div className="relative min-h-0 flex-1 bg-[radial-gradient(ellipse_at_50%_35%,#1c3b40,var(--color-pit)_75%)]">
             <Cabinet3D cabinet={cab} claw={game.claw} view={view} anim={game.anim} range={game.range} reduced={reduced} />
             {!cab && <p className="absolute inset-x-0 top-1/2 text-center text-mute">{game.offline ? "Can't reach the machine right now. Retrying…" : "Connecting to the machine…"}</p>}
-            {player.me && (
-              <div className="absolute top-2 right-2 flex gap-1" role="group" aria-label="Camera">
-                {VIEWS.map(([v, label]) => <button key={v} aria-pressed={view === v} onClick={(e) => { game.setView(v); e.currentTarget.blur(); }} className={`min-h-9 rounded-[4px] border px-3 text-xs font-bold ${view === v ? "border-jacket bg-jacket text-ink" : "border-rail bg-pit/80"}`}>{label}</button>)}
-              </div>
-            )}
-            <p className="absolute bottom-1.5 left-2 rounded-sm bg-pit/80 px-1.5 text-xs text-mute">Devnet demo tokens, no real value</p>
-            <div aria-live="polite" className="pointer-events-none absolute inset-x-2 top-2 flex justify-center max-lg:top-12">
+            <div aria-live="polite" className="pointer-events-none absolute inset-x-2 top-2 flex justify-center">
               {toast && <p key={toast.text} className={`toast rounded-[4px] border border-current bg-pit/95 px-3 py-2 font-bold ${toast.tone}`}>{toast.text}</p>}
             </div>
+          </div>
+          <div className="flex min-h-10 items-center justify-between border-t border-rail pl-3">
+            <p className="text-xs text-mute">Devnet demo tokens, no real value</p>
+            {player.me && (
+              <div className="flex self-stretch" role="group" aria-label="Camera">
+                {VIEWS.map(([v, label]) => <button key={v} aria-pressed={view === v} onClick={(e) => { game.setView(v); e.currentTarget.blur(); }} className={`min-w-14 border-l border-rail px-3 text-xs font-bold ${view === v ? "bg-steel2 text-jacket" : "text-mute hover:text-chalk"}`}>{label}</button>)}
+              </div>
+            )}
+          </div>
           </div>
           <div className="max-lg:hidden"><Deck game={game} /></div>
         </div>
