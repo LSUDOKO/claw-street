@@ -52,7 +52,7 @@ The deployed binary comes from the `program` workflow in this repository, which 
 
 ```bash
 solana program dump -u devnet 8jhHEtXr1tyKVHp6LAz4ynrjQuJBSuqKqPSCTPNtZUsF onchain.so && sha256sum onchain.so
-# 635c92241bae97caf337f709ac41ece1b48d56db7d9fbf1f095b440b62def561
+# a73d0c5ed761b78ac03a102381f79fdf6a26d717061b64e345b5088a053bd119
 ```
 
 ## What we do not claim
