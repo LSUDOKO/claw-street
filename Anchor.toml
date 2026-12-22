@@ -1,0 +1,20 @@
+[toolchain]
+anchor_version = "1.2.1"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+claw_street = "8jhHEtXr1tyKVHp6LAz4ynrjQuJBSuqKqPSCTPNtZUsF"
+
+[programs.devnet]
+claw_street = "8jhHEtXr1tyKVHp6LAz4ynrjQuJBSuqKqPSCTPNtZUsF"
+
+[provider]
+cluster = "devnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+# Devnet suites (tests/invariants.ts, scripts/*) send real transactions; run them explicitly with tsx.
+test = "npx tsx scripts/lib/math.test.ts"
