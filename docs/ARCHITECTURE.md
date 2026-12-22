@@ -80,10 +80,11 @@ A slot moves through `open`, `matched`, `live` and `done`.
 |---|---|---|
 | `open_faceoff(asset, side, house)` | player | One play is staked. Against the house the slot is matched at once |
 | `join_faceoff(id)` | rival | The other side is staked. `id` pins the offer the rival saw, because slots are reused |
-| `tick_faceoffs` | scheduler, every second, or anyone | Entry: the first price published at least 2 s after the match. Exit: the first one published at least 20 s after the entry |
+| `tick_faceoffs` | scheduler, every second, or anyone | Entry: the first tick that sees a price published at least 2 s after the match. Exit: the first one that sees a price published at least 20 s after the entry |
 | `claim_faceoff` | anyone | Pays the plays a player is owed, only to that player |
 
 - Both the rollup clock and the price's own publish time must have passed the deadline, so a price from before it is never used.
+- The tick is open to anyone, so a player can send one between the deadline and the scheduler's next tick, when the price at that instant suits them. That window is at most about a second. The cure would be to average several prices, which this version does not do.
 - A mark more than 6 s late voids the match and returns both stakes. The same rule frees stakes when a feed goes down.
 - An offer nobody takes comes back after two minutes, or at once with `cancel_faceoff`.
 - A player can be in one face-off at a time. Winnings nobody collects hold their slot for an hour, then the slot can be reused and those plays are lost. The app collects its own player's winnings at once and delivers other players' after 30 seconds.
