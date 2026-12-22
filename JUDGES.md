@@ -16,7 +16,7 @@
 | Prices come from the on-chain oracle, pinned and fresh | `market.rs` `read_price` | `tests/invariants.ts`: wrong feed and look-alike account are refused. Staleness: unit tests in `market.rs` |
 | One call per turn, so a losing call cannot be reopened | `play.rs` `call_market` | `tests/invariants.ts`: `CallAlreadyOpen` |
 | Only the VRF can resolve a drop, once | `play.rs` `vrf_grip_callback`: caller, pending flag and nonce | `npx tsx tests/forged_callback.ts`: refused even with a forged signature |
-| The market matters inside a 25-second turn | `market.rs` `boost_bps` | `npm run moves`: the middle 18-second SOL move is worth about 10 points of grip. [Results](docs/MOVES.md) |
+| The market matters inside a 25-second turn | `market.rs` `boost_bps` | [Rounds 31 to 38](docs/ROUNDS.md): 7 to 15 points each time, and round 37 was held only because of the call. `npm run moves` samples [real price moves](docs/MOVES.md) |
 | The odds are fixed before the roll exists | `play.rs` `drop_core` stores `drop_boost_bps` | Compare the drop event with `last` on the cabinet |
 | The machine refills itself | `stock.rs` `refill`, called by the callback | Win a capsule: the callback that pays you also refills the slot. If the vault cannot cover a new prize, the slot stays empty |
 | A prize is shown only if the vault can pay it | `stock.rs` `place` and `free_units` | `tests/invariants.ts`: inventory against winnings and open capsules |
@@ -24,7 +24,7 @@
 | Drops stay public anyway | `play.rs` `drop_claw` | `tests/invariants.ts` reads the drop without a token |
 | Winnings trade at the oracle price, gasless | `trade.rs` `trade` | [A real trade](docs/ROUNDS.md) on the rollup |
 | One signature pays every prize on Solana | `auto.rs` `cash_out_and_settle`, `settle_prizes`. If the payout action ever fails, the winnings stay recorded and `claim_prize` pays them | [Settlement transaction](https://explorer.solana.com/tx/3fEh2ixHpuimJCHVDri1VciKmwGt5Hj3TJExNPkVjz5td4VYuYyT6scwg3bkKXT1hH3JmLYawTPyx4Vpg5KW6E4f?cluster=devnet) |
-| The floor tilts with SOL, with no server of ours | `auto.rs` `heartbeat`, `schedule_crank` | Watch `tilts` and `tilt_ref` on the cabinet while nobody plays |
+| The floor tilts with SOL, with no server of ours | `auto.rs` `heartbeat`, `schedule_crank` | Watch `tilts` and `tilt_ref` on the cabinet while nobody plays. The schedule is set once with `npx tsx scripts/heartbeat.ts schedule` |
 | In simulation, even perfect play returns less than it costs | `scripts/ev_simulation.ts` | `npm run ev`. It uses sampled price moves and values prizes when they are stocked. The on-chain guarantee is the solvency rule above |
 
 ## Which MagicBlock pieces are used, and what breaks without them

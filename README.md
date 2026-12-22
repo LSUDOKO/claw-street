@@ -69,7 +69,7 @@ On the left, SOL rose 0.129% during the call, which added the full 15 points: ai
 
 Holding on longer gives your call more room to run, but the clock is 25 seconds and the market can turn. Aim is skill, reading the market is judgement, and the last roll comes from the VRF, not from us.
 
-**Does the market really matter in 25 seconds?** Yes. Over about three hours of one-second prices, the middle 18-second move in SOL was worth 10.5 points of grip, and a third of the moves reached the 15-point cap ([measured moves](docs/MOVES.md), `npm run moves`). In simulation, the call changes the result of about 1 drop in 12. After each drop, the result card shows the grip you needed without your call, and says so when the call won or cost you the grab.
+**Does the market really matter in 25 seconds?** Yes, and it cuts both ways. We played eight rounds in a row, each holding the call for about ten seconds, and [published all of them](docs/ROUNDS.md): the call moved grip by 7 to 15 points every time, five times for the player and three times against. In round 37 it decided the result: the [roll was 82.5](https://explorer.solana.com/tx/4R8fFVyequFawe7RCyKQ2TirAGvpadFC8rYCeSpMWUHNzfmBqi52UAb238Kg5j3GnBoNNNXRUCbyNhBRKA9beoeC?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app), aim alone gave 80.0, and the call lifted grip to 87.1. After each drop, the result card shows the grip you needed without your call and says so when the call won or cost you the grab. For a longer sample, see [three hours of price moves](docs/MOVES.md) from Binance.
 
 ## Deployed on Solana devnet
 
@@ -108,7 +108,7 @@ Holding on longer gives your call more room to run, but the clock is 25 seconds 
 - **It cannot promise what it does not hold.** A capsule reaches the floor only when the vault already covers every prize won and every prize on display.
 - **Private and provable together.** Sealed contents stay private, while each drop stays publicly readable with its price, boost and nonce. A drop result is accepted only when the VRF program itself is the caller, so forging one in a simulation reveals nothing.
 - **No server in the game loop.** The rollup's scheduler ends idle turns and tilts the floor. Anyone can call the same instruction.
-- **Tested against real infrastructure.** 31 Rust unit tests, a TypeScript port checked with the same vectors, and [28 security checks on devnet](docs/INVARIANTS.md), plus a [test that attacks the sealed capsules](tests/forged_callback.ts) with forged signatures.
+- **Tested against real infrastructure.** 30 Rust unit tests, a TypeScript port checked with the same vectors, and [28 security checks on devnet](docs/INVARIANTS.md), plus a [test that attacks the sealed capsules](tests/forged_callback.ts) with forged signatures.
 
 ## What this shows about Solana
 
@@ -116,7 +116,7 @@ Holding on longer gives your call more room to run, but the clock is 25 seconds 
 |---|---|
 | The claw follows your hand, with no popups and no fees | Ephemeral Rollup transactions signed by a session key. The app draws each step at once and the rollup confirms it |
 | Grip follows the live market | Pricing Oracle feeds read by the program inside the rollup |
-| A roll nobody can fake | VRF callback, back after 176 ms and 321 ms in [the two timed rounds](docs/ROUNDS.md) |
+| A roll nobody can fake | VRF callback, back in 0.2 to 1.7 seconds over [ten timed rounds](docs/ROUNDS.md), half of them under 0.4 |
 | Capsules nobody can peek into | A private permission inside the TEE rollup |
 | The machine moves on its own | The rollup's scheduler calling a permissionless heartbeat |
 | Winnings reach the wallet with one signature | Commit, undelegate and a Magic Action payout on Solana |
