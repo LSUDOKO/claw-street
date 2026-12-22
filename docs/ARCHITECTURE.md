@@ -24,7 +24,7 @@ flowchart TD
 |---|---|---|---|
 | `CabinetConfig` | Solana | stays on Solana, cloned read-only | anyone |
 | `CabinetState` | Solana | delegated to the rollup | anyone |
-| `DarkPool` | Solana | delegated, private permission with no members | nobody, including the operator |
+| `DarkPool` | Solana | delegated, private permission with no members | reads are refused for everyone, including the operator's key |
 | `PlayerProfile` | Solana | delegated for the session | anyone |
 | Vault token accounts | Solana | never delegated | anyone |
 
@@ -36,11 +36,11 @@ flowchart TD
    - `move_ppm = (exit - entry) / entry`
    - `boost = clamp(side × move_ppm × 3, ±1500 bps)`
    - `grip = clamp(aim + boost, 500, 9500)`
-4. **`vrf_grip_callback`** accepts only the VRF program's scoped identity and only the current nonce. It rolls against the grip, credits the prize, updates the leaderboard, refills the empty slot and starts the next turn.
+4. **`vrf_grip_callback`** runs only when the VRF program is the top-level caller, signs with its scoped identity and answers the current nonce. It rolls against the grip, credits the prize, updates the leaderboard, refills the empty slot and starts the next turn.
 
 The boost is fixed in the drop transaction, before the randomness exists, so nobody can change the odds after seeing the roll.
 
-The factor of 3 comes from measurement. Over about 18 seconds on the live feed, the median move was roughly 290 parts per million on SOL, BTC and ETH, which is worth about 9 points of grip. The cap is 15 points.
+The factor of 3 comes from measurement. Over about 18 seconds on the live feeds, typical moves were between 100 and 350 parts per million, which is worth 3 to 10 points of grip. The cap is 15 points.
 
 ## Why the machine needs no operator
 
@@ -48,17 +48,19 @@ The callback that empties a slot also refills it. It draws an asset and a USD va
 
 `inventory ≥ won + every live prize + this prize`
 
-for that mint. If not, the slot stays empty until the vault can pay. `sync_inventory` is permissionless, and the recorded inventory is a lower bound of `vault + claimed`.
+for that mint. If not, the slot stays empty until the vault can pay. `sync_inventory` is permissionless and records the latest `vault + claimed`, so a reading taken in the middle of a payout is corrected by the next sync.
 
 ## Dark-pool capsules
 
 Four slots hold sealed capsules. Their contents live in `DarkPool`, whose rollup permission has no members, so the RPC returns nothing to anyone. A transaction that lists a private account is hidden by the TEE. `drop_claw` therefore derives that address on chain and hands it only to the VRF callback, which keeps every drop public and only the reveal private. The prize becomes public the moment it is won.
 
+Refusing reads is not enough on its own. An RPC node can simulate a transaction without checking signatures, so an attacker could simulate a forged drop result, pretend to win a sealed capsule, and learn its contents from which trades succeed afterwards. The callback therefore checks the instructions sysvar: the runtime, not a signature, must say that the VRF program is the caller, and the VRF program only calls after verifying its own proof. `tests/forged_callback.ts` runs this attack.
+
 The first four sealed capsules were drawn by the setup script on the operator's machine and sent straight to the rollup without being logged. Every later one is drawn from the VRF inside the TEE.
 
 ## Trading
 
-`trade(from, to, amount, min_out)` converts pending winnings at the oracle price minus 0.5%. It moves `pending` and `total_won` together, so solvency accounting stays exact. Buying an asset also reserves the worst case for every sealed capsule, without reading them.
+`trade(from, to, amount, min_out)` converts pending winnings at the oracle price minus 0.5%. It moves `pending` and `total_won` together, so solvency accounting stays exact. Buying an asset also reserves $20 of it for each sealed capsule, at the lower of the current price and the last recorded one, without reading what the capsules hold.
 
 ## The heartbeat
 
@@ -77,5 +79,5 @@ The rollup's own scheduler calls it every 5 seconds (`schedule_crank`). Any clie
 
 - If an oracle feed is older than 20 seconds, calls, drops and trades are refused. A turn that runs out this way costs its credit.
 - A VRF request that never returns can be cancelled by anyone after 30 seconds. The credit is refunded.
-- The authority key can undelegate the cabinet for recovery and can upgrade the program.
+- The authority key can undelegate the cabinet for recovery, which publishes the sealed capsules of that moment, and can upgrade the program.
 - All assets are demo tokens on devnet. The program has not been audited.
