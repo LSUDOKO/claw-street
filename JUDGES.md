@@ -1,12 +1,13 @@
 # For judges
 
-## Three minutes
+## Four minutes
 
 1. Open https://claw-street.adoranto737.workers.dev and press **Play as guest**. It creates a devnet wallet in your browser and funds it.
 2. Join, call LONG or SHORT, and watch the market half of your grip move with the price.
 3. Aim at a capsule. The drop button shows your live chance. Drop. The result card shows aim, market move, roll and grip.
-4. Won something? Trade half of it, then cash out.
-5. Open the **Proof** tab. Every action is there with its explorer link. Rollup links open Solana Explorer against the MagicBlock endpoint, so Explorer asks you to connect to an unknown RPC server first. Press **Connect** to see the transaction.
+4. Face off: stake a play against another player, or against the house if nobody is around. For both sides at once, open the site in a second browser.
+5. Won something? Trade half of it, then cash out.
+6. Open the **Proof** tab. Every action is there with its explorer link. Rollup links open Solana Explorer against the MagicBlock endpoint, so Explorer asks you to connect to an unknown RPC server first. Press **Connect** to see the transaction.
 
 ## Claim, code, check
 
@@ -19,6 +20,8 @@
 | The market matters inside a 25-second turn | `market.rs` `boost_bps` | [Rounds 31 to 38](docs/ROUNDS.md): 7 to 15 points each time, and round 37 was held only because of the call. `npm run moves` samples [real price moves](docs/MOVES.md) |
 | In the Pit the call is a larger share of your grip, with no program change: 55% if right and 25% if wrong at best aim, against 95% and 65% | `CabinetConfig` fields `grip_max_bps`, `grip_min_bps`, `turn_secs`, `play_price` | Open [the Pit](https://claw-street.adoranto737.workers.dev/?floor=3), or read its [config](https://explorer.solana.com/address/5waGyGEA1upkGLPAi4besHc8s4r5wPVVgXbq7EsbBAY9?cluster=devnet): 4000, 1000, 60, 600000. [Pit rounds 3 to 7](docs/ROUNDS.md): grip ran from 25.0 to 53.6 on the same aim, and [round 6](https://explorer.solana.com/tx/4QbWP4Lh27RJTULjC7VQzRNFTrNjR5QPS1qFWDwRgvQ4aGMr7SnRBinRuJNeiBH99ZRSG6JgzG6J1iMFFFoDJHYK?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) held only because of the call |
 | The odds are fixed before the roll exists | `play.rs` `drop_core` stores `drop_boost_bps` | Compare the drop event with `last` on the cabinet |
+| In a face-off the market alone decides, and neither player can pick the price | `faceoff.rs` `mark`: entry and exit are the first prices published after fixed deadlines | `tests/faceoff.ts`: the entry is still empty when the rival joins, and the test never sends a tick. Unit tests: early, late and tied prices |
+| Face-offs create no plays between players, and winnings are paid once | `faceoff.rs` `finish`, `take` | `tests/faceoff.ts`: the total is unchanged, a second claim and a loser's claim are refused |
 | The machine refills itself | `stock.rs` `refill`, called by the callback | Win a capsule: the callback that pays you also refills the slot. If the vault cannot cover a new prize, the slot stays empty |
 | A prize is shown only if the vault can pay it | `stock.rs` `place` and `free_units` | `tests/invariants.ts`: inventory against winnings and open capsules |
 | Sealed capsules stay hidden until won | `admin.rs` `seal_dark_pool`, `play.rs` `vrf_grip_callback` | `tests/invariants.ts` reads the account three ways, our key included, and gets nothing. `tests/forged_callback.ts` tries to leak it through simulation |
@@ -36,7 +39,7 @@
 | Pricing Oracle | grip, prize sizing, trading | no market |
 | VRF | the grip roll and every refill | no fair roll and no self-restocking |
 | Private rollup (TEE) | dark-pool capsules | sealed prizes could be read |
-| Scheduler | idle turns and floor tilts | someone has to run a bot |
+| Scheduler | idle turns, floor tilts, and the entry and exit price of every face-off | someone has to run a bot |
 | Magic Actions | payout inside the settlement | extra claim transactions |
 
 ## Run the checks
@@ -45,16 +48,17 @@
 npm ci && npm test                  # TypeScript port of the program math
 cargo test -p claw-street --lib     # program unit tests
 npm run ev                          # payout simulation, writes docs/EV.md
+npm run test:faceoff                # 16 face-off checks on devnet, same two player keys
 npm run test:devnet                 # 28 checks on devnet (needs keys/playerA.json, keys/playerB.json and the cabinet authority)
 ```
 
-Recorded results: [docs/INVARIANTS.md](docs/INVARIANTS.md) and [docs/ROUNDS.md](docs/ROUNDS.md).
+Recorded results: [docs/INVARIANTS.md](docs/INVARIANTS.md), [docs/FACEOFFS.md](docs/FACEOFFS.md) and [docs/ROUNDS.md](docs/ROUNDS.md).
 
 The deployed binary comes from the `program` workflow in this repository, which prints the hash of its build. To compare it with the chain:
 
 ```bash
 solana program dump -u devnet 8jhHEtXr1tyKVHp6LAz4ynrjQuJBSuqKqPSCTPNtZUsF onchain.so && sha256sum onchain.so
-# 11159b88d2c8531e5c01284c3df8ae8757c353f27af1a9f69e402f6c3d8c6845
+# 562571cb3ddea53719be27c65786555e1892800bfcc24ba9282ff61e6f4da891
 ```
 
 ## What is checked where
@@ -65,6 +69,7 @@ solana program dump -u devnet 8jhHEtXr1tyKVHp6LAz4ynrjQuJBSuqKqPSCTPNtZUsF oncha
 
 ## What we do not claim
 
+- Face-offs were added after the submission deadline. The version at the deadline is tagged `blitz-v11-submission`.
 - It is on devnet with demo tokens. There is no mainnet deployment and no real-money play.
 - There has been no external audit.
 - The operator can upgrade the program and can pull the cabinet back to Solana for recovery. That recovery step also ends the privacy of the capsules sealed at that moment.

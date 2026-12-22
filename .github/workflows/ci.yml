@@ -1,4 +1,4 @@
-# Offline checks: no devnet, no secrets. Devnet suites (tests/invariants.ts, scripts/round.ts) run by hand.
+# Offline checks: no devnet, no secrets. Devnet suites (tests/invariants.ts, tests/faceoff.ts, scripts/round.ts) run by hand.
 name: ci
 on:
   push:

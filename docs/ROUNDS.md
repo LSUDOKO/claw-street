@@ -103,3 +103,31 @@ Five rounds in a row, all listed. Each call stayed open for 32 seconds or more, 
 - trade dSOL->dUSDC: [43Nko5rKMAje…](https://explorer.solana.com/tx/43Nko5rKMAjeXD5HwNVfyjKCAwXxae7FeszAMMXDtehQv5CUUNqQNn2KAr8U91gMfN5WYxhYKzN7m2VA69TXcj9x?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app)
 - cash_out_and_settle: [2wsNatrQYERf…](https://explorer.solana.com/tx/2wsNatrQYERfpmwMyT3ZgfFSBTkGWu5HpYm6rKMS97LKVBWZL4URYSboJLyY71PYTidGakvJRazzzEjVQd7RQ42F?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app)
 - L1 settlement with Magic Action payout: [2ETKfVqA7d4Q…](https://explorer.solana.com/tx/2ETKfVqA7d4QPPNdhq6HD6T3k2bjKG6zm2qF168kyoRY4m1Utwj2MnLk16Jc34VaVVZvLJeh5P1BUibVKXe2qHRc?cluster=devnet)
+
+## 2026-12-22T10:13:01.186Z · player `7TBv3DCsAXDB7qxJk1X7Z9uc9pfdrjQPzcrpMLfF5jLc`
+
+| Round | Result | Market call | Drop |
+|---|---|---|---|
+| 45 | LONG BTC -28 ppm, boost -84 bps, grip 7916, roll 5594: **HELD** 0.00002076 dBTC ($0.94), VRF result seen after 139 ms, without the call: HELD | [call](https://explorer.solana.com/tx/3nwxoNsn2GDaZLjJXnmhiXHEt7NxD6kLGuyVLs6bU7vdajRNp2bd6SCwNMUYTBP55VKwWqQFW7d3YXrZzQQW1oC?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) | [drop](https://explorer.solana.com/tx/PLsJf3KEB8zHbYyxV6vcfGLcocKRFmd5gpiKLfdA2fPCn6suRtqSKPmTx3QLSc7SBMmdhy3a9ear4RFvfosT15s?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) |
+
+- create token accounts: [2VwfugPWx7c5…](https://explorer.solana.com/tx/2VwfugPWx7c5dw5tWxDVy3dx8H2xv62oQKKKVTesnBCD9th1Q8qVQ9PgojbMk1BFtzc48ARwL7P7A2jB1nUJFsRn?cluster=devnet)
+- buy_credits: [4QPHPDCr2Vbq…](https://explorer.solana.com/tx/4QPHPDCr2VbqRQxd3QYKcVZWMowZtN8Pn8MXm9zyA11hzGBSpmC6nmbqwkUaCkSA2Fa4oHR9fntwfbUzED85G5m8?cluster=devnet)
+- register_session_key: [3qXFhyowUeXU…](https://explorer.solana.com/tx/3qXFhyowUeXU7VweQDc1xRSBj6YGSFz9dq2oCoH7jvBhQtP6koEHN6PFRF4FKJQrHme57AJ3CiEavGtG29bvwQQM?cluster=devnet)
+- delegate_player: [4JzmZo5niVjV…](https://explorer.solana.com/tx/4JzmZo5niVjVGWp6MusLaLwKyrHYoseT5k75at929R5tB1uP3sYYdfVtJC4p1smeCY8x4uFBmSCw9cetwi2V8Ygc?cluster=devnet)
+- trade dBTC->dUSDC: [3YwTKpTR7vZ6…](https://explorer.solana.com/tx/3YwTKpTR7vZ6ZnFw3jZXFy7YsoNagufwFiu9mR3fqxhUeTwZEM39FubuZzTMvgeMegaQae315TNCURG5yzADQbgw?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app)
+- cash_out_and_settle: [2SUK4zxCnNsp…](https://explorer.solana.com/tx/2SUK4zxCnNspnxgURdFCvujLncnEFhX7trjaGHj77VDemJnaDA2BtPtEx41yYyNm3WNK6th6k3pQB3KekrLsbzXZ?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app)
+- L1 settlement with Magic Action payout: [61aphXGEdz4n…](https://explorer.solana.com/tx/61aphXGEdz4nMiGeCngXWyuPAn83qHk9GpsLXJai3shWcoRXk2jv5AB3XxdMneSfFARKyE4Zq3D3AxevfHvX8Rem?cluster=devnet)
+
+## 2026-12-22T10:13:39.830Z · player `7TBv3DCsAXDB7qxJk1X7Z9uc9pfdrjQPzcrpMLfF5jLc`
+
+| Round | Result | Market call | Drop |
+|---|---|---|---|
+| 11 | LONG BTC -89 ppm, boost -267 bps, grip 3733, roll 2220: **HELD** 0.00053363 dETH ($0.78), VRF result seen after 116 ms, without the call: HELD | [call](https://explorer.solana.com/tx/4Q5iHTsyHg4jLfZUK4CFTWuq65Lzsm6sGeHS5eEMcJpboSMxyFfkGTiNSJVAxR8vGwFfNSPwre5iqdCevUSwk2yx?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) | [drop](https://explorer.solana.com/tx/5GnxMXRpBjp8Pi7LvHpEUAD36tj7kn5fTzxuJhaNUPDCj1CiaXsS1ptVCaQvSiCt1CssZ7HvLQ962tpYQLWzBov9?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) |
+
+- create token accounts: [4b3jK6heeTp2…](https://explorer.solana.com/tx/4b3jK6heeTp2bycxonX3FtSMe67ui5LhtHVB87VgT47Q4J5LnGWUWEkUHzeRf5eq2cHwbs27xj3kQbnjEEvmVaQv?cluster=devnet)
+- buy_credits: [5LG1Xu5t6vdZ…](https://explorer.solana.com/tx/5LG1Xu5t6vdZJGEvyJmnSoNwdiUaRvUuSVrSPfTskC1gDbnisu75fKm1vJQsq2iLz5Z8t6hQJrCUvh8tvCgo3UsH?cluster=devnet)
+- register_session_key: [4SvBrkGskVoq…](https://explorer.solana.com/tx/4SvBrkGskVoqzLP61qpgt2asCzCzDgGtB7gvTtDu6xUoz7q1Mwc8sE7UbMuT6StDGpcMa3qFdnFgUMNUzJVJ3f1F?cluster=devnet)
+- delegate_player: [4bXvEuyDJoBw…](https://explorer.solana.com/tx/4bXvEuyDJoBwRhZnpxXKLruqQCcP3iRstW5XgecNGuVsAFdAaPx9g5ErCxAGmMSTNra3Q1jRQ4JAU8fsG2zgiHxV?cluster=devnet)
+- trade dETH->dUSDC: [2Pgymvg4YBhF…](https://explorer.solana.com/tx/2Pgymvg4YBhFNBj3qXQv7Hg8GiwPVNPP8uR6i1bVEiYRyYBQWUAaUD9pHNCGphaMUQy1C2JW6frSuhpPtgeg96dV?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app)
+- cash_out_and_settle: [5mGuSN2CFUeh…](https://explorer.solana.com/tx/5mGuSN2CFUehcJ5g6Ca79cGRX4HRhtJGP4kxMRBSxuAZkgPrUr1u9tEu8gf796NhEUz65j7pjTaLRCJfi5av6dWf?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app)
+- L1 settlement with Magic Action payout: [SCPtSXUZgFCq…](https://explorer.solana.com/tx/SCPtSXUZgFCqxQUaE2FKkRvqYPFueKhEr27MoKpXxUrnp7CyueK1vDnJbwRnPVazhsgSiJuQvgtXoGBh2b47jBx?cluster=devnet)

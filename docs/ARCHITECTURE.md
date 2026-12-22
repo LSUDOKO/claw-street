@@ -26,6 +26,7 @@ flowchart TD
 | `CabinetState` | Solana | delegated to the rollup | anyone |
 | `DarkPool` | Solana | delegated, private permission with no members | reads are refused for everyone, including the operator's key |
 | `PlayerProfile` | Solana | delegated for the session | anyone |
+| `Arena` | Solana | delegated to the rollup, eight face-off slots | anyone |
 | Vault token accounts | Solana | never delegated | anyone |
 
 ## One turn
@@ -71,6 +72,25 @@ The first four sealed capsules were drawn by the setup script on the operator's 
 
 The rollup's own scheduler calls it every 5 seconds (`schedule_crank`). Any client can call it too, so the machine keeps moving if the scheduler stops.
 
+## Face-offs
+
+A slot moves through `open`, `matched`, `live` and `done`.
+
+| Step | Who | What happens |
+|---|---|---|
+| `open_faceoff(asset, side, house)` | player | One play is staked. Against the house the slot is matched at once |
+| `join_faceoff(id)` | rival | The other side is staked. `id` pins the offer the rival saw, because slots are reused |
+| `tick_faceoffs` | scheduler, every second, or anyone | Entry: the first price published at least 2 s after the match. Exit: the first one published at least 20 s after the entry |
+| `claim_faceoff` | anyone | Pays the plays a player is owed, only to that player |
+
+- Both the rollup clock and the price's own publish time must have passed the deadline, so a price from before it is never used.
+- A mark more than 6 s late voids the match and returns both stakes. The same rule frees stakes when a feed goes down.
+- An offer nobody takes comes back after two minutes, or at once with `cancel_faceoff`.
+- A player can be in one face-off at a time. Winnings nobody collects hold their slot for an hour, then the slot can be reused and those plays are lost. The app collects its own player's winnings at once and delivers other players' after 30 seconds.
+- `undelegate_arena` is refused while a stake is in play or unpaid. `schedule_faceoffs` starts the clock, and no instruction stops it. The authority could still upgrade the program.
+
+Between players the stakes only change hands. Against the house a win adds one play, and the house wins every move of 100 ppm or less, which left a side winning 38% to 42% of the time in [three hours of real prices](MOVES.md#face-offs).
+
 ## Settlement
 
 `cash_out_and_settle` commits and undelegates the profile, and attaches a Magic Action that calls `settle_prizes` on Solana in the same settlement. One wallet signature pays every prize. If the action fails, the profile still returns with its balances and `claim_prize` pays each mint. Both paths zero the balance as they pay.
@@ -81,6 +101,6 @@ The rollup's own scheduler calls it every 5 seconds (`schedule_crank`). Any clie
 - A VRF request that never returns can be cancelled by anyone after 30 seconds. The credit is refunded.
 - The first stocking of the empty cabinet is done by the authority (`open_floor`), under the same value caps and solvency rule. After that, every prize comes from the VRF.
 - A trade keeps $20 per sealed capsule in reserve, priced at the latest oracle reading. If an asset has risen since a $20 capsule was sealed, that reserve is short by the size of the rise. `place` checks the exact amounts when a prize goes on the floor.
-- Each machine serves one player at a time. Others queue, 16 at most, and watch. Three machines are open, and each new one is only a config account and its vault. Credits and winnings belong to the floor where they were bought or won.
+- Each claw serves one player at a time. Others queue, 16 at most, watch, or face off. A player can leave the line and keep the credit. Three machines are open, and each new one is only a config account and its vault. Credits and winnings belong to the floor where they were bought or won.
 - The authority key can undelegate the cabinet for recovery, which publishes the sealed capsules of that moment, and can upgrade the program.
 - All assets are demo tokens on devnet. The program has not been audited.

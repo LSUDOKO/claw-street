@@ -29,6 +29,8 @@ Call the market. Work the claw. Own what you grab.</p>
 
 Go long or short on SOL, BTC or ETH. The call buys nothing: it is a prediction at the live oracle price. While you aim, the live price move becomes your grip. Drop at the right moment and the claw holds. The prize is a position you own: watch it move, trade it for something else, or send it to your wallet.
 
+Waiting for the claw, or sure about the next 20 seconds? **Face off** against another player: opposite sides of the same price, one play each, and the winner takes both to the machine.
+
 There are three live machines on Solana devnet, all run by the same program, and everyone at a machine shares it. Every call, step, drop and trade is a transaction, and the odds of each drop are fixed on chain before the random roll exists.
 
 **Try it in a minute:** open [the site](https://claw-street.adoranto737.workers.dev) and press *Play as guest*. No wallet, no signup. Everything uses demo tokens with no real value.
@@ -71,9 +73,30 @@ Holding on longer gives your call more room to run, but the clock is 25 seconds 
 
 **Does the market really matter in 25 seconds?** Yes, and it cuts both ways. We played eight rounds in a row, each holding the call for about ten seconds, and [published all of them](docs/ROUNDS.md): the call moved grip by 7 to 15 points every time, five times for the player and three times against. In round 37 it decided the result: the [roll was 82.5](https://explorer.solana.com/tx/4R8fFVyequFawe7RCyKQ2TirAGvpadFC8rYCeSpMWUHNzfmBqi52UAb238Kg5j3GnBoNNNXRUCbyNhBRKA9beoeC?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app), aim alone gave 80.0, and the call lifted grip to 87.1. After each drop, the result card shows the grip you needed without your call and says so when the call won or cost you the grab. For a longer sample, see [three hours of price moves](docs/MOVES.md) from Binance.
 
+## Face-off: two players, one price
+
+The claw takes one player at a time. A face-off needs no claw, so the whole floor can play at once, up to eight face-offs side by side.
+
+| A rival's offer | Twenty seconds, one price |
+|---|---|
+| <img src="assets/screenshots/faceoff-offer.jpg" width="260" alt="The face-off panel on a phone: another player is long SOL and the button says Go short"> | <img src="assets/screenshots/faceoff-live.jpg" width="260" alt="A live face-off: SOL is down 0.022 percent, so the marker sits on the short player's side, with 10 seconds left"> |
+
+1. **Stake a play.** Pick SOL, BTC or ETH and a side. Your offer stays open for up to two minutes.
+2. **Someone takes the other side** and stakes a play too.
+3. **The entry price comes two seconds later.** Neither player knows it when they commit, so a faster price feed gives no head start.
+4. **Twenty seconds later the price decides.** No aim and no dice. The winner holds both plays, and a tie returns them.
+
+In the match on the right, two guests played in two browsers on the public site. SOL fell 0.027%, and the short player went from 9 plays to 11.
+
+- **Nobody holds the clock.** The rollup's scheduler records both prices, once a second, and the program has no instruction to cancel it. A price that arrives more than six seconds late voids the match and returns both stakes, so waiting for a better price does not work.
+- **It costs the vault nothing.** Both stakes are plays that were already paid for. The winner's two are the ones the players put in.
+- **Nobody around?** Take on the house. It wins ties and any move of 0.01% or less, and that is its whole edge. Over three hours of real prices, a side beat it [38% to 42% of the time](docs/MOVES.md#face-offs).
+
+[Joining a face-off](https://explorer.solana.com/tx/4imVR6kCfmMxhf8py1pLtuMobadyaDyRnRKDyPX93gDUDim3jFVZV39WFcBSqhHqEWwdV1RDir7iKTUfFTSKe5eM?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) and [collecting both plays](https://explorer.solana.com/tx/4YKMEs88s8SGwL3pRgxjnHZ9u4FkD785Q1eEQvFhTZNqMs5RW3ZnunEgYFz4jDVjtpoa8sftmedJqGA1n2fh8xrL?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) on chain, from the [16 devnet checks](docs/FACEOFFS.md).
+
 ## Three floors, one program
 
-The rules of a machine live in its config account, so new machines need no new code. Three are open now, and three people can play at the same moment:
+The rules of a machine live in its config account, so new machines need no new code. Three are open now, so three claws can run at the same moment:
 
 | | [Floor 1](https://claw-street.adoranto737.workers.dev) and [Floor 2](https://claw-street.adoranto737.workers.dev/?floor=2) | [The Pit](https://claw-street.adoranto737.workers.dev/?floor=3) |
 |---|---|---|
@@ -111,6 +134,7 @@ While you play, the drop button shows your live chance, and the line above the c
 | Floor 1 config | [`EsV6XGivNB7sKYJ9DLuKmQZnXQ8jZiVEUMnZ989euSpg`](https://explorer.solana.com/address/EsV6XGivNB7sKYJ9DLuKmQZnXQ8jZiVEUMnZ989euSpg?cluster=devnet) |
 | Floor 1 dark pool (sealed prizes) | [`73W53oHtr7CExzcJNoMYsW4DZkMaEdxLWKL8EbBcZiBk`](https://explorer.solana.com/address/73W53oHtr7CExzcJNoMYsW4DZkMaEdxLWKL8EbBcZiBk?cluster=devnet) |
 | Floor 1 prize vault | [`CpMrSPVf4s1zR9pxKCj4bWcCDJa2xao6HUYrX81S2DZo`](https://explorer.solana.com/address/CpMrSPVf4s1zR9pxKCj4bWcCDJa2xao6HUYrX81S2DZo?cluster=devnet) |
+| Face-off arenas | [Floor 1](https://explorer.solana.com/address/6K8WeZb6PRgvcY9cU5nmuZp9EALCFiC6V1dKrNExXjnK?cluster=devnet) · [Floor 2](https://explorer.solana.com/address/9uj1Vr7RgbcRje4sUUDaYDcHoehc2bXM6mx4orwJuXFW?cluster=devnet) · [The Pit](https://explorer.solana.com/address/5A8sQm4wYLBbaFsPC7gKcunuPMGneDiaxRCBnDaaGVWD?cluster=devnet) |
 | Prize mints | [dSOL](https://explorer.solana.com/address/74Gxcttw1a6r1LFg49aRqcZDuzd3VpXfXH5ssB5eP4sv?cluster=devnet) · [dBTC](https://explorer.solana.com/address/4KKkJnGmiKebGM5ucaJJrbzpwR1mjmz92dx46S7ZeNhN?cluster=devnet) · [dETH](https://explorer.solana.com/address/4TTEaERWb3rWWgsxXVyXBtzsbcpupMxr4CKk5v8ivhj1?cluster=devnet) · [dUSDC](https://explorer.solana.com/address/8SFWySiVtr7SpXJ4nJiekkzezySCJHwxjpM1AhiRPrft?cluster=devnet) |
 
 **Two transactions that prove the integration**
@@ -122,6 +146,7 @@ While you play, the drop button shows your live chance, and the line above the c
 
 - **A trade you play with your hands.** Most market games ask for up or down and pay a multiplier. Here the trade has no payout of its own. It changes the strength of a physical machine you are controlling at that moment.
 - **The market moves the machine.** Between turns, a 0.03% move in SOL tilts the floor and the prizes slide. SOL up slides right, SOL down slides left.
+- **Win your next turn from another player.** A face-off is a pure market read between two people, and what it pays is time at the claw.
 - **Prizes are positions.** A capsule is an amount of an asset, so its dollar value changes while it sits on the floor and after you win it.
 - **Dark-pool capsules.** Four capsules are sealed inside a TEE. Their contents stay hidden until someone wins one: the rollup refuses to show them to anyone who asks, our own key included.
 
@@ -134,13 +159,14 @@ While you play, the drop button shows your live chance, and the line above the c
 
 ## Technical depth
 
-- **Rules are data.** Aim odds, turn length and price are read from each cabinet's config account. The Pit was opened on the program already deployed, with no upgrade.
+- **Rules are data.** Aim odds, turn length and price are read from each cabinet's config account. The Pit was opened on a program that was already deployed, with no upgrade.
 - **One drop, three jobs.** `drop_claw` verifies three live oracle feeds, turns the price move into grip, and requests randomness in a single rollup transaction.
 - **The machine restocks itself.** The VRF callback that pays a winner also fills the empty slot, sized in dollars from the oracle prices taken at the drop. There is no restocking server.
 - **It checks the vault before it promises.** A capsule reaches the floor only when the vault already covers every prize won and every prize on display.
+- **A price nobody can pick.** A face-off uses the first oracle price published after its deadline. It checks the publish time, not only the clock, and one stale feed cannot stop matches on the other two.
 - **Private and provable together.** Sealed contents stay private, while each drop stays publicly readable with its price, boost and nonce. A drop result is accepted only when the VRF program itself is the caller, so forging one in a simulation reveals nothing.
-- **No server in the game loop.** The rollup's scheduler, set once per floor, ends idle turns and tilts the floor. Anyone can call the same instruction.
-- **Tested against real infrastructure.** 30 Rust unit tests, a TypeScript port checked with the same vectors, and [28 security checks on devnet](docs/INVARIANTS.md), plus a [test that attacks the sealed capsules](tests/forged_callback.ts) with forged signatures.
+- **No server in the game loop.** The rollup's scheduler, set once per floor, ends idle turns and tilts the floor, and a second schedule runs the face-offs. Anyone can call the same instructions.
+- **Tested against real infrastructure.** 38 Rust unit tests, a TypeScript port checked with the same vectors, [28 security checks](docs/INVARIANTS.md) and [16 face-off checks](docs/FACEOFFS.md) on devnet, plus a [test that attacks the sealed capsules](tests/forged_callback.ts) with forged signatures.
 
 ## What this shows about Solana
 
@@ -150,6 +176,7 @@ While you play, the drop button shows your live chance, and the line above the c
 | Grip follows the live market | Pricing Oracle feeds read by the program inside the rollup |
 | A roll nobody can fake | VRF callback, back in 0.2 to 1.7 seconds over [ten timed rounds](docs/ROUNDS.md), half of them under 0.4 |
 | Capsules nobody can peek into | A private permission inside the TEE rollup |
+| Two strangers settle a bet on a 20-second price, with no referee | The scheduler reading the oracle every second inside the rollup, for free |
 | The machine moves on its own | The rollup's scheduler calling a permissionless heartbeat |
 | Winnings reach the wallet with one signature | Commit, undelegate and a Magic Action payout on Solana |
 
@@ -163,7 +190,7 @@ Take the rollup away and the game stops working. Reading prices, moving and roll
 | **VRF** | Decides every grip and draws every new capsule | [`play.rs`](programs/claw-street/src/instructions/play.rs), [`stock.rs`](programs/claw-street/src/instructions/stock.rs) |
 | **Pricing Oracle** | Entry and exit of each call, prize sizing, trade prices | [`market.rs`](programs/claw-street/src/market.rs) |
 | **Private rollup (TEE)** | Hides the contents of sealed capsules | [`admin.rs`](programs/claw-street/src/instructions/admin.rs) |
-| **Scheduler** | Ends idle turns and tilts the floor every few seconds | [`auto.rs`](programs/claw-street/src/instructions/auto.rs) |
+| **Scheduler** | Ends idle turns, tilts the floor, and records both prices of every face-off | [`auto.rs`](programs/claw-street/src/instructions/auto.rs), [`faceoff.rs`](programs/claw-street/src/instructions/faceoff.rs) |
 | **Magic Actions** | Pays every prize inside the settlement transaction | [`auto.rs`](programs/claw-street/src/instructions/auto.rs) |
 
 ## Architecture
@@ -176,7 +203,7 @@ flowchart LR
   O["Pricing Oracle<br/>SOL, BTC, ETH"] --> ER
   ER -- "request a roll" --> V["VRF"]
   V -- "result and refill" --> ER
-  C["Rollup scheduler"] -- "heartbeat" --> ER
+  C["Rollup scheduler"] -- "heartbeat, face-off prices" --> ER
   ER -- "settle and pay prizes" --> S
 ```
 
@@ -244,13 +271,13 @@ Play a full round from the terminal, with your own funded devnet key:
 WALLET=keys/me.json npm run round
 ```
 
-To deploy your own cabinet, build the program with `cargo build-sbf --arch v3`, deploy it, then run `npm run setup && npm run export`. `CABINET_ID` picks the floor, and its rules are at the top of [`setup_devnet.ts`](scripts/setup_devnet.ts).
+To deploy your own cabinet, build the program with `cargo build-sbf --arch v3`, deploy it, then run `npm run setup && npm run export && npm run arena`. `CABINET_ID` picks the floor, and its rules are at the top of [`setup_devnet.ts`](scripts/setup_devnet.ts).
 
 ## Repository
 
 | Path | What it holds |
 |---|---|
-| [`programs/claw-street`](programs/claw-street/src) | Anchor program: market, turns, stock, trade, settlement |
+| [`programs/claw-street`](programs/claw-street/src) | Anchor program: market, turns, face-offs, stock, trade, settlement |
 | [`app`](app/src) | Next.js app with the 3D cabinet, plus a small edge worker |
 | [`scripts`](scripts) | Setup, round runner, heartbeat, payout simulation |
 | [`tests`](tests) | Security checks that run on devnet |
@@ -260,6 +287,7 @@ To deploy your own cabinet, build the program with `cargo build-sbf --arch v3`, 
 | [JUDGES.md](JUDGES.md) | Every claim mapped to code and a command |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Accounts, turn flow, solvency, privacy, limits |
 | [docs/INVARIANTS.md](docs/INVARIANTS.md) | Latest devnet security run |
+| [docs/FACEOFFS.md](docs/FACEOFFS.md) | Latest devnet run of the face-off checks |
 | [docs/ROUNDS.md](docs/ROUNDS.md) | Real rounds with explorer links |
 | [docs/EV.md](docs/EV.md) | Payout simulation and sealed-capsule odds |
 | [docs/MOVES.md](docs/MOVES.md) | How far prices move during a call |
@@ -267,6 +295,8 @@ To deploy your own cabinet, build the program with `cargo build-sbf --arch v3`, 
 ## Status
 
 Live on devnet with demo tokens. Not audited, not on mainnet, and no real money is involved. Known limits are listed in [the architecture notes](docs/ARCHITECTURE.md#known-limits).
+
+The version at the hackathon deadline is tagged [`blitz-v11-submission`](https://github.com/LSUDOKO/claw-street/tree/blitz-v11-submission). Face-offs and leaving the line were added after it, on the same day.
 
 ## License
 

@@ -6,6 +6,8 @@
     "test": "tsx scripts/lib/math.test.ts",
     "test:rust": "cargo test -p claw-street --lib",
     "test:devnet": "tsx tests/forged_callback.ts && tsx tests/invariants.ts",
+    "test:faceoff": "tsx tests/faceoff.ts",
+    "arena": "tsx scripts/arena.ts",
     "setup": "tsx scripts/setup_devnet.ts",
     "ev": "tsx scripts/ev_simulation.ts",
     "moves": "tsx scripts/market_moves.ts",
