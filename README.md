@@ -59,7 +59,7 @@ Round 16 in the Pit, 22 December, [long SOL](https://explorer.solana.com/tx/2wVk
 
 [`land_lift`](https://explorer.solana.com/tx/4SWJV8TNnMyZPViD8jniXf8JN6AcHfDuyVYAStVUiHXwTsmj4xyEwMBKhmTJu3CkSG56yoqChJCpSANWzyTZNtXG?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) then asked the VRF for a refill. 428 ms later the prize, $0.74 of dETH, was ours and the empty slot was full again. We [sold half of it](https://explorer.solana.com/tx/31YJzZj3pS4wSnqThDWuPZ4fjDF8iqMed63AKqztLuz3me7teW355vDoK3F4LbEFzVqjdx2H98e9e9ABpqDWp5L7?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) at the oracle price, and one signature [paid the rest to the wallet on Solana](https://explorer.solana.com/tx/22btMdofP8KUJGJ6PY9PusnPmvHoSWK2bZxXsvP7Y1UjMpvBVAJZhHRNMJNKpq91jXhzow6cPGw1smvsBvRUuuH1?cluster=devnet).
 
-**The rule fits in one line:** `grip += side × price change ÷ width`. The width shrinks from 0.12% to 0.006% over 20 seconds, so the claw grows more nervous the longer you hang. A late move counts for more than an early one, so the order matters too. In 0 of the 13 live lifts so far the result went against the total move from entry to end. No step may be larger than the distance to the nearer end.
+**The rule fits in one line:** `grip += side × price change ÷ width`. The width shrinks from 0.12% to 0.006% over 20 seconds, so the claw grows more nervous the longer you hang. A late move counts for more than an early one, so the order matters too. In 15 of the 176 live lifts so far the result went against the total move from entry to end. No step may be larger than the distance to the nearer end.
 
 ## Is it fair?
 
@@ -69,7 +69,7 @@ That last sentence is what makes it fair. At any moment, a rise and a fall of th
 |---|---|
 | Coin-flip prices, 80,000 lifts, in the program's own [unit tests](programs/claw-street/src/market.rs) | wins match the starting grip within 1.5 points |
 | Six hours of real prices, 26,352 lifts per row ([ODDS.md](docs/ODDS.md)) | a 50% start wins 50.0%, a 35% start 34.5% to 38.5%, an 80% start 74.3% to 81.7% |
-| Every lift on the live game so far, most of them our robots with a random market, side and aim ([audit](docs/AUDIT.md)) | 13 lifts, 61.2% average start: 6 reached 100% (46.2%), 7 fell to 0%, 0 ran out of time |
+| Every lift on the live game so far, most of them our robots with a random market, side and aim ([audit](docs/AUDIT.md)) | 176 lifts, 45.4% average start: 84 reached 100% (47.7%), 90 fell to 0%, 2 ran out of time |
 
 Real prices have small trends, so the match is close, not exact. Following the last ten seconds, or betting against them, won 49.6% to 50.4% from an even start in the same six hours.
 
@@ -172,11 +172,11 @@ Every figure comes from a saved run. The audit, the second verifier, the odds an
 
 | Question | Result | Run it again |
 |---|---|---|
-| Does every past game recompute? | **13 lifts with 145 price steps, 78 older drops, 22 face-offs and 19 trades** all match, out of 44,929 transactions read ([audit](docs/AUDIT.md)) | `npm run audit` |
+| Does every past game recompute? | **176 lifts with 2,897 price steps, 78 older drops, 22 face-offs and 19 trades** all match, out of 60,477 transactions read ([audit](docs/AUDIT.md)) | `npm run audit` |
 | Does code that shares nothing with ours agree? | Yes. A second verifier in plain Python decodes the events by hand | `python3 scripts/verify.py` |
 | Could a game be missing? | No. The program numbers its turns, lifts and face-offs, and no number is missing | both verifiers |
 | Would the audit notice a wrong number? | Yes. Change six numbers and it reports all six | `npm run audit -- --tamper` |
-| Do the clocks run without us? | 32,800 lift and face-off ticks, never more than 2 seconds apart while they ran. On 22 December every schedule stopped once, for 12 to 13 minutes. Since then the app can tick for itself | `npm run audit -- --scan` |
+| Do the clocks run without us? | 45,342 lift and face-off ticks, never more than 3 seconds apart while they ran. On 22 December every schedule stopped once, for 12 to 13 minutes. Since then the app can tick for itself | `npm run audit -- --scan` |
 | Can anyone read a sealed prize? | No: no token, a stranger's token and our own key all get nothing, while the same request reads the cabinet | **Proof** tab, *Try to read the sealed prizes* |
 | What are the odds? | [ODDS.md](docs/ODDS.md), from public one-second prices | `npm run odds` |
 

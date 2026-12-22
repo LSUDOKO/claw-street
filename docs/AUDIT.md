@@ -1,27 +1,27 @@
 # Every game, replayed
 
-`npm run audit -- --scan` reads the whole public rollup history of all three floors, with no key, and works every result out again. `npm run audit` fetches only the transactions that carry a game and checks those again, in about a minute. This is the full scan of 2026-12-22 13:12 UTC: **44,929 transactions, 13 lifts with 145 price steps, 78 drops from before the lift, 22 face-offs, 19 trades. 5,015 checks, 0 failed.**
+`npm run audit -- --scan` reads the whole public rollup history of all three floors, with no key, and works every result out again. `npm run audit` fetches only the transactions that carry a game and checks those again, in about a minute. This is the full scan of 2026-12-22 13:48 UTC: **60,477 transactions, 176 lifts with 2,897 price steps, 78 drops from before the lift, 22 face-offs, 19 trades. 12,931 checks, 0 failed.**
 
 | What is checked | Checked | Failed |
 |---|---|---|
 | A turn opens one call at most | 82 | 0 |
-| Each claw step is at most 80 grid units each way | 1,961 | 0 |
+| Each claw step is at most 80 grid units each way | 3,131 | 0 |
 | The price move of a drop recomputes from its entry and exit | 78 | 0 |
 | The grip added or taken recomputes from that move | 78 | 0 |
 | The entry price is the one locked by the call transaction | 75 | 0 |
-| The claw drops where its last step left it | 83 | 0 |
-| The drop comes from the player whose turn it is, before the clock runs out | 92 | 0 |
-| No VRF request number is used twice | 92 | 0 |
+| The claw drops where its last step left it | 245 | 0 |
+| The drop comes from the player whose turn it is, before the clock runs out | 254 | 0 |
+| No VRF request number is used twice | 254 | 0 |
 | Each trade pays the oracle price less 0.5%, to the unit | 19 | 0 |
-| Each floor tilt recomputes from the SOL price of the tilt before it | 1,813 | 0 |
-| A new lift starts only when the last one is settled | 14 | 0 |
-| A lift's entry price was published at least 2 seconds after the grab | 14 | 0 |
-| The entry does not move the grip | 14 | 0 |
-| A lift ends at 0%, at 100% or out of time, and nowhere else | 151 | 0 |
-| The grip after every price recomputes from the grip before it | 137 | 0 |
+| Each floor tilt recomputes from the SOL price of the tilt before it | 1,929 | 0 |
+| A new lift starts only when the last one is settled | 176 | 0 |
+| A lift's entry price was published at least 2 seconds after the grab | 176 | 0 |
+| The entry does not move the grip | 176 | 0 |
+| A lift ends at 0%, at 100% or out of time, and nowhere else | 2,897 | 0 |
+| The grip after every price recomputes from the grip before it | 2,721 | 0 |
 | A drop without a call carries no price and no boost | 3 | 0 |
-| No turn is missing from the numbered series | 105 | 0 |
-| No drop or lift is missing from the numbered series | 92 | 0 |
+| No turn is missing from the numbered series | 271 | 0 |
+| No drop or lift is missing from the numbered series | 254 | 0 |
 | No face-off is missing from the numbered series | 28 | 0 |
 | The entry price was published 2 to 8 seconds after both sides were in | 22 | 0 |
 | The winner of a face-off recomputes from its two prices | 22 | 0 |
@@ -30,14 +30,15 @@
 
 ## What the lifts show
 
-| Starting grip | Lifts | Average start | Won | One standard error |
-|---|---|---|---|---|
-| 25% to 45% | 5 | 39.5% | 20.0% | 21.9% |
-| 45% to 65% | 2 | 62.8% | 50.0% | 34.2% |
-| 65% to 80% | 6 | 78.8% | 66.7% | 16.6% |
-| All | 13 | 61.2% | 46.2% | 12.5% |
+| Starting grip | Lifts | Average start | Reached 100% | Fell to 0% | Ran out of time | One standard error |
+|---|---|---|---|---|---|---|
+| 0% to 25% | 29 | 20.6% | 13 (44.8%) | 15 | 1 | 7.5% |
+| 25% to 45% | 66 | 33.5% | 21 (31.8%) | 44 | 1 | 5.8% |
+| 45% to 65% | 45 | 56.4% | 26 (57.8%) | 19 | 0 | 7.3% |
+| 65% to 80% | 36 | 73.6% | 24 (66.7%) | 12 | 0 | 7.3% |
+| All | 176 | 45.4% | 84 (47.7%) | 90 | 2 | 3.5% |
 
-Half of the lifts were over within 9 seconds of their entry price. 0 of 13 ran out of time and went to the VRF; they count here as the grip they had left. 13 of 13 lifts got every price from one sender, the rollup's scheduler. Most were played by our own robots (`npm run robots`), which pick the market and the side at random.
+Half of the lifts were over within 16 seconds of their entry price. 2 of 176 ran out of time, and one VRF roll against the grip that was left decided them. In 15 of the others the market had moved the other way in total between entry and end: later moves count for more than earlier ones. 176 of 176 lifts got every price from one sender, the rollup's scheduler. Most were played by our own robots (`npm run robots`), which pick the market and the side at random.
 
 ## The clocks
 
@@ -45,15 +46,15 @@ Nobody presses a button to keep the floors alive. These are the transactions the
 
 | Floor | Clock | Ticks | From | To | Longest gap |
 |---|---|---|---|---|---|
-| Floor 1 | Face-off clock, every second | 9,835 | 2026-12-22 10:09 | 2026-12-22 13:10 | 2 s |
-| Floor 1 | Heartbeat, every 5 seconds | 4,112 | 2026-12-22 07:09 | 2026-12-22 13:10 | 6 s |
-| Floor 1 | Lift clock, every second | 1,151 | 2026-12-22 12:53 | 2026-12-22 13:12 | 1 s |
-| Floor 2 | Face-off clock, every second | 9,761 | 2026-12-22 10:09 | 2026-12-22 13:10 | 2 s |
-| Floor 2 | Heartbeat, every 5 seconds | 2,616 | 2026-12-22 09:13 | 2026-12-22 13:10 | 6 s |
-| Floor 2 | Lift clock, every second | 1,153 | 2026-12-22 12:53 | 2026-12-22 13:12 | 1 s |
-| The Pit | Face-off clock, every second | 9,746 | 2026-12-22 10:09 | 2026-12-22 13:10 | 2 s |
-| The Pit | Heartbeat, every 5 seconds | 2,597 | 2026-12-22 09:15 | 2026-12-22 13:10 | 6 s |
-| The Pit | Lift clock, every second | 1,154 | 2026-12-22 12:53 | 2026-12-22 13:12 | 1 s |
+| Floor 1 | Face-off clock, every second | 11,912 | 2026-12-22 10:09 | 2026-12-22 13:45 | 2 s |
+| Floor 1 | Heartbeat, every 5 seconds | 4,527 | 2026-12-22 07:09 | 2026-12-22 13:45 | 6 s |
+| Floor 1 | Lift clock, every second | 3,253 | 2026-12-22 12:53 | 2026-12-22 13:47 | 2 s |
+| Floor 2 | Face-off clock, every second | 11,838 | 2026-12-22 10:09 | 2026-12-22 13:45 | 2 s |
+| Floor 2 | Heartbeat, every 5 seconds | 3,031 | 2026-12-22 09:13 | 2026-12-22 13:45 | 6 s |
+| Floor 2 | Lift clock, every second | 3,257 | 2026-12-22 12:53 | 2026-12-22 13:48 | 3 s |
+| The Pit | Face-off clock, every second | 11,823 | 2026-12-22 10:09 | 2026-12-22 13:45 | 2 s |
+| The Pit | Heartbeat, every 5 seconds | 3,012 | 2026-12-22 09:15 | 2026-12-22 13:45 | 7 s |
+| The Pit | Lift clock, every second | 3,259 | 2026-12-22 12:53 | 2026-12-22 13:48 | 2 s |
 
 **Outages.** Floor 1, face-off clock: 2026-12-22 11:11 UTC for 11 min 40 s; Floor 1, heartbeat: 2026-12-22 11:11 UTC for 12 min 58 s; Floor 2, face-off clock: 2026-12-22 11:11 UTC for 13 min 6 s; Floor 2, heartbeat: 2026-12-22 11:11 UTC for 12 min 56 s; The Pit, face-off clock: 2026-12-22 11:11 UTC for 13 min 3 s; The Pit, heartbeat: 2026-12-22 11:11 UTC for 12 min 48 s. All six schedules stopped within three seconds of each other, most likely because the rollup was restarted. No face-off was running. We scheduled them again, and the app now sends the tick itself when the scheduler goes quiet.
 
