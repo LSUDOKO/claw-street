@@ -2,7 +2,7 @@
 import type { Game, Outcome } from "@/lib/useGame";
 import { SEALED, SYMBOLS, explorerTx } from "@/lib/chain";
 import { amountOf, signed, tone, usd } from "@/lib/format";
-import { HELD, MISS, SLIP, gripBps } from "@/lib/math";
+import { HELD, MISS, SLIP, callVerdict, gripBps } from "@/lib/math";
 import AssetMark from "./AssetMark";
 import GripGauge from "./GripGauge";
 
@@ -42,7 +42,7 @@ export default function ResultCard({ game, result }: { game: Game; result: Outco
         </div>
       )}
       <p className="mt-3 border-t border-rail pt-2 text-xs text-mute">
-        {L.outcome !== MISS && `Rolled ${(L.rollBps / 100).toFixed(1)}, needed under ${(L.gripBps / 100).toFixed(1)}. The roll is verifiable randomness, not ours. `}
+        {L.outcome !== MISS && `Rolled ${(L.rollBps / 100).toFixed(1)}, needed under ${(L.gripBps / 100).toFixed(1)}${call.asset > 0 ? `, or ${(aim / 100).toFixed(1)} without your call` : ""}.${[" Your call cost you this grab.", "", " Your call won this grab."][callVerdict(L.rollBps, aim, L.gripBps) + 1]} The roll is verifiable randomness, not ours. `}
         {tx && <a className="font-bold underline" href={explorerTx(tx.sig, true)} target="_blank" rel="noreferrer">See the drop on Explorer</a>}
       </p>
     </section>

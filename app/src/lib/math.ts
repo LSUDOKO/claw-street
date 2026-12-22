@@ -50,3 +50,6 @@ export const usdToUnits = (m: number, usd: bigint, price: bigint) => (price === 
 export const afterSpread = (usd: bigint) => (usd * (10_000n - TRADE_SPREAD_BPS)) / 10_000n;
 export const quoteTrade = (from: number, to: number, amount: bigint, pFrom: bigint, pTo: bigint) =>
   usdToUnits(to, afterSpread(unitsToUsd(from, amount, pFrom)), pTo);
+
+/** Did the market call change the result? 1: it won the grab, -1: it cost the grab, 0: same either way. */
+export const callVerdict = (roll: number, aim: number, grip: number) => Number(roll < grip) - Number(roll < aim);
