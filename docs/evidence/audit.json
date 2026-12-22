@@ -1,14 +1,14 @@
 {
- "at": "2026-12-22T13:48:06.314Z",
+ "at": "2026-12-22T14:20:23.174Z",
  "rollup": "https://devnet-tee.magicblock.app",
- "transactions": 60477,
+ "transactions": 73635,
  "checks": {
   "A turn opens one call at most": {
    "checked": 82,
    "failed": []
   },
   "Each claw step is at most 80 grid units each way": {
-   "checked": 3131,
+   "checked": 3200,
    "failed": []
   },
   "The price move of a drop recomputes from its entry and exit": {
@@ -24,15 +24,15 @@
    "failed": []
   },
   "The claw drops where its last step left it": {
-   "checked": 245,
+   "checked": 256,
    "failed": []
   },
   "The drop comes from the player whose turn it is, before the clock runs out": {
-   "checked": 254,
+   "checked": 265,
    "failed": []
   },
   "No VRF request number is used twice": {
-   "checked": 254,
+   "checked": 265,
    "failed": []
   },
   "Each trade pays the oracle price less 0.5%, to the unit": {
@@ -40,27 +40,31 @@
    "failed": []
   },
   "Each floor tilt recomputes from the SOL price of the tilt before it": {
-   "checked": 1929,
+   "checked": 2190,
    "failed": []
   },
   "A new lift starts only when the last one is settled": {
-   "checked": 176,
+   "checked": 187,
+   "failed": []
+  },
+  "Every price of a lift was brought by the rollup's scheduler": {
+   "checked": 3073,
    "failed": []
   },
   "A lift's entry price was published at least 2 seconds after the grab": {
-   "checked": 176,
+   "checked": 187,
    "failed": []
   },
   "The entry does not move the grip": {
-   "checked": 176,
+   "checked": 187,
    "failed": []
   },
   "A lift ends at 0%, at 100% or out of time, and nowhere else": {
-   "checked": 2897,
+   "checked": 3073,
    "failed": []
   },
   "The grip after every price recomputes from the grip before it": {
-   "checked": 2721,
+   "checked": 2886,
    "failed": []
   },
   "A drop without a call carries no price and no boost": {
@@ -68,31 +72,35 @@
    "failed": []
   },
   "No turn is missing from the numbered series": {
-   "checked": 271,
+   "checked": 282,
    "failed": []
   },
   "No drop or lift is missing from the numbered series": {
-   "checked": 254,
+   "checked": 265,
    "failed": []
   },
   "No face-off is missing from the numbered series": {
-   "checked": 28,
+   "checked": 31,
    "failed": []
   },
   "The entry price was published 2 to 8 seconds after both sides were in": {
-   "checked": 22,
+   "checked": 24,
+   "failed": []
+  },
+  "Both prices of a face-off were brought by the rollup's scheduler": {
+   "checked": 24,
    "failed": []
   },
   "The winner of a face-off recomputes from its two prices": {
-   "checked": 22,
+   "checked": 24,
    "failed": []
   },
   "The exit price came 20 to 26 seconds after the entry price": {
-   "checked": 22,
+   "checked": 24,
    "failed": []
   },
   "Every payout is exactly what that player was owed, once": {
-   "checked": 18,
+   "checked": 20,
    "failed": []
   }
  },
@@ -100,14 +108,18 @@
   {
    "floor": 0,
    "what": "Face-off clock, every second",
-   "n": 11912,
+   "n": 13916,
    "from": 1797934176,
-   "to": 1797947129,
+   "to": 1797949183,
    "gap": 2,
    "stops": [
     {
      "from": 1797937879,
      "secs": 700
+    },
+    {
+     "from": 1797948347,
+     "secs": 51
     }
    ],
    "key": "6K8WeZb6PRgvcY9cU5nmuZp9EALCFiC6V1dKrNExXjnK",
@@ -116,9 +128,9 @@
   {
    "floor": 0,
    "what": "Heartbeat, every 5 seconds",
-   "n": 4527,
+   "n": 4938,
    "from": 1797923349,
-   "to": 1797947125,
+   "to": 1797949180,
    "gap": 6,
    "stops": [
     {
@@ -132,25 +144,34 @@
   {
    "floor": 0,
    "what": "Lift clock, every second",
-   "n": 3253,
+   "n": 5142,
    "from": 1797944023,
-   "to": 1797947276,
+   "to": 1797949215,
    "gap": 2,
-   "stops": [],
+   "stops": [
+    {
+     "from": 1797948347,
+     "secs": 51
+    }
+   ],
    "key": "F65PzAVUQ8PcgJ6Y1EquokmdmNfKyisJAXavAmr5ePdS",
    "scheduler": "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce"
   },
   {
    "floor": 1,
    "what": "Face-off clock, every second",
-   "n": 11838,
+   "n": 13842,
    "from": 1797934165,
-   "to": 1797947129,
+   "to": 1797949183,
    "gap": 2,
    "stops": [
     {
      "from": 1797937879,
      "secs": 786
+    },
+    {
+     "from": 1797948347,
+     "secs": 51
     }
    ],
    "key": "9uj1Vr7RgbcRje4sUUDaYDcHoehc2bXM6mx4orwJuXFW",
@@ -159,9 +180,9 @@
   {
    "floor": 1,
    "what": "Heartbeat, every 5 seconds",
-   "n": 3031,
+   "n": 3442,
    "from": 1797930832,
-   "to": 1797947126,
+   "to": 1797949181,
    "gap": 6,
    "stops": [
     {
@@ -175,25 +196,34 @@
   {
    "floor": 1,
    "what": "Lift clock, every second",
-   "n": 3257,
+   "n": 5146,
    "from": 1797944022,
-   "to": 1797947280,
+   "to": 1797949218,
    "gap": 3,
-   "stops": [],
+   "stops": [
+    {
+     "from": 1797948348,
+     "secs": 50
+    }
+   ],
    "key": "5ydk3EWdFJwjg3Nq3CXeCD8m3CrpBLeLo6D5GK2gMa7s",
    "scheduler": "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce"
   },
   {
    "floor": 2,
    "what": "Face-off clock, every second",
-   "n": 11823,
+   "n": 13827,
    "from": 1797934183,
-   "to": 1797947129,
+   "to": 1797949183,
    "gap": 2,
    "stops": [
     {
      "from": 1797937879,
      "secs": 783
+    },
+    {
+     "from": 1797948347,
+     "secs": 51
     }
    ],
    "key": "5A8sQm4wYLBbaFsPC7gKcunuPMGneDiaxRCBnDaaGVWD",
@@ -202,9 +232,9 @@
   {
    "floor": 2,
    "what": "Heartbeat, every 5 seconds",
-   "n": 3012,
+   "n": 3423,
    "from": 1797930934,
-   "to": 1797947126,
+   "to": 1797949181,
    "gap": 7,
    "stops": [
     {
@@ -218,11 +248,16 @@
   {
    "floor": 2,
    "what": "Lift clock, every second",
-   "n": 3259,
+   "n": 5147,
    "from": 1797944023,
-   "to": 1797947282,
+   "to": 1797949220,
    "gap": 2,
-   "stops": [],
+   "stops": [
+    {
+     "from": 1797948347,
+     "secs": 51
+    }
+   ],
    "key": "BnKN86TF8rnbxvdm6Q3A494rizPAikdRoko9z8nGbanH",
    "scheduler": "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce"
   }
@@ -2890,6 +2925,79 @@
    "status": 3,
    "endT": 1797946873,
    "exit": "146506657390",
+   "by": [
+    "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce"
+   ]
+  },
+  {
+   "floor": 0,
+   "sig": "4Tg3CtSgwwRgSf6WT5siMyQFGxajPc7JBK5ge8HcMmbLXNFokGZGGcP9dYY8XrFSk3kbnFkQDbJRs28WpFc2HhTL",
+   "t": 1797948464,
+   "round": 72,
+   "nonce": 61,
+   "player": "7TBv3DCsAXDB7qxJk1X7Z9uc9pfdrjQPzcrpMLfF5jLc",
+   "asset": 1,
+   "side": 1,
+   "start": 8000,
+   "grip": 1000000,
+   "entry": "5747411670",
+   "steps": 8,
+   "prices": [
+    [
+     "3ZwmnMKEQVDwr6dtxRSxVZosbPVmrejDyqJRLth6ndR7h9L9HZctK2zmV2AF5PPJ9sZ6YFAieeDEaFWaFZKEroSf",
+     "5747411670",
+     1797948466,
+     800000
+    ],
+    [
+     "4XUmBiDAs8aNrGzF1gwTrqw1yPRsvjDk2myGSpctzfGGP8bubVmxkVWBodiHsU2pSBWznacv8rUwkBUg41e8KPqw",
+     "5747142385",
+     1797948467,
+     758901
+    ],
+    [
+     "4PxCAYZmhkf2D8K3eGNtfRXkvKj1UDfzLpmzfEapSZvUsAxpmKZhh4JHyGsAXnecFG5Dy7QHoa1dTPHNyF7ggUGJ",
+     "5747142385",
+     1797948468,
+     758901
+    ],
+    [
+     "4D8PjksELZJbvr6F5kSMNakfFwiURxmozSKVGQVLZboT5uVesqmXMJWw6w6WdrChvu71MCXwwGoqnoa4A3M8aZZn",
+     "5747014073",
+     1797948469,
+     737013
+    ],
+    [
+     "3PiqqXmK3WCbkcdFVvdHBmoUmbYBKzdqpZZ7YShq972pRxtwusNZDPk84BQKexZW5bRvgGDNwMsDnwBkDWyjoC2k",
+     "5747017832",
+     1797948470,
+     737694
+    ],
+    [
+     "dSRmrwcJcVtYCed7TgmuexYbQ5NWsm4NF5wCFsCwmX7pDN15AkPUkuSZyVrrrZKz5MTp5Moc4Afo55ANsMDcCN1",
+     "5747055852",
+     1797948471,
+     745044
+    ],
+    [
+     "4Z8TjPsst52ufRhtXtdA6fP3z4Z79M9oDGyHbhA2U4TuUvBUqoMuursUNNnVoWNfedBBrCYFcefga3AcBHKhy2sD",
+     "5747796507",
+     1797948472,
+     898467
+    ],
+    [
+     "5JavQhN9TbXH5f6DD9d3daKGqmJJFnyxSKA33eGcVR6XqSAf7CfDnSmhXdijU8AnhUwcoi1ycpbxdJAFKyyaA7jy",
+     "5748249001",
+     1797948473,
+     1000000
+    ]
+   ],
+   "entryAt": 1797948466,
+   "at": 1797948473,
+   "end": "5JavQhN9TbXH5f6DD9d3daKGqmJJFnyxSKA33eGcVR6XqSAf7CfDnSmhXdijU8AnhUwcoi1ycpbxdJAFKyyaA7jy",
+   "status": 3,
+   "endT": 1797948473,
+   "exit": "5748249001",
    "by": [
     "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce"
    ]
@@ -23025,6 +23133,1264 @@
    "by": [
     "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce"
    ]
+  },
+  {
+   "floor": 2,
+   "sig": "2LZkWUJWJqQYYGPpVxWjvicM9vgcXcE68m4UZg2do2sRbF7hSD2XsDsT2CRifPhpDhzBar1bdrswFwNgvELi7XHN",
+   "t": 1797948575,
+   "round": 98,
+   "nonce": 96,
+   "player": "4N9bZfJnpuo6bSRX5yy5ub6vLqHen8y2iEU4HEMiGfpR",
+   "asset": 1,
+   "side": -1,
+   "start": 1780,
+   "grip": 1000000,
+   "entry": "5749518238",
+   "steps": 14,
+   "prices": [
+    [
+     "2QiYg4di8YLqXVgMhmCftjZaMbUqbd7ttuG9TRKh2rhAEQDkYjBQKtQ7YYrvefnVbrQExqHGL1kd3ZN9qcLjpgXg",
+     "5749518238",
+     1797948577,
+     178000
+    ],
+    [
+     "5jGKibnaiRox3BB2i5gvtJP35ypHXvfkk4ACSzBk4bXYuthNYEVo1KUHf8wWSP43qmqGLBkuKqXjFZieVDDdTbZh",
+     "5748352975",
+     1797948578,
+     355781
+    ],
+    [
+     "3ZJhyUmPcqnHQ4Tx9MdkAJgnetTJghkQoDdosWv6o6a2epRKaS7aVmQQhJ4kLwL9o2FmTGKQ8yg8A2BjmjHrfuKg",
+     "5739090965",
+     1797948579,
+     711562
+    ],
+    [
+     "29CJPf7vhvuFSvMfjejurs6t3ystPNSrqwbv2KddsoGE152iW4koBn39E8kBFLxxmP2v6thKSQo7hyeroeeHZnLD",
+     "5738327245",
+     1797948580,
+     842026
+    ],
+    [
+     "AVJesEr8wfgcBDqyfKidwUtvps6ZGsEj4VSBbd6tWAXQvrxNHKzCnvLSTYDrW9xBZ2mz34oAZer6tbgo9WwKkfK",
+     "5738335581",
+     1797948581,
+     840513
+    ],
+    [
+     "2b3mc3jQ2ignUf6xxzq9TaWR95q3A4VnjX4oH3vKATgpD6dQPx3ctWSRjrUHKzYENkzk53rCXt8GyHtN3nt3wv4z",
+     "5738364525",
+     1797948582,
+     834909
+    ],
+    [
+     "5F3GmQ4vfFF7MipeyeJALAH8k2hdwygA5y8R6HPLkGmoHSw8nEBv35otiRzBk6XLPNbAaSb3Y7MULydzXuVvTE2R",
+     "5738683009",
+     1797948583,
+     768837
+    ],
+    [
+     "4MrPZ1imi2o6oLtegEPy6PS4jdCemtBZCg1Dx1UDtWU47wiksoevUBsp1AUbpCDGXToj8dmSrJJsw73yTsXSGhKf",
+     "5739363370",
+     1797948584,
+     616841
+    ],
+    [
+     "2stzBGbujCA1GbqhJAEmWfYKe4cPUsvnp47i67Xzeh92haaGH5UQswxoWWDYPpF6C3MjZscmEFeVYm2CCCpfxhWz",
+     "5739363370",
+     1797948585,
+     616841
+    ],
+    [
+     "3tStL1857EPKL1iBDSF4HM9krQr5t6bf4c1gMnb7UG2FbYVWgZgHJXpGSWRC1bQvsqHQp3aePYoafUYFNu4wWUgX",
+     "5739363492",
+     1797948586,
+     616809
+    ],
+    [
+     "LUTiC9gZVPTZKvsJ25pQBUQ4jTrvMEmvsVAhhWZTufVFs3Yq1Ygi6KWVxBQJFNZJcQsYGV3M8VyUnan78nvYiw8",
+     "5739468866",
+     1797948587,
+     586210
+    ],
+    [
+     "5AYRMnUh5pUSjoRsuJbkBWLccgFWisyRkCkV3iZgUxp9Upo8s8uPsrhtVmuoVA9fvc49ULVAVXyHSjUDZDuwgJCu",
+     "5739500117",
+     1797948588,
+     576127
+    ],
+    [
+     "2gc8LBPZCFDjcoMxtncLjw8Pfgosc7XA7SuYRun6ZpxcXnJS5eb5zhqgLU6W3G575JzUzHVV6EZECE1jdZo1q7JM",
+     "5739363370",
+     1797948589,
+     625763
+    ],
+    [
+     "Gm2hgASdY3mHeGnXEqvvfVt5etGSwYnRbKUSMcNwqYQnTbyqkmeg2BvAf5e1vfkmwXfKmX8CRLwauQzVMStLW1e",
+     "5737972926",
+     1797948590,
+     1000000
+    ]
+   ],
+   "entryAt": 1797948577,
+   "at": 1797948590,
+   "end": "Gm2hgASdY3mHeGnXEqvvfVt5etGSwYnRbKUSMcNwqYQnTbyqkmeg2BvAf5e1vfkmwXfKmX8CRLwauQzVMStLW1e",
+   "status": 3,
+   "endT": 1797948590,
+   "exit": "5737972926",
+   "by": [
+    "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce"
+   ]
+  },
+  {
+   "floor": 2,
+   "sig": "hsB9MWRPtwfyHwM4wq7hBNtLVkhsD855rBJvF8MAJrj4wBmJCUm1nU7TMsukbNVVt41pAdAP9dtY5gG38miRTbX",
+   "t": 1797948602,
+   "round": 99,
+   "nonce": 97,
+   "player": "4N9bZfJnpuo6bSRX5yy5ub6vLqHen8y2iEU4HEMiGfpR",
+   "asset": 2,
+   "side": 1,
+   "start": 2800,
+   "grip": 1000000,
+   "entry": "4527493103234",
+   "steps": 18,
+   "prices": [
+    [
+     "3UwzWbGVJsY6AYWEUQKMN1XwL22X77CUccQie2NqmbUtMiupqJ2nxxZVb3GjcipuBFbWmJidiLVBsreDkMeqQ3CC",
+     "4527493103234",
+     1797948604,
+     280000
+    ],
+    [
+     "2H5EyK5QrRuSE88aMRifSyLds1uvdUrPJjXb9VCksKBAZgcsgMj3But7M7W6LfkepWyLxr2tgZJsZ7RNB2Czryyc",
+     "4527289143311",
+     1797948605,
+     240484
+    ],
+    [
+     "5MZuhRrkv6RpG3eX33iDAaC1kaPJ5cc7Qg5v5B3GxFTuwSSD8SPEhrWdjTztLcQ9s64jWcZDoJWN6zzHGRpUcF9u",
+     "4527250508376",
+     1797948606,
+     232583
+    ],
+    [
+     "5W5Me5gxmkdetobD4YFLEkScfSxwZNE57CPg8rCGAoFABSA1LG3hp6U5utYQiAov64p58X3TWJrehWQ3YMW1jnGa",
+     "4527272411267",
+     1797948607,
+     237326
+    ],
+    [
+     "5GmAn8vkZi9ztvyqUZ93VE6gKmc3Gu7ZneZyDXpkfgyGdt5DoYPJiQHqxruvTCvCido78zibJcmLyiRW6eJ54oeL",
+     "4528119789557",
+     1797948608,
+     432296
+    ],
+    [
+     "3yzTJ5b2Ubr6YtxqBP2gBrrnmjn52JEKBgbHSWMZTbNRia3pmv15ZCyNwybNhfWuEiJBZaaA2bE5QmXLBodu3ifU",
+     "4528124232157",
+     1797948609,
+     433386
+    ],
+    [
+     "4MvL3GgJfrsUngJEQNB7ZawrK5HhrBgSL277uQ1T3LwmskktThtyTEPPSoXAjDxcSzhUe5g7SMDWvoHsKYdABi4z",
+     "4528449000000",
+     1797948610,
+     518769
+    ],
+    [
+     "45WzGHzuRSAbFgyyXKxn1wTKZ547kMiidMLUVmtT8s5jyP8sy3xn464rq6cA5z57NPiPdVKxM7hxKLxPaXBkUQxr",
+     "4528688783833",
+     1797948611,
+     586654
+    ],
+    [
+     "66KUUVUv7ngTCK7kK7TtarAZ5dubdDNzVVMYu2eGKuJxK7izku5xsGVLbXgzi1mCFQotZvPpw1pkVTRcRVspc12j",
+     "4528857471023",
+     1797948612,
+     638388
+    ],
+    [
+     "2cwGWxw38PZViDRenjWG5Gm3vuotvCWSULnxS6DvRzvQrvRTzAeh4VEPhKevqLo2ozULaRTY3Bdw3AFQBu8PUk9n",
+     "4528875489754",
+     1797948613,
+     644416
+    ],
+    [
+     "3WyujbHaJ5e1N81c44MesDggW5FPdmGLQ8woJDfQRAJWeZKyRUvLV1LCGeh3JnZee7rsv5VdigPLyHYWguimgAk9",
+     "4528861887758",
+     1797948614,
+     639411
+    ],
+    [
+     "3wcsv6SMfnDFbKpRhmaUbbcamxTarcJo6heJXUVzgX5b31Lty8y12ZQmdfNndXbqwT84T8GWFEby5hbmLTsKJXN2",
+     "4528846536272",
+     1797948615,
+     633134
+    ],
+    [
+     "2bC17S8mRUYAtefBGaYgZfgnkqHdB1xvD2itZK8yQn9Vfu72rgoaDYUGZi3kyvQ56v49q4Tjfaa3wfQVjkdssjc3",
+     "4528851142182",
+     1797948616,
+     635252
+    ],
+    [
+     "2VSWqkjJSsdgFckcZEbeEd8kbURicc2HHVzxtYw3Tcy56rM7i3y3Vt4XLbZpSkLE8T7caHKW4YeYGdDUWoMrmsb",
+     "4528843343705",
+     1797948617,
+     631153
+    ],
+    [
+     "3q8RjVjEPeMMzxAZrPkL7L5VhZCVr9Ss8m4Wc2dGMk98pZrMLdYiY9aVjeXfrU2BsTH6WBEHZLdJqaBG8b6bbmZ6",
+     "4528840713986",
+     1797948618,
+     629541
+    ],
+    [
+     "3h78HLRni6bMNUL2nk8EfcTThv2N9eqQyKjdmwups6vtnhyGCsGrAvZYcxf1LEwUk3xcZfs4MvYQNLdVsKXS3dbb",
+     "4528861933098",
+     1797948619,
+     645158
+    ],
+    [
+     "3tgZWCM7aQqZw1Bq4rEcyAgP4ZvUCgcVqgeALyMpvb6feJNgiHjBU6JsUEjbVvPTB8kntELeKwXt7v6cwgB6YPbR",
+     "4529089822534",
+     1797948620,
+     854822
+    ],
+    [
+     "4dumtj9AnRRZkiXoazKHgoEeqnGq9V4Af4hAT9V49GG1QM4f2ey5iNMjtdQySnpdDkUCXhriUFRMw1EYD8GzzExX",
+     "4529310660802",
+     1797948621,
+     1000000
+    ]
+   ],
+   "entryAt": 1797948604,
+   "at": 1797948621,
+   "end": "4dumtj9AnRRZkiXoazKHgoEeqnGq9V4Af4hAT9V49GG1QM4f2ey5iNMjtdQySnpdDkUCXhriUFRMw1EYD8GzzExX",
+   "status": 3,
+   "endT": 1797948621,
+   "exit": "4529310660802",
+   "by": [
+    "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce"
+   ]
+  },
+  {
+   "floor": 2,
+   "sig": "nR91p7TQcFALsc87eHMcwt8AWAmEHB3EwW8CJED6RBuWSweZLQVXFWiVkrSxmrgQzLnyagnQZbMByHpugzrYvKv",
+   "t": 1797948626,
+   "round": 100,
+   "nonce": 98,
+   "player": "4N9bZfJnpuo6bSRX5yy5ub6vLqHen8y2iEU4HEMiGfpR",
+   "asset": 2,
+   "side": -1,
+   "start": 2146,
+   "grip": 0,
+   "entry": "4529077929948",
+   "steps": 23,
+   "prices": [
+    [
+     "57VwCkWe1xdUj4wTHFWV7YTVK88ZtbHXTTcRhSfQ8Mx9VGH4njqW3KjbqwFq1i9oPYrxFmfzttxr4Xt5WZPAS7oH",
+     "4529077929948",
+     1797948628,
+     214600
+    ],
+    [
+     "ehij5FPf7F6fjFMWPb8agiieAEvui44X4aT1ogYbJCKemNoBSK4EfLb4omNzBM7pD8GUHWtVdByFAumrBAYKQZo",
+     "4529079154760",
+     1797948629,
+     214363
+    ],
+    [
+     "5NPDpoRtqgVmEjLhXqFKmG86xuFydBRzvikw4aocx4v4SxSnHSpYTKL9CHMmkYo7DRvuXBgcsUab5mVeKgXzTgo8",
+     "4529237114163",
+     1797948630,
+     182070
+    ],
+    [
+     "4VxTABj8dSu9TF3q63qX3izVd9BGXXWgMbtASv43ng9HDznJLrVNnBubs8BNxyxXgFJiPQLoaNKGHuB7cLgg8eoy",
+     "4528992427240",
+     1797948631,
+     235034
+    ],
+    [
+     "4s4nxueZeKxrBhaBczDjDZAtcNSwTJqtXU4RoUrfnWH9RbXUfgtjarLMpvcUtFe5usmrwAhuKNkVp1P2na5mKX9x",
+     "4528988431660",
+     1797948632,
+     235952
+    ],
+    [
+     "3hHHE33k62gyfvrYFDNYqNqEbBPkvqGAb79b9B95Nn9u8kBX4fcnwsYxD5Dzo5tYrd4rvQzMwD1cC9e38uJ3fA7w",
+     "4528821224460",
+     1797948633,
+     276973
+    ],
+    [
+     "5ss8cqSfTCtnecGuYhZanaRYY4Z9yk4HzXAzGVbtif9LbScESHHAJip5D6KYA6dTXsn3wA1djrXnXFHgbToQstne",
+     "4528655490576",
+     1797948634,
+     320538
+    ],
+    [
+     "2ZwgH1XFGSduuruq8xqvq6YuaDCiUDpAwysUMWDJqbAvp8Q7HzfZUnf41Jyb1txuQNoErw9AVHS9Z5mDr2SeydjC",
+     "4528528765585",
+     1797948635,
+     356413
+    ],
+    [
+     "44uoeFoS1QRZ4uPB2NsUfbYsMpX9jhbD2bg4JFmkqgjKym23PtH7HCJJnR3ai7Sx4hFskj14rotKnCEtC5M7KjTF",
+     "4528528730350",
+     1797948636,
+     356423
+    ],
+    [
+     "wG66kVrqScqJfhrPo5BTVVzQrooFSEnK8J4kdVznETVLex2UCPKxgq8BEX6nqi6z3LfNSzNK8j6yKiv4kouz75a",
+     "4528438040515",
+     1797948637,
+     386765
+    ],
+    [
+     "2LTV2xjdVDm9EunuCGHZyW8b9jKLpSfyuetnygRYgWxYNJYKTraTjws4KS9ag1mVAwdV2ZLgFgR43912wroVdBAw",
+     "4528344482385",
+     1797948638,
+     421198
+    ],
+    [
+     "36BcfYUF74qJqEcJ1YKmpmzyqZkQ4SHVAGUwkrXZMmKySiAn3ZFNmzKZkAGrdqsg4xx63NZNWEku6BdJgUwNwHES",
+     "4528314177535",
+     1797948639,
+     433591
+    ],
+    [
+     "TXm1HoA6fHx26waVq4mdSX1cUDc1SkKxGqBqyMYezp6RNeNZxwRMDtwUf4kYiaiifsWh9W9b15evX2F3qqfywru",
+     "4528314177535",
+     1797948640,
+     433591
+    ],
+    [
+     "pELKe885hz54TovYLB4ShapUbjbZHiiHcYoDintch84pBSPrAWf6pa3EJHtwBMzFCe4jMqZcCFe5TAdyoSgbQqJ",
+     "4528226554693",
+     1797948641,
+     479662
+    ],
+    [
+     "5vs9JNapfyDidYardDdjFhS9RyPnCs9xkeH4PusNDvfsZjtwZRNW5GasTRMFjAP17sxwZ5ieCGBWreH93ueHMbTP",
+     "4528141064683",
+     1797948642,
+     532104
+    ],
+    [
+     "5S4n16YhGdXXQpgeQi5EDkC2UrWbA83nBBueosey5ynUaJ5TikLjGHYSRPgSQrRwPW36Jw5JXMC4VgHt36XoYCD7",
+     "4528068450849",
+     1797948643,
+     585557
+    ],
+    [
+     "2r6qGoe9rrmTAHwcy8ehVDbGLCVTYuvy6eg9vbcwbGrbdrFq99DABpfVPeDdHDS8csxXDYfugajL5osx3ha6oWXC",
+     "4528133666788",
+     1797948644,
+     525547
+    ],
+    [
+     "r4GhqSZS1Xdy2GtNcm9jczq5rtAufGZ8CztyvXuthWXGMF6UtVmARa7e6XN95wmxsNZussH1qGvmnSD7gqQDErE",
+     "4528158758404",
+     1797948645,
+     494763
+    ],
+    [
+     "3G2p6wwyYSNd4jxK5b9mEC2vWqs5hBBdSct57D6RXiGKxJF8oybwpTLcByRvaVfyXpiEFkgEXdg4oaeBHMZpyKDJ",
+     "4528165286248",
+     1797948646,
+     482750
+    ],
+    [
+     "4BFGA9W921yjAzbQmdzueHiUqJFFC97j6pWPw3iKJfDuZCDMBfNMLxTw4kPZKoXTssRebcF2W66ukbdTgaLrgN2S",
+     "4528152004266",
+     1797948647,
+     531636
+    ],
+    [
+     "5ZCLTDEgWj5i7yQUUUwY6WLs3w1qbBfmNvUinBE7ToPa2n4NourUBLcFJgeeB7voTtuDPzsXYpRXCMEPJfASGNW1",
+     "4528187317870",
+     1797948648,
+     401659
+    ],
+    [
+     "5ZFin2Mohb8bhB1TDpgVDV5byTQpV9u1epBicv54xT9VcLBRWfs6RGTVizaZ7U3kUZg9yATXAGxmPQVqZ9aUGr7c",
+     "4528278010465",
+     1797948649,
+     67852
+    ],
+    [
+     "4kQ1Hn94UAgBJmEsq8kZY6ksZKeGP5Z2i1y8cbkAKUhvdvzUE4rQ4Ngfoy7jf3UAocdxCK4CVBcdxRqaU2i6mYmY",
+     "4528964635184",
+     1797948650,
+     0
+    ]
+   ],
+   "entryAt": 1797948628,
+   "at": 1797948650,
+   "end": "4kQ1Hn94UAgBJmEsq8kZY6ksZKeGP5Z2i1y8cbkAKUhvdvzUE4rQ4Ngfoy7jf3UAocdxCK4CVBcdxRqaU2i6mYmY",
+   "status": 4,
+   "endT": 1797948650,
+   "exit": "4528964635184",
+   "by": [
+    "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce"
+   ]
+  },
+  {
+   "floor": 2,
+   "sig": "2DzsYN9oTabzhc81DfrJMUuVmLrTBagdJTXxqUWZqzdtoupWXpQDstmd36UAsJVnvSSQ1vg6qVo53SkvKhsjo5iP",
+   "t": 1797948654,
+   "round": 101,
+   "nonce": 99,
+   "player": "4N9bZfJnpuo6bSRX5yy5ub6vLqHen8y2iEU4HEMiGfpR",
+   "asset": 2,
+   "side": 1,
+   "start": 4000,
+   "grip": 0,
+   "entry": "4528996311000",
+   "steps": 14,
+   "prices": [
+    [
+     "3tJxQXCw2fqorvgGxPybTtJn9uASibwVLq3QzCZqhyu2VAcAgxEaPX2dZgAgjPU5qqZAbawsqjSCUcSrFgxzZsBA",
+     "4528996311000",
+     1797948656,
+     400000
+    ],
+    [
+     "2cV1bnB7XnkDk8J7KN8jgtxKv4ygRnngf4n8gCNKW6PP5V6v1Kr3SRBfwczmjBzJL9v4Eieaz9LDhfc9X93r85Y7",
+     "4528962878751",
+     1797948657,
+     393525
+    ],
+    [
+     "4V2tRdjVc9wK2cQKzodj3eWfp1BzPLtGuARxu66wAdvX5dzskPQXA4wKV9mWBuBrmDVbKVE4bbJbeH8nj5onKvPz",
+     "4528957465915",
+     1797948658,
+     392419
+    ],
+    [
+     "2aHEuosNu2PUF7vDQr662JuWPh3VMrrtwUkeiKPn2qXyCfBcjKNDkssoLWXN2KBSiTruJNSaBA8jTxWvtdvLydBi",
+     "4528795473548",
+     1797948659,
+     357353
+    ],
+    [
+     "C4NHLbcgZUsoH7F3c5Qgf6859p74YLeHsdNF7Bkq2k4ATfmuX4purC9aegbccCT737USv6mZqwJhS3RLZfVm1Yb",
+     "4528541016926",
+     1797948660,
+     298826
+    ],
+    [
+     "39dhdUMB1px24EkGEDvBKcfmGZoEopveaCFLjEWWPYjMeF4VRLgyZ2PCmKYwb6BQSEZ2b1j4HhSF3zBCSvfFGYgQ",
+     "4528441875328",
+     1797948661,
+     274501
+    ],
+    [
+     "4wU3hRKkNy5P9SK8tZQ7gZxVB9YKQSwWvJ3VDnEacWuVRP5UFfgMaeBomq2Kp36ik3Rzrwi9F2SHk5uji4MC55Zg",
+     "4528382923912",
+     1797948662,
+     259004
+    ],
+    [
+     "2x7U3YVtwRRAWvt7jB77RNCGV1Vpa4B5TsknthALxr4HvVCuv6s7ZPRYYLLYdVThqt9D6qqfzcozoEsozz9sj13h",
+     "4528183013691",
+     1797948663,
+     202407
+    ],
+    [
+     "4Xe6UwsxxeEgxzk4iAYEsEyLhHgZbajZzXuj6TUjav9gNjaj5fVizhL2Vjrqf6evh5e9TyBo7j8Tg3eaPSXFMFh5",
+     "4528144365385",
+     1797948664,
+     190553
+    ],
+    [
+     "4292u88u8HWviAtMM1UJGVCgj7GpMWpzFHwxigyWdwwJ7b3EJTBwfXn4HojPJY8NMnnf4ruwVSeQ11RzqrfC6Scc",
+     "4528114785885",
+     1797948665,
+     180656
+    ],
+    [
+     "4jgU2u67tkdxDeb2XBHUspvsoPeEGzPnGrBPWNUkebtsR8BDoQGjgoEJNu3PMTyAzmBKjV9LAsz5z4CfmFTtcy4Q",
+     "4528114785880",
+     1797948666,
+     180656
+    ],
+    [
+     "44BkUP5rvPo5nyCEq8WVsWNh8Kg5QBKJqD5xaX9p9P8GsU4Sa9uv1Yqn7Ccj32CCyHj4ZbBq7tqatSzYsepwNMDy",
+     "4527896000000",
+     1797948667,
+     91180
+    ],
+    [
+     "3MLS7p285CQHTB7BUVLB5o1zdXNidqiiPk7Z96rWBEkgJDFU24dWyZKFmxPFvLFbHSzymtCVzbbMxTk1MfiLAguJ",
+     "4527794752135",
+     1797948668,
+     44595
+    ],
+    [
+     "4QyKwfr72J8T4RUxyAC1T9T7fRBV13wUdxSLf62NqXtXTcYKEETtSTpNUdFskGp2fhm7tSQkJ1iD2XPQd1fAT1HC",
+     "4527371066828",
+     1797948669,
+     0
+    ]
+   ],
+   "entryAt": 1797948656,
+   "at": 1797948669,
+   "end": "4QyKwfr72J8T4RUxyAC1T9T7fRBV13wUdxSLf62NqXtXTcYKEETtSTpNUdFskGp2fhm7tSQkJ1iD2XPQd1fAT1HC",
+   "status": 4,
+   "endT": 1797948669,
+   "exit": "4527371066828",
+   "by": [
+    "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce"
+   ]
+  },
+  {
+   "floor": 2,
+   "sig": "61TwJ4rUx9BD4wVgDeZ1Ggx9Khp1BVyaXKktUaSxfLr4aCyjDnGCajjGsNhHTLduGTDXYSa1TYVGoWrQ9eAwyPgY",
+   "t": 1797948674,
+   "round": 102,
+   "nonce": 100,
+   "player": "4N9bZfJnpuo6bSRX5yy5ub6vLqHen8y2iEU4HEMiGfpR",
+   "asset": 3,
+   "side": 1,
+   "start": 3580,
+   "grip": 1000000,
+   "entry": "147090654286",
+   "steps": 16,
+   "prices": [
+    [
+     "8wXKVXouDmPeHapfEd66exWKJWq4Efd47ZPscdf3RheShnyGxTQVv6CK1eVeFoN9yH4d6YH5eWMqYNn5ZWLjz1b",
+     "147090654286",
+     1797948675,
+     358000
+    ],
+    [
+     "3DXsuW5Poe5aMLsrxxjBNM5mChBf88URAgu5TUZXA6T3QYZC9z3hZ9tq4rrDoMcLcxqSQy5BbFHz6gAcpeXLJhA3",
+     "147090523102",
+     1797948676,
+     357218
+    ],
+    [
+     "3WvRbaH7W8BJXLRueuXL5rVJ56yuLPbZ8iY4Fneyh8jvAABMneJBXgFAskppNVSBHrgiXJdkPgpPkogvybSd4fSp",
+     "147090648244",
+     1797948677,
+     358005
+    ],
+    [
+     "44UhAKn28H4qnMBmn299QLb4ZioeLCk8D8tVSVCmnq63HFrMJ8iL9Dbzwp8Xa9QGc1qbsPg6Qznf2Y3A3gxDrVaM",
+     "147091485603",
+     1797948678,
+     363586
+    ],
+    [
+     "ASmSQ3USLht1oBjxfC9Tuvc3yx9xxbgbW2KMJBrrGxXdwEZBwet98Aw13BYhP533Y1TN3KvTPuFGyP4PEzAxGXL",
+     "147096759545",
+     1797948679,
+     400934
+    ],
+    [
+     "2GGNXDR4rxiW6Bc4fPx4MfvJwxw9EDT3yK1hxhAMAVQZXtWYPHGvpRfya16PytjPr81H9rLSpV4vKfhQr6tA5gpV",
+     "147093832607",
+     1797948680,
+     378826
+    ],
+    [
+     "xfAxmdb4Hz4w4uhwVWNQSriD4amh5K8bjxWxDLStndpen8t9icYSBqczZYpw6z7JiBwQ1B8eCSgVriYMqVdTLGj",
+     "147093330806",
+     1797948681,
+     374765
+    ],
+    [
+     "4ZpZLcQVW3kPPvSm4gQLyjHy8V8MGv9ZGAz6PTH3HWffBtLzwjoF8PKMN9uRmis2FDbnqGoqF6bTmkyhzFEkJYd8",
+     "147091147590",
+     1797948682,
+     355737
+    ],
+    [
+     "524ySZbqHBsBhL3TJ8ePsSbFj99ftuyiskNWaqqWQK1ZH4jPFFEGk5NbotcyoYb8BjGiwoT8j6J4s9cJru5i2mhE",
+     "147092530468",
+     1797948683,
+     368794
+    ],
+    [
+     "P9q9GdvgPvxK3sdD4Q7Yxf2vdxqrCxWnXsWZJVUactaHUP8b24LSkiNExkep6f6BVMS23Kiud8rn2pKQCDeshj6",
+     "147092402015",
+     1797948684,
+     367471
+    ],
+    [
+     "TuEJyo2CG2iYbfk9MpjKGjftoAEJYMj17r7tdj8SsXBhURgHGWChvyZLeBfaYsuoVjaq6GZyDoHwgdTgBKW35A9",
+     "147092402015",
+     1797948685,
+     367471
+    ],
+    [
+     "4ocXhuimX2gTRNYL2rR42ZSyuHYcLVbZTRBEm5HwAABrWm2rB7WZzm1k5vpPK9Z3JtmbfWDLM5zyDeixQ69TXKim",
+     "147132377253",
+     1797948686,
+     734942
+    ],
+    [
+     "3LYZY75m2HKfk4Z2L47ke9xqwFEQ36AGMufgUfx52hwike2wmGaESpKjuQ6mb3r4oiaDKxWBjxVXK7pJhRskV32y",
+     "147131503112",
+     1797948687,
+     722565
+    ],
+    [
+     "5RZ9ZqHLE3tagRjsWosUBwexAbg4qyRnTFXSHqZ4iLa5RDi4y5ZSEGekAJQPXSDtMCe7QfPKkzbmei9xZ3GGmbW4",
+     "147132064782",
+     1797948688,
+     731654
+    ],
+    [
+     "2QxGNnwwESANmBdFp6EUVuWd3Uc3SAFgbWvm7VaCpLeCYF5NZQSjteLP9upi6YzvnYiG3gYxG3Kym7itFjDuCCoH",
+     "147144575967",
+     1797948689,
+     967858
+    ],
+    [
+     "5UN1pjqzV3y1jHTensLpwfZUmQTuy5ZNsMaBEsEwha56Bzr8SQso4FkJfNQb94a1oK4VdGDKCQnWP22vfwydEh8H",
+     "147147390150",
+     1797948690,
+     1000000
+    ]
+   ],
+   "entryAt": 1797948675,
+   "at": 1797948690,
+   "end": "5UN1pjqzV3y1jHTensLpwfZUmQTuy5ZNsMaBEsEwha56Bzr8SQso4FkJfNQb94a1oK4VdGDKCQnWP22vfwydEh8H",
+   "status": 3,
+   "endT": 1797948690,
+   "exit": "147147390150",
+   "by": [
+    "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce"
+   ]
+  },
+  {
+   "floor": 2,
+   "sig": "4gg5d86agWg16tp5qcmQYZL4zLcmepgeLZzkdCbxvpHDXQHVA8Pt3XEeVHNFJ8fxpyV4qHwtpgqyrVsmmGUaEGQ6",
+   "t": 1797948699,
+   "round": 103,
+   "nonce": 101,
+   "player": "4N9bZfJnpuo6bSRX5yy5ub6vLqHen8y2iEU4HEMiGfpR",
+   "asset": 2,
+   "side": 1,
+   "start": 1951,
+   "grip": 0,
+   "entry": "4528000358250",
+   "steps": 9,
+   "prices": [
+    [
+     "5wa4fEn7LaMZThG3JAVh4Rkq8wcGPdoLsZeWizT8Vjyvtzrn5UGjBh1u4tWQAaheRhX7GmmXLgK92oBLwfpKN88k",
+     "4528000358250",
+     1797948701,
+     195100
+    ],
+    [
+     "4vqBWJ2u5VarRoqr53dWhWHRgUWRW5zajHr8bRi3iQfRcYif46Rmm44PsX4u1ysHWKXjoC1HpdhJbfM6Tbm6tZUa",
+     "4527876422691",
+     1797948702,
+     171091
+    ],
+    [
+     "23561geMJBLtQTQDQLg7JkBxDzHvhoz7NRaWpJK62iZ4LG8xtjhC2FkUgpbsz85TBBehrw2tzf2t9AQmrqWcKaWk",
+     "4527844949550",
+     1797948703,
+     164655
+    ],
+    [
+     "97jUi9R7zmksQfyXeFR9eAwQhgT9zdTmD1pqg8KRZScfcyq4uEZA8rFbQNsAGEWQVc5YFpSBrhjB7Zm79SadJnh",
+     "4527813302686",
+     1797948704,
+     157803
+    ],
+    [
+     "32nwD9iWQ5Y92Xb6c8V89YimYkKqj4fmsSRnLemQ3gW7pquH9qAPF3qFCnYpE3AMBxyxm4oTmiaBGujpyEieAbRy",
+     "4527490737244",
+     1797948705,
+     83594
+    ],
+    [
+     "6qEnA698xF134Fm52NW9omLkMdMnvUAWanW6SpRfAaeHB1eVmskvHy2vASoaCstkEtyqX2zR3o4EjYM4mFCSo8h",
+     "4527309464602",
+     1797948706,
+     39108
+    ],
+    [
+     "2w2e1LYCV8h1wTVBbKDhEMYGdqCkpdkzA55he2w6Y6Bt6qpsXe4FaHLCECDzUAgMXELjdmWti1Aks1hToucrtVhT",
+     "4527412887887",
+     1797948707,
+     66303
+    ],
+    [
+     "293sfQ5kvUbrj1thDHbLJZoocg6TR4KvwbrZK5C6kg3DSyDTnwM4mt4snApj62dEMRTeeCvRxBpZw6ukdkXkhfwB",
+     "4527251353255",
+     1797948708,
+     20561
+    ],
+    [
+     "5oARs35FWxYJhjMzR2xy871YQ55i5jDnN78nZz5ccfFffMvX4LScnAeRw4y89NDxQHZuED8CLMxkY2EeftCuhpZ9",
+     "4527185500000",
+     1797948709,
+     0
+    ]
+   ],
+   "entryAt": 1797948701,
+   "at": 1797948709,
+   "end": "5oARs35FWxYJhjMzR2xy871YQ55i5jDnN78nZz5ccfFffMvX4LScnAeRw4y89NDxQHZuED8CLMxkY2EeftCuhpZ9",
+   "status": 4,
+   "endT": 1797948709,
+   "exit": "4527185500000",
+   "by": [
+    "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce"
+   ]
+  },
+  {
+   "floor": 2,
+   "sig": "4oXVoz2Z7ExDg9dri4KHFZ86vjetJ1RdqZfqZe6f8E1K94YrT7vZz4pDbEJhxboHTv3Xj5r2AYX5fj6bBcKTFYSn",
+   "t": 1797948713,
+   "round": 104,
+   "nonce": 102,
+   "player": "4N9bZfJnpuo6bSRX5yy5ub6vLqHen8y2iEU4HEMiGfpR",
+   "asset": 1,
+   "side": 1,
+   "start": 3728,
+   "grip": 1000000,
+   "entry": "5731158937",
+   "steps": 18,
+   "prices": [
+    [
+     "5uvRKv45WrFyasgzxLFyHtnW9oVyLGgQfR1BaabaLxtKEZ8jEjopwAmkaiQaENUXPB2fu78WQgw1ADwdmaMBazRJ",
+     "5731158937",
+     1797948715,
+     372800
+    ],
+    [
+     "NG3eANjdScfNSjFupu4C5vv5nErjeEPFuTFHsS9z4dD5StrHNESVqDqErygSGbKhAWRroNJ87bCdaHRjyt7pUCX",
+     "5730873687",
+     1797948716,
+     329141
+    ],
+    [
+     "EedY3vVSv9x8qRoyVypdrY5NE4yFJu8rePG65J9TNB66sPKYxfyK8VF8NG7UP8bbxsZT5WXGyCWTrifqipzfFz5",
+     "5730897383",
+     1797948717,
+     332969
+    ],
+    [
+     "5yXgzqtsi6YgFJm6jN5Ccvx4rfpEPmWar5GvWupQdrPLyMdQP5Qry6Cw672sjBotyZau6J4kXSbrFE75CHpp1HqX",
+     "5731017083",
+     1797948718,
+     353446
+    ],
+    [
+     "4xfgdnvQ2Z1mS6RDhuakZosgtopRHNbX9k9BJzggh32mu6iMseD2okkjnw6aU9izieoPEm5dxHexSRYvxRghtBnJ",
+     "5731014616",
+     1797948719,
+     352998
+    ],
+    [
+     "4aAd2pfwEJEvhsWkrr4Hoy2bMvU8S5JG9UUgff5KJUHFatvEe8yFtQRsqUz4o2XhP8dLs8hU9jtUsiP6FgvHbjc5",
+     "5731017485",
+     1797948720,
+     353554
+    ],
+    [
+     "3csf6PMbdEyMyE1rduYTN8iKXaaC9ryLkBRGXnBCBrk9DMw7JmNf3whKFviiTtZ58AqQ9PyJdmq3MQW3x3rNJFZs",
+     "5730956208",
+     1797948721,
+     340826
+    ],
+    [
+     "2ZTEP2H38d2RCVcqmTJyh4qACfzg1A9x9wGzW5KgbNnmf1iM1V9jbbK1GrmSF5cXVm9897rNpn1h5UgeGN6SRqKC",
+     "5730955322",
+     1797948722,
+     340628
+    ],
+    [
+     "5ZMyqn1jLHWaBZRp4Cdk5xFaFzBBXY8w5veTjeyk1GhC3cmba6Qtz6wNEANmbPL74ywZJ8a288X5VFvjnJKnmP6Y",
+     "5731082984",
+     1797948723,
+     371566
+    ],
+    [
+     "4vanR5wNyBNjYYja72zpXeg7LkVDfhHEq1aoT1dkieTH9LyR4DqbJkwf2c2TV3BiZRN1YRgeodahQ9rNDPqnSxPJ",
+     "5731126564",
+     1797948724,
+     383087
+    ],
+    [
+     "5BHVDrpbPTxaniDV2UKyBE5MHo3j5Lbj3pcCfQkps6sY9KFyJbG5fLkveeyzi3NyVJDJwkxW5ADzFcg8GRkKDGeg",
+     "5732871377",
+     1797948725,
+     766174
+    ],
+    [
+     "2nUDEH1tJYiUMvRaLfvrR9hLhNCFZ93n84wnePqxotgkT6NPHmcM1ui5Q1Umrp1kJPmdifvz12HQ6x33oTbZjD1E",
+     "5733219600",
+     1797948726,
+     878658
+    ],
+    [
+     "489neoMrQtpTxnbsiqnyeVtbWfELDKZDWwQTJvysKNXQivjgxAEEkbxnY1L68mmYNDyMY7fxrLbMXGFBm7SoheVx",
+     "5733299417",
+     1797948727,
+     907661
+    ],
+    [
+     "3BHF9wjYsGK6dPLvXudv23HzGF9vtCBh7i3E2feFPtiKpAmFEZAv86J71NPTwa5fJyzTC8iote2sa2QADK6zxoWv",
+     "5732949852",
+     1797948728,
+     815322
+    ],
+    [
+     "C9R89ao4Lsu6VBVXULqqZzH6T9oZvP25Q65BHEj6DY6h49GVvNFPU5Bg64V7QVVedbVEgn8AUDmEPMMTtmhemQM",
+     "5732813482",
+     1797948729,
+     749247
+    ],
+    [
+     "4UbA4AxaseK8UyVUHUZZibsauX7frHeF6gBUjZ3hVKbJJSYxS5Hvhc3QYgyP3RVR9oLcJbEhbfr25o2ToWzt1Vgr",
+     "5733157855",
+     1797948730,
+     949482
+    ],
+    [
+     "3SDattTqvJoEtR296FppQbE1So8q4N6sydD2jUCMnEDFrXtLRebgk1EUyveaAdLxDphyDHcXpmVmUpMRQe5BY54K",
+     "5733065560",
+     1797948731,
+     898964
+    ],
+    [
+     "eXdhBu2tfx6Fv1Hhyseb1GsApmkKi9oMqpPnRhtrPYLBEtGGv7tYjJJ5DAUi3rdNYLWLBH9UymE9Qv6L1SpPcMG",
+     "5733337854",
+     1797948732,
+     1000000
+    ]
+   ],
+   "entryAt": 1797948715,
+   "at": 1797948732,
+   "end": "eXdhBu2tfx6Fv1Hhyseb1GsApmkKi9oMqpPnRhtrPYLBEtGGv7tYjJJ5DAUi3rdNYLWLBH9UymE9Qv6L1SpPcMG",
+   "status": 3,
+   "endT": 1797948732,
+   "exit": "5733337854",
+   "by": [
+    "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce"
+   ]
+  },
+  {
+   "floor": 2,
+   "sig": "4RFNbP9XTRjtWB34hxc93Ne4fgid9K18RnFZNj7U6MCm6kQau3VJFwKuZ5KdRy7NwD3Rp5bz7dkgwDkRhKTRt3a7",
+   "t": 1797948738,
+   "round": 105,
+   "nonce": 103,
+   "player": "4N9bZfJnpuo6bSRX5yy5ub6vLqHen8y2iEU4HEMiGfpR",
+   "asset": 2,
+   "side": -1,
+   "start": 1660,
+   "grip": 0,
+   "entry": "4528972197977",
+   "steps": 17,
+   "prices": [
+    [
+     "PwkKi8jCn3GVtypEfPku73Z9acjzoQjsu8TKEJqNM5Cc8M2PJhKrxpg4iDpRCtBunctMbBD7ryFPapGAJS6yvmk",
+     "4528972197977",
+     1797948740,
+     166000
+    ],
+    [
+     "xUuEgbmzfADmjqrrSUxjdtqa8ZnMCKcpUoWcKUknSQpCyc8fyEm8rrSeddbFaBrjBsmNBSCPxJqoZYp3g9Xra1V",
+     "4529029107192",
+     1797948741,
+     154978
+    ],
+    [
+     "ocf1DTuyc2bphouWUHCLWfJg1e7tesurzY4JFSvr521LwTk76UtxPdqh1Vpk76WCjPCmMK9XLZaQ9AnS9VaVF3o",
+     "4528978590089",
+     1797948742,
+     165305
+    ],
+    [
+     "2DP5P6y2ZdXg4QuAnHTv4qTG1qoRVUJm91zdGjs9WXPqjZW4B8WEavyYvjdLzft2pmwC9YkK1ns2gG3bnmcNXz3h",
+     "4529029726775",
+     1797948743,
+     154236
+    ],
+    [
+     "4B3uiSduQzEKqMcHUKxFdtrBJytKve11zSrgaexVQNBfHj5CCM3g6MZcwD18VPs6mByixkjTTWHrRZ1AhDPSxwM6",
+     "4529133271435",
+     1797948744,
+     130421
+    ],
+    [
+     "2cArEcLHG91dLrPKFsiG5JDnfSPAfZwHXJLTwizKNkSNW6tsH3xJ7JRT29aJCGcPaMbCzda6b66CB5wE24fME8D9",
+     "4528875530595",
+     1797948745,
+     193651
+    ],
+    [
+     "3GvRWusLnEu1sQqnhezpmJQL4gZTPHiTmce6tMxmyJuDCkxAnWyzsxGJ6F7UU2xzrAJC45p29JzTEw9wWSGbNmrx",
+     "4528538928910",
+     1797948746,
+     282131
+    ],
+    [
+     "teAKZ7saY6g4KW7Pps6JKpLQNzZxosYGcVBkAQihUsTFtxquE5hLdTiF5qAWJQiykNqRKpFpiJGHBWjJ4DZoFmm",
+     "4528275136314",
+     1797948747,
+     356811
+    ],
+    [
+     "2Xz6jk7EZy4AgZkK5hCcEw287tsUXQJDWS3P15U5VN7pXUqV5Ur1ttAyYKLKC6u4akGKPoe8bds9c5NcC5uDiUK5",
+     "4528262234995",
+     1797948748,
+     360768
+    ],
+    [
+     "2cBrNvqkFPxYi1ySkok8qF513nWZGjfAhFuB4X7BmFe9R7QRkGNPAdhThvWssGDEzBFqqjqk29KW14zmNkj2sRKo",
+     "4528260237205",
+     1797948749,
+     361436
+    ],
+    [
+     "7XKefFrdgXXfh1CfSiJJ5xZYQH19k8gVzksWw4D3FtbqrFB4CTowKpwysiqi7ZG13sytG73WwDUsw3Hra35xDx6",
+     "4528085887982",
+     1797948750,
+     425606
+    ],
+    [
+     "MREhAR3uABWgSaPJzX848pGjcwHAoNHnwqxjPRxVQs58tWZ5eEk8LCgZ56HPKSz3B3k9SjhZTtUN2XQH1dxd6Wz",
+     "4528042340100",
+     1797948751,
+     443415
+    ],
+    [
+     "4QQePR9FbLxA5HDqbkEBEsqcvFoseZgLYUJtHzX8V6nSkqKFACJaUogeQJdop9eQpw37Sd5HYZCfy1DRYaxhpHpd",
+     "4527965000000",
+     1797948752,
+     478998
+    ],
+    [
+     "5mq6ZUSiJtNSXDvMSZR5dpCnRUh4JawtUNp2i6wHJhUMaPvtz6qd3SgLc1YQTiYZCqbrRjuKXbhhxTotFmL5HXAZ",
+     "4528715975523",
+     1797948753,
+     84111
+    ],
+    [
+     "38UyGj7LZCcxFZXdkQEgXcvfSe8pURpNAcpr4wPfHER8HQB5XFkcsndVyqwM3uFd9aJc8f1VPUNzqEzX9a7Qdeu1",
+     "4528540926700",
+     1797948754,
+     168222
+    ],
+    [
+     "5Bt9NTUou1GBvJ11QkNKrcz75mKQx5PszdBHrfHeauoQouB4CnFurgYLMLUY7dbaTTRzasGVUrH337n8HoWibMaw",
+     "4528379214950",
+     1797948755,
+     287253
+    ],
+    [
+     "5htSp32uPTz3DV7YC92LcQAS8R5CgkW1WwC3TpWara9Cs8GB4Ay51KXZfcVu36eh6FoG41yMYvH1tu8Q6JxZ2txe",
+     "4528753762350",
+     1797948756,
+     0
+    ]
+   ],
+   "entryAt": 1797948740,
+   "at": 1797948756,
+   "end": "5htSp32uPTz3DV7YC92LcQAS8R5CgkW1WwC3TpWara9Cs8GB4Ay51KXZfcVu36eh6FoG41yMYvH1tu8Q6JxZ2txe",
+   "status": 4,
+   "endT": 1797948756,
+   "exit": "4528753762350",
+   "by": [
+    "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce"
+   ]
+  },
+  {
+   "floor": 2,
+   "sig": "cNnhqaveTqou3zCeryKcp3bPHPo2BS3RE1LRCVSc59ZtfJwAdFtyUWV3oCjRVrCxQyMJkQcC3SaF9WaeYyfU48f",
+   "t": 1797948768,
+   "round": 106,
+   "nonce": 104,
+   "player": "4N9bZfJnpuo6bSRX5yy5ub6vLqHen8y2iEU4HEMiGfpR",
+   "asset": 2,
+   "side": 1,
+   "start": 3301,
+   "grip": 1000000,
+   "entry": "4529093894168",
+   "steps": 17,
+   "prices": [
+    [
+     "42pJR1vK4wUfCGJXNCSVQE5ZPfJ9MRpAWUrJ1obahh8QRVKTWabmBxLs2ELREWvKH7zWqDjyDPkFnpyo6UsJx2jw",
+     "4529093894168",
+     1797948770,
+     330100
+    ],
+    [
+     "C8zL3mrDyTgXLdBfbX8ZtYuQBzKmywiMzWAPXxSG3a6qop4G8dnAZBNnBJ5Jyizy3t9XjZdkKnJeVDF58EKDPvL",
+     "4529227590212",
+     1797948771,
+     355994
+    ],
+    [
+     "TuyHvr44vtd6P2fpZryQ6LAWxv8LASVRCqqKsZ7EoxzQoR4DkeQxy3z7QnVAbRtqYUDYxaJUtnGEn24KcrkpzRe",
+     "4529223576491",
+     1797948772,
+     355174
+    ],
+    [
+     "22Q6yprSCfKUvDL1WjXy3Fe8HTrF6iv7jipM9JKNmiUtVcafqzeic4ak4hJgUDAoTzBMEfQFHeCjeAYGaEMUV3o3",
+     "4529374782570",
+     1797948773,
+     387903
+    ],
+    [
+     "4iQ6GqQBJoZ9g37dRW7wvmGEYbyuWEwA62SSrY3Cu2vLq8oRs4TrFFLp5NBUq7DXoVya5zVCupj9oKUQySu97DAV",
+     "4529604844756",
+     1797948774,
+     440812
+    ],
+    [
+     "4Hrtv1JmTPTNkUXhHf5JZKjJ9TXjQ4y377y7ge8k1nCXbGdSjAFWCV2tVtnQzugtb9ZCzkmP5ndXCLmgAUJrpamY",
+     "4529665053964",
+     1797948775,
+     455581
+    ],
+    [
+     "3PNBqsMFR6yh5DJjLayNZvTWdp7cDHMeMBt4auKyWFaY3iV9riwMzQXVFccXRzxLYppJ3gV6Rk3wPoifVkJUNzMe",
+     "4529591467451",
+     1797948776,
+     436242
+    ],
+    [
+     "3RspUwCwrFhdnejDHLB8dgWnvwMgeqXzQ57BLPwr1MqsStgxFEwuvyQ3t6zn4Zy77tbBqsrLoWC5RUaGLLDc3stn",
+     "4529587768660",
+     1797948777,
+     435196
+    ],
+    [
+     "4BhuoV6kM5gP34W9jotCeGSZgWnmjqhf6rF74cUGAztVo6gbV856WQJECCHqF9nK2iYybyoCCNvqjPpphPrp3Ug4",
+     "4529588767555",
+     1797948778,
+     435502
+    ],
+    [
+     "371fAkqJiDwasdRjbYynxYeNUuCfhWawbRWFvRekcj8ZG5qpUJR1Rkbjae8NZGAxB7wKHTB875f83ST2LX7kk2HN",
+     "4529588767555",
+     1797948779,
+     435502
+    ],
+    [
+     "3vdj7emLH1JBUviVSUgmPLm91AVBeUco7VnyAeFeH3nnBijaS2XikMRvtj3JXn2SDPUVzmvS2NTARqpDogFosbYG",
+     "4529647365514",
+     1797948780,
+     457063
+    ],
+    [
+     "4RVmTWcpM4G99zoSo6wvLD1nj2i2jJm3ELjuRdEvKQdBDYWPaHuE2pF3UjKdAaqf15eB88NsuvXC6WLewafuPPFP",
+     "4529772564235",
+     1797948781,
+     508247
+    ],
+    [
+     "yXtu98X39ovP8rbfRYJi9rRgA1pAE96Gk2bdfi5SjNWAwfmdJmBitbmjLvddPjHDYdjTkoauRW4Caoq7gaYAoX8",
+     "4529791094741",
+     1797948782,
+     516769
+    ],
+    [
+     "2tcxDfCvub439KS6GnB7F3AyjTpKQoKxS5pa2iLBnJEFJmUSnbsRJ9gLqTXL2SsoGMYYMk84XGe4ZubzVc1KA5rQ",
+     "4529773563130",
+     1797948783,
+     507555
+    ],
+    [
+     "4TYqJ2iPrfa16XjMk661ti58ofxjeXBvcEeeNRBuaWYZfV13vVtkqwzmLUFHXcCvPHoYqVGURu2gPBwcgb4mLHPm",
+     "4530034423006",
+     1797948784,
+     667521
+    ],
+    [
+     "58t4p84acEnAvKQdZZ9DVdrFwPTC2VcjMqh75aSJS5ESVzBtexHTyhXcRmf3hSJvnNToyXDrtro8UY37BJhEpi4p",
+     "4530046924000",
+     1797948785,
+     676719
+    ],
+    [
+     "5C99nxtEgXCvqLVCZhCDeSFCZjLEapAYPDu5PDwJWz7WD1159K3tTEGJfWBQXf9UwvSaUxEdgW5J6AAFaKX15jMu",
+     "4530404021957",
+     1797948786,
+     1000000
+    ]
+   ],
+   "entryAt": 1797948770,
+   "at": 1797948786,
+   "end": "5C99nxtEgXCvqLVCZhCDeSFCZjLEapAYPDu5PDwJWz7WD1159K3tTEGJfWBQXf9UwvSaUxEdgW5J6AAFaKX15jMu",
+   "status": 3,
+   "endT": 1797948786,
+   "exit": "4530404021957",
+   "by": [
+    "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce"
+   ]
+  },
+  {
+   "floor": 2,
+   "sig": "3VuwFMb4jYmM67KAgp54jbqZJU9w9JNLBBRopXLniacuMMFDkHxeCnGS27ouWWvWrrkLDwHmUYR9Gt2WNupoCj8K",
+   "t": 1797948797,
+   "round": 107,
+   "nonce": 105,
+   "player": "4N9bZfJnpuo6bSRX5yy5ub6vLqHen8y2iEU4HEMiGfpR",
+   "asset": 3,
+   "side": 1,
+   "start": 2140,
+   "grip": 1000000,
+   "entry": "147268652351",
+   "steps": 22,
+   "prices": [
+    [
+     "5vChm1wYHz5uBg46DhkUCocYRb8b1tQq195CAuL9Fa8MyV4riWtHCgT7YzG3jWhKDPpgw3ujHnqYH4a9g2TsNNat",
+     "147268652351",
+     1797948799,
+     214000
+    ],
+    [
+     "53dLw19SpqDHJd4J3SUeW5Xuw4EKTbt8zk1B7QM5SBf1KGdpKdF71UXJ1BTMD6WW2TKYVQJViiCDLZ3JYsubKDbr",
+     "147269622063",
+     1797948800,
+     219776
+    ],
+    [
+     "5oCrzgHeRNm1cxCAcvGjmKNtncmDXfjq9vwdUDKTRioQ7nTeuKPF5JTJG3AafURSf6nqBMpbrFUYnYyqfXx3FtCt",
+     "147264229966",
+     1797948801,
+     185875
+    ],
+    [
+     "Chk7yYEJpzw7SuQ6eLJioY9GY2cGSMYxg2yx5CHfbY7Z1eJ6VPLZxzTnJfxWdSAKvKJqk3ZvebwRxJdXGsK978w",
+     "147265136501",
+     1797948802,
+     191910
+    ],
+    [
+     "YX8JtoBa6etHoX7KyT1xiHp1fQZuLhDwFWEktHtKWNq8qqDUP5fUVtCsFoE7hYqyL8H2MT2Y1RS3qsJzWWfvRKD",
+     "147265216142",
+     1797948803,
+     192473
+    ],
+    [
+     "2khQgRonQCHuTZbg9t9P55U5dMYvGEXqtKNad9HWk5EsWAo6HkH5hWcVofZwCF5QKpSvUcrLp4zsCEHRRnEpArsM",
+     "147274135706",
+     1797948804,
+     259770
+    ],
+    [
+     "29DdTYkfSQVoNkDmhZqYY2efyoSrLJ9Roo5tBZejAfBpNawqmzvWRNpzXfHnvkqiWtC2DgWdZZYS5VgkV29PtCbx",
+     "147271190285",
+     1797948805,
+     235961
+    ],
+    [
+     "2vYUwyUHJ3NDxUESv1yYmVBhF5mWi39yZFfBN66UnPEHUVSTXQZkQo9nsGoEqYRWJVpwDNTrTgQcz9DjENw66Tpf",
+     "147271538195",
+     1797948806,
+     238989
+    ],
+    [
+     "2BsyZvtyCBe7jF9UdQfXtgdksWPL1J1DasWPMGL8tLXH7xfai18aPf6WAj71q33j3cG3VuQA4Lnd1TgFLu3sPV8r",
+     "147265366815",
+     1797948807,
+     180788
+    ],
+    [
+     "36JvJPfLFAKknRBKh9Hni2xpezXNcgX5dyjjtQpebkR5ExZzBq7uMM7ifrDwT4AqPwYunoVUXVM4YZykvDXTZN1t",
+     "147267092867",
+     1797948808,
+     198546
+    ],
+    [
+     "64upxf9BJ3FMav5eoy2sxuZrriW8Lj8iLrah4atuqngec8vZejoMiWJXqviZb9RJTW7PC3onTBPveQt76VAmzXvB",
+     "147270197371",
+     1797948809,
+     233680
+    ],
+    [
+     "49yiivkhr4WGuwvYZZPcKtFJGL89aJxrDCguQGjsHexfypMtw7BKf4E73pMh9VTogYQ8La5bxT5MrVRHrmTgb3At",
+     "147271147293",
+     1797948810,
+     245624
+    ],
+    [
+     "2RWvCChT3XtcyqYSpAeCwsmqV1rHq6gHEmus2pkb4jZcqth4ZwdiziRLYR2KK8EivvcBtjG6HJWVbo4NrWdfW2bA",
+     "147271112973",
+     1797948811,
+     245139
+    ],
+    [
+     "5MZ7ET8KN9S7S27scPizsMfETURTQv5maB2XN21YMmSFi6mwU5yG9WKQtU2xMtBCJ7YpzAoCWGndvZJxsVnMTb4d",
+     "147273038667",
+     1797948812,
+     276271
+    ],
+    [
+     "4Z2DdmmdeW5PRGPYsnZGTEUs99Vf6r4tKU2goiBvUNfPLrRxaYJauwsSxVq3MYaMGFcVDgn2uF5fbaA2ygChA6fi",
+     "147273224135",
+     1797948813,
+     279769
+    ],
+    [
+     "3cWgcK2uaVWKpamBCxifQjYk3ywkGtmiHvvdqhbZytWvmYycF4HeBMqNRZqiGyV3m36H3AJf4vteefhdga2Es2J4",
+     "147274334511",
+     1797948814,
+     304900
+    ],
+    [
+     "2hbJbfm7HsTcHzRrLL3rqdfLAWjSuEYPVKFidbzRVi17vDMdXeKWukH9Jvv29XnR7mWFQzqhfpkjgMWWkBc3jd7E",
+     "147275497917",
+     1797948815,
+     337814
+    ],
+    [
+     "4ke25nHA8Af5qs1DfxZq9buWLLVnKguUhD9qgo9EvSGtdKYihwZZffSUcLMMnwMhKTiBHdcrXmRs4z6BQz6B8Djv",
+     "147280741704",
+     1797948816,
+     535621
+    ],
+    [
+     "5HNtsdqLtQcpRFJLtm14YMvcZbqE4WkrtPk1Crr2QpAQu8Nu5cGzeqRj3h8NZvEozBUa84D9DwN4x54fuKcp9JmS",
+     "147280864619",
+     1797948817,
+     542575
+    ],
+    [
+     "4GaU34shJyvhrAWrTyeHCd7vwBsG7W37AfakkdmASVJj1ccxfhPf4KT6DGVn2TN2TDyvV3x4sH26V8TWtZsiiB4y",
+     "147281018845",
+     1797948818,
+     560027
+    ],
+    [
+     "4CDiMYmsm95Bp3T2K2jcMhPe9LFkMfUompfukows3o5AFhwd4beoBTRQb9KS8s1BTdAtCooWtzhok4n7TMR4eepx",
+     "147282128125",
+     1797948819,
+     685555
+    ],
+    [
+     "4nC9nMXp3KaK2tPxj1v1K91KZPH5PC1hdC5i5Z9PqkoZm7y6Rnsr9kXKCvb1U9RwuCWc2YJXeAyu2kvyzfimgT9J",
+     "147285731409",
+     1797948820,
+     1000000
+    ]
+   ],
+   "entryAt": 1797948799,
+   "at": 1797948820,
+   "end": "4nC9nMXp3KaK2tPxj1v1K91KZPH5PC1hdC5i5Z9PqkoZm7y6Rnsr9kXKCvb1U9RwuCWc2YJXeAyu2kvyzfimgT9J",
+   "status": 3,
+   "endT": 1797948820,
+   "exit": "147285731409",
+   "by": [
+    "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce"
+   ]
   }
  ],
  "duels": [
@@ -23393,6 +24759,43 @@
    "outcome": 1,
    "doneAt": 1797944520,
    "sig": "5yED1LmWHgPxKmC4Jzrq1YX6SyeqdH3NzsPu4DwCd5L3NmyVowN6ue7bG9wapg9uFfgaSCwMkKef9FALz29fYpu",
+   "by2": "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce"
+  },
+  {
+   "floor": 1,
+   "id": 26,
+   "asset": 1,
+   "side": 1,
+   "house": false,
+   "a": "7TBv3DCsAXDB7qxJk1X7Z9uc9pfdrjQPzcrpMLfF5jLc",
+   "matched": 1797948464,
+   "b": "CChxUEUDTJi32TNsQHVN3YbEZxKXbkJR3x3CfUJRehGA",
+   "entry": "5747411670",
+   "entryAt": 1797948466,
+   "by": "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce",
+   "exit": "5746978867",
+   "ppm": -75,
+   "outcome": 2,
+   "doneAt": 1797948486,
+   "sig": "SrYnuM2NGoakq24Rvf9rX4hJUBVovpmw9nvSqa1mQ3fzUz8S9FNFAAAZpv1wnS8vgRqkyG7mCT6eaT62NNaHjCr",
+   "by2": "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce"
+  },
+  {
+   "floor": 1,
+   "id": 27,
+   "asset": 1,
+   "side": 1,
+   "house": true,
+   "a": "7TBv3DCsAXDB7qxJk1X7Z9uc9pfdrjQPzcrpMLfF5jLc",
+   "matched": 1797948489,
+   "entry": "5747249740",
+   "entryAt": 1797948491,
+   "by": "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce",
+   "exit": "5748048832",
+   "ppm": 139,
+   "outcome": 1,
+   "doneAt": 1797948511,
+   "sig": "2PjEoPDnQTmhg1Gic3ghaF37hdrHwarHDGN7Uc3ZKpRpwfjJsLCvnsQuifNe2eWKKRnH25bbJjqXAzvsmDLeVwyv",
    "by2": "EMArtfJE1Za1Ta9tjjCdXXWQjWnn3E8HmTaf7Lbhtgce"
   },
   {

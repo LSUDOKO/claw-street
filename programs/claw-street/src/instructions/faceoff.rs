@@ -9,6 +9,7 @@
 //! The stakes are plays that were already paid for, so a face-off adds nothing the vault must cover.
 //! The one exception is a face-off against the house, which wins ties and small moves.
 use super::play::authorize;
+use crate::clock;
 use crate::constants::*;
 use crate::errors::ClawError;
 use crate::events::*;
@@ -260,11 +261,10 @@ pub fn claim_faceoff(ctx: Context<PlayFaceOff>) -> Result<()> {
 pub fn tick_faceoffs(ctx: Context<TickFaceOffs>) -> Result<()> {
     let now = Clock::get()?.unix_timestamp;
     let a = ctx.accounts;
-    let read = [
-        market::read_feed(&a.sol_feed, 1, now).ok(),
-        market::read_feed(&a.btc_feed, 2, now).ok(),
-        market::read_feed(&a.eth_feed, 3, now).ok(),
-    ];
+    // A tick from anyone else carries no price. It can only close an offer or a match that is overdue.
+    let ours = clock::is_ours(&a.instructions, &a.config.authority, &a.arena.key());
+    let feeds = [&a.sol_feed, &a.btc_feed, &a.eth_feed];
+    let read: [_; 3] = std::array::from_fn(|i| if ours { market::read_feed(feeds[i], i + 1, now).ok() } else { None });
     for s in a.arena.slots.iter_mut().filter(|s| s.running()) {
         if s.mark(read[s.asset as usize - 1], now) {
             if s.status == FACE_LIVE {
@@ -279,6 +279,8 @@ pub fn tick_faceoffs(ctx: Context<TickFaceOffs>) -> Result<()> {
 
 #[derive(Accounts)]
 pub struct TickFaceOffs<'info> {
+    #[account(seeds = [SEED_CONFIG, &[arena.cabinet_id]], bump = config.bump)]
+    pub config: Box<Account<'info, CabinetConfig>>,
     #[account(mut, seeds = [SEED_ARENA, &[arena.cabinet_id]], bump = arena.bump)]
     pub arena: Box<Account<'info, Arena>>,
     /// CHECK: SOL/USD, verified by market::read_feed
@@ -287,6 +289,9 @@ pub struct TickFaceOffs<'info> {
     pub btc_feed: UncheckedAccount<'info>,
     /// CHECK: ETH/USD, verified by market::read_feed
     pub eth_feed: UncheckedAccount<'info>,
+    /// CHECK: instructions sysvar, read by clock::is_ours
+    #[account(address = solana_instructions_sysvar::ID)]
+    pub instructions: UncheckedAccount<'info>,
 }
 
 /// Ask the rollup's scheduler to send `tick_faceoffs`. No instruction here cancels it.
@@ -295,21 +300,24 @@ pub fn schedule_faceoffs<'info>(ctx: Context<'info, ScheduleFaceOffs<'info>>, in
     let tick = Instruction {
         program_id: crate::ID,
         accounts: vec![
+            AccountMeta::new_readonly(ctx.accounts.config.key(), false),
             AccountMeta::new(ctx.accounts.arena.key(), false),
             AccountMeta::new_readonly(FEEDS[0], false),
             AccountMeta::new_readonly(FEEDS[1], false),
             AccountMeta::new_readonly(FEEDS[2], false),
+            AccountMeta::new_readonly(solana_instructions_sysvar::ID, false),
         ],
         data: anchor_lang::InstructionData::data(&crate::instruction::TickFaceoffs {}),
     };
-    let k = ctx.accounts.arena.key().to_bytes();
-    let task_id = i64::from_le_bytes(k[..8].try_into().unwrap()) & i64::MAX;
+    let task_id = clock::task_id(&ctx.accounts.arena.key());
     let accts = [
         ctx.accounts.authority.to_account_info(),
+        ctx.accounts.config.to_account_info(),
         ctx.accounts.arena.to_account_info(),
         ctx.accounts.sol_feed.to_account_info(),
         ctx.accounts.btc_feed.to_account_info(),
         ctx.accounts.eth_feed.to_account_info(),
+        ctx.accounts.instructions.to_account_info(),
     ];
     ScheduleCrankCpi {
         payer: &ctx.accounts.authority,
@@ -338,6 +346,9 @@ pub struct ScheduleFaceOffs<'info> {
     /// CHECK: feed the scheduled tick reads
     #[account(address = FEEDS[2] @ ClawError::WrongFeed)]
     pub eth_feed: UncheckedAccount<'info>,
+    /// CHECK: instructions sysvar, read by clock::is_ours
+    #[account(address = solana_instructions_sysvar::ID)]
+    pub instructions: UncheckedAccount<'info>,
     /// CHECK: MagicBlock magic program
     #[account(address = ephemeral_rollups_sdk::consts::MAGIC_PROGRAM_ID)]
     pub magic_program: UncheckedAccount<'info>,

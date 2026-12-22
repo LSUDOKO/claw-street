@@ -35,7 +35,7 @@ flowchart TD
 
 1. **`move_claw(dx, dz, seq)`** moves the claw at most 80 grid units per transaction. A session key signs, so there are no popups.
 2. **`lift_claw(asset, side)`** closes the claw on the capsule below it and opens a trade. Aim sets the starting grip: 80% dead centre and 25% at the edge on Floors 1 and 2, 40% and 10% in the Pit.
-3. **`tick_lift`** feeds the next oracle price to the lift. The rollup's scheduler sends it every second, and anyone may.
+3. **`tick_lift`** feeds the next oracle price to the lift. The rollup's scheduler sends it every second. A price from any other sender is ignored.
 4. **At 0%** the same tick settles the loss: the capsule slides 30% of the way to the chute and the turn passes on. **At 100%** anyone may send **`land_lift`**, which asks the VRF for randomness.
 5. **`vrf_grip_callback`** credits the prize, updates the leaderboard, refills the empty slot and starts the next turn. It runs only when the VRF program is the top-level caller, signs with its scoped identity and answers the current nonce.
 
@@ -76,6 +76,14 @@ The first four sealed capsules were drawn by the setup script on the operator's 
 
 `trade(from, to, amount, min_out)` converts pending winnings at the oracle price minus 0.5%. It moves `pending` and `total_won` together, so solvency accounting stays exact. Buying an asset also reserves $20 of it for each sealed capsule, at the lower of the current price and the last recorded one, without reading what the capsules hold.
 
+## The clock is the only way in
+
+The oracle account carries a publish time in whole seconds, but its price moves faster. In 45 seconds of listening on 22 December we counted 19 updates a second, with 7 to 12 different prices sharing one publish time. They were 28 to 37 ppm apart on average and 199 at most. The claw is 60 ppm wide at its most sensitive, so whoever chooses the instant chooses the result.
+
+`tick_lift` and `tick_faceoffs` therefore ask who is calling ([`clock.rs`](../programs/claw-street/src/clock.rs)). The rollup runs a schedule as two top-level instructions: the `Trigger` of Hydra, the scheduler program, and then the stored instruction. `Trigger` fails unless its schedule is due and the next instruction is byte for byte the stored one. The program reads the instruction before its own from the instructions sysvar and compares the schedule account in it with the address derived from the cabinet's authority and a fixed number. Only then does it read the oracle.
+
+A tick from anybody else runs without a price. It can end a lift that is past its 32 seconds, void an overdue match or close an old offer, and nothing else. So a stopped scheduler costs players the trade, never the prize: a hanging lift goes to the VRF at the grip it has.
+
 ## The heartbeat
 
 `heartbeat` is permissionless and idempotent. It does two things:
@@ -93,12 +101,12 @@ A slot moves through `open`, `matched`, `live` and `done`.
 |---|---|---|
 | `open_faceoff(asset, side, house)` | player | One play is staked. Against the house the slot is matched at once |
 | `join_faceoff(id)` | rival | The other side is staked. `id` pins the offer the rival saw, because slots are reused |
-| `tick_faceoffs` | scheduler, every second, or anyone | Entry: the first tick that sees a price published at least 2 s after the match. Exit: the first one that sees a price published at least 20 s after the entry |
+| `tick_faceoffs` | scheduler, every second. Anyone may close what is overdue | Entry: the first tick that sees a price published at least 2 s after the match. Exit: the first one that sees a price published at least 20 s after the entry |
 | `claim_faceoff` | anyone | Pays the plays a player is owed, only to that player |
 
 - Both the rollup clock and the price's own publish time must have passed the deadline, so a price from before it is never used.
-- The tick is open to anyone, so a player can send one between the deadline and the scheduler's next tick, when the price at that instant suits them. That window is normally about a second. If the scheduler is late it can be longer, but never more than six seconds, because a later mark voids the match. The cure would be to average several prices, which this version does not do.
-- If the scheduler is more than 2.5 s late, the open page of any player sends the tick itself. On 22 December at 11:11 UTC all six schedules stopped within three seconds of each other, most likely because the rollup was restarted, and stayed off for 12 to 13 minutes until we scheduled them again. No face-off was running.
+- Prices come only through [our own schedule](#the-clock-is-the-only-way-in), so neither player can choose the instant.
+- If the scheduler stops, a running face-off is void after six more seconds and both stakes go back. On 22 December at 11:11 UTC all six schedules of that time stopped within three seconds of each other, most likely because the rollup was restarted, and stayed off for 12 to 13 minutes until we scheduled them again. No face-off was running.
 - A mark more than 6 s late voids the match and returns both stakes. The same rule frees stakes when a feed goes down.
 - An offer nobody takes comes back after two minutes, or at once with `cancel_faceoff`.
 - A player can be in one face-off at a time. Winnings nobody collects hold their slot for an hour, then the slot can be reused and those plays are lost. The app collects its own player's winnings at once and delivers other players' after 30 seconds.
@@ -115,7 +123,8 @@ Between players the stakes only change hands. Against the house a win adds one p
 - If an oracle feed is older than 20 seconds, new lifts and trades are refused. A turn that runs out this way costs its credit. A lift already in the air gets no steps from it and ends in the VRF roll.
 - The scheduler cannot ask the VRF for randomness, so a won prize waits for somebody to send `land_lift`. The winner's page does it at once, and any other open page does it after four seconds. If nobody is there, the prize hangs until the next player arrives, and is then paid to its winner.
 - Real prices have short trends, so the odds of a lift are close to its starting grip but not equal to it. [ODDS.md](ODDS.md) has the measured table.
-- Anyone may send `tick_lift`, so a player can choose the instant within a second at which a price is read. The oracle publishes about one price a second, so there is little to choose from.
+- The price of a second is the one the oracle account holds when the scheduler's tick runs, one of about 19 in that second. Nobody can choose it, but it is a sample, not an average.
+- The address of a schedule is derived from our key and a number, and the rollup lets whoever comes first create an account there. Ours exist. If one ever disappeared, somebody else could in theory create it before we do.
 - A VRF request that never returns can be cancelled by anyone after 30 seconds. The credit is refunded.
 - The first stocking of the empty cabinet is done by the authority (`open_floor`), under the same value caps and solvency rule. After that, every prize comes from the VRF.
 - A trade keeps $20 per sealed capsule in reserve, priced at the latest oracle reading. If an asset has risen since a $20 capsule was sealed, that reserve is short by the size of the rise. `place` checks the exact amounts when a prize goes on the floor.

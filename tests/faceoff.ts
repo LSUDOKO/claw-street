@@ -2,7 +2,7 @@
 // Writes docs/FACEOFFS.md.   CABINET_ID=2 npx tsx tests/faceoff.ts
 import fs from "fs";
 import { Keypair } from "@solana/web3.js";
-import { CABINET_ID, ROOT, arenaPda, erPublic, explorer, idl, loadKeypair, loadState, program, sleep } from "../scripts/lib/common.ts";
+import { CABINET_ID, ROOT, arenaPda, erPublic, explorer, idl, loadKeypair, loadState, program, pushTicks, sleep } from "../scripts/lib/common.ts";
 import { Player } from "../scripts/lib/client.ts";
 
 const st = loadState();
@@ -53,6 +53,8 @@ const matched = await slot(id);
 rec("The entry price is unknown when the rival joins", matched.status === 2 && Number(matched.entry) === 0, "status matched, entry 0", join.sig);
 await rejects("A matched face-off cannot be cancelled", "FaceOffGone", () => A.cancelFace(id));
 await rejects("A running face-off pays nothing", "NothingToClaim", () => A.claimFace());
+const pushed = await pushTicks(() => B.tickFaces(), 3000);
+rec("A player's own ticks never bring a price into a face-off", pushed.landed > 3 && pushed.counted === 0, `${pushed.landed} ticks landed, ${pushed.counted} counted`, pushed.last);
 let live = await slot(id);
 for (let i = 0; i < 20 && live.status === 2; i++) { await sleep(400); live = await slot(id); }
 rec("The scheduler recorded the entry after the delay", live.status === 3 && Number(live.at) >= Number(matched.at) + 2, `published ${Number(live.at) - Number(matched.at)} s after the match`);

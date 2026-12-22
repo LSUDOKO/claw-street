@@ -2494,6 +2494,10 @@
           "name": "eth_feed"
         },
         {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        },
+        {
           "name": "magic_program",
           "address": "Magic11111111111111111111111111111111111111"
         },
@@ -2553,6 +2557,10 @@
         },
         {
           "name": "eth_feed"
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
         },
         {
           "name": "magic_program",
@@ -2809,6 +2817,9 @@
       ],
       "accounts": [
         {
+          "name": "config"
+        },
+        {
           "name": "arena",
           "writable": true
         },
@@ -2820,6 +2831,10 @@
         },
         {
           "name": "eth_feed"
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
         }
       ],
       "args": []
@@ -2856,6 +2871,10 @@
         },
         {
           "name": "eth_feed"
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
         }
       ],
       "args": []

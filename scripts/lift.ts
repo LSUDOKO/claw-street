@@ -1,6 +1,6 @@
 // The Lift account of one floor: create it, delegate it to the rollup, and schedule its tick. Safe to re-run.
 //   CABINET_ID=1 npx tsx scripts/lift.ts            # set up and schedule every second
-//   CABINET_ID=1 npx tsx scripts/lift.ts tick       # one tick from here (anyone can)
+//   CABINET_ID=1 npx tsx scripts/lift.ts tick       # one tick from here: it carries no price, and can only end a lift that ran out of time
 import anchor from "@coral-xyz/anchor";
 import { SystemProgram } from "@solana/web3.js";
 import { MAGIC_PROGRAM, PROGRAM_ID, allFeeds, base, cabinetPda, configPda, erConn, liftPda, loadKeypair, loadState, program, saveState, sendTx, sleep } from "./lib/common.ts";

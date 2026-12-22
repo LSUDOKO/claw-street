@@ -1,44 +1,46 @@
 # Every game, replayed
 
-`npm run audit -- --scan` reads the whole public rollup history of all three floors, with no key, and works every result out again. `npm run audit` fetches only the transactions that carry a game and checks those again, in about a minute. This is the full scan of 2026-12-22 13:48 UTC: **60,477 transactions, 176 lifts with 2,897 price steps, 78 drops from before the lift, 22 face-offs, 19 trades. 12,931 checks, 0 failed.**
+`npm run audit -- --scan` reads the whole public rollup history of all three floors, with no key, and works every result out again. `npm run audit` fetches only the transactions that carry a game and checks those again, in about a minute. This is the full scan of 2026-12-22 14:20 UTC: **73,635 transactions, 187 lifts with 3,073 price steps, 78 drops from before the lift, 24 face-offs, 19 trades. 16,798 checks, 0 failed.**
 
 | What is checked | Checked | Failed |
 |---|---|---|
 | A turn opens one call at most | 82 | 0 |
-| Each claw step is at most 80 grid units each way | 3,131 | 0 |
+| Each claw step is at most 80 grid units each way | 3,200 | 0 |
 | The price move of a drop recomputes from its entry and exit | 78 | 0 |
 | The grip added or taken recomputes from that move | 78 | 0 |
 | The entry price is the one locked by the call transaction | 75 | 0 |
-| The claw drops where its last step left it | 245 | 0 |
-| The drop comes from the player whose turn it is, before the clock runs out | 254 | 0 |
-| No VRF request number is used twice | 254 | 0 |
+| The claw drops where its last step left it | 256 | 0 |
+| The drop comes from the player whose turn it is, before the clock runs out | 265 | 0 |
+| No VRF request number is used twice | 265 | 0 |
 | Each trade pays the oracle price less 0.5%, to the unit | 19 | 0 |
-| Each floor tilt recomputes from the SOL price of the tilt before it | 1,929 | 0 |
-| A new lift starts only when the last one is settled | 176 | 0 |
-| A lift's entry price was published at least 2 seconds after the grab | 176 | 0 |
-| The entry does not move the grip | 176 | 0 |
-| A lift ends at 0%, at 100% or out of time, and nowhere else | 2,897 | 0 |
-| The grip after every price recomputes from the grip before it | 2,721 | 0 |
+| Each floor tilt recomputes from the SOL price of the tilt before it | 2,190 | 0 |
+| A new lift starts only when the last one is settled | 187 | 0 |
+| Every price of a lift was brought by the rollup's scheduler | 3,073 | 0 |
+| A lift's entry price was published at least 2 seconds after the grab | 187 | 0 |
+| The entry does not move the grip | 187 | 0 |
+| A lift ends at 0%, at 100% or out of time, and nowhere else | 3,073 | 0 |
+| The grip after every price recomputes from the grip before it | 2,886 | 0 |
 | A drop without a call carries no price and no boost | 3 | 0 |
-| No turn is missing from the numbered series | 271 | 0 |
-| No drop or lift is missing from the numbered series | 254 | 0 |
-| No face-off is missing from the numbered series | 28 | 0 |
-| The entry price was published 2 to 8 seconds after both sides were in | 22 | 0 |
-| The winner of a face-off recomputes from its two prices | 22 | 0 |
-| The exit price came 20 to 26 seconds after the entry price | 22 | 0 |
-| Every payout is exactly what that player was owed, once | 18 | 0 |
+| No turn is missing from the numbered series | 282 | 0 |
+| No drop or lift is missing from the numbered series | 265 | 0 |
+| No face-off is missing from the numbered series | 31 | 0 |
+| The entry price was published 2 to 8 seconds after both sides were in | 24 | 0 |
+| Both prices of a face-off were brought by the rollup's scheduler | 24 | 0 |
+| The winner of a face-off recomputes from its two prices | 24 | 0 |
+| The exit price came 20 to 26 seconds after the entry price | 24 | 0 |
+| Every payout is exactly what that player was owed, once | 20 | 0 |
 
 ## What the lifts show
 
 | Starting grip | Lifts | Average start | Reached 100% | Fell to 0% | Ran out of time | One standard error |
 |---|---|---|---|---|---|---|
-| 0% to 25% | 29 | 20.6% | 13 (44.8%) | 15 | 1 | 7.5% |
-| 25% to 45% | 66 | 33.5% | 21 (31.8%) | 44 | 1 | 5.8% |
+| 0% to 25% | 34 | 20.4% | 15 (44.1%) | 18 | 1 | 6.9% |
+| 25% to 45% | 71 | 33.6% | 25 (35.2%) | 45 | 1 | 5.6% |
 | 45% to 65% | 45 | 56.4% | 26 (57.8%) | 19 | 0 | 7.3% |
-| 65% to 80% | 36 | 73.6% | 24 (66.7%) | 12 | 0 | 7.3% |
-| All | 176 | 45.4% | 84 (47.7%) | 90 | 2 | 3.5% |
+| 65% to 80% | 37 | 73.7% | 25 (67.6%) | 12 | 0 | 7.2% |
+| All | 187 | 44.6% | 91 (48.7%) | 94 | 2 | 3.3% |
 
-Half of the lifts were over within 16 seconds of their entry price. 2 of 176 ran out of time, and one VRF roll against the grip that was left decided them. In 15 of the others the market had moved the other way in total between entry and end: later moves count for more than earlier ones. 176 of 176 lifts got every price from one sender, the rollup's scheduler. Most were played by our own robots (`npm run robots`), which pick the market and the side at random.
+Half of the lifts were over within 16 seconds of their entry price. 2 of 187 ran out of time, and one VRF roll against the grip that was left decided them. In 17 of the others the market had moved the other way in total between entry and end: later moves count for more than earlier ones. 187 of 187 lifts got every price from one sender, the rollup's scheduler. Most were played by our own robots (`npm run robots`), which pick the market and the side at random.
 
 ## The clocks
 
@@ -46,27 +48,29 @@ Nobody presses a button to keep the floors alive. These are the transactions the
 
 | Floor | Clock | Ticks | From | To | Longest gap |
 |---|---|---|---|---|---|
-| Floor 1 | Face-off clock, every second | 11,912 | 2026-12-22 10:09 | 2026-12-22 13:45 | 2 s |
-| Floor 1 | Heartbeat, every 5 seconds | 4,527 | 2026-12-22 07:09 | 2026-12-22 13:45 | 6 s |
-| Floor 1 | Lift clock, every second | 3,253 | 2026-12-22 12:53 | 2026-12-22 13:47 | 2 s |
-| Floor 2 | Face-off clock, every second | 11,838 | 2026-12-22 10:09 | 2026-12-22 13:45 | 2 s |
-| Floor 2 | Heartbeat, every 5 seconds | 3,031 | 2026-12-22 09:13 | 2026-12-22 13:45 | 6 s |
-| Floor 2 | Lift clock, every second | 3,257 | 2026-12-22 12:53 | 2026-12-22 13:48 | 3 s |
-| The Pit | Face-off clock, every second | 11,823 | 2026-12-22 10:09 | 2026-12-22 13:45 | 2 s |
-| The Pit | Heartbeat, every 5 seconds | 3,012 | 2026-12-22 09:15 | 2026-12-22 13:45 | 7 s |
-| The Pit | Lift clock, every second | 3,259 | 2026-12-22 12:53 | 2026-12-22 13:48 | 2 s |
+| Floor 1 | Face-off clock, every second | 13,916 | 2026-12-22 10:09 | 2026-12-22 14:19 | 2 s |
+| Floor 1 | Heartbeat, every 5 seconds | 4,938 | 2026-12-22 07:09 | 2026-12-22 14:19 | 6 s |
+| Floor 1 | Lift clock, every second | 5,142 | 2026-12-22 12:53 | 2026-12-22 14:20 | 2 s |
+| Floor 2 | Face-off clock, every second | 13,842 | 2026-12-22 10:09 | 2026-12-22 14:19 | 2 s |
+| Floor 2 | Heartbeat, every 5 seconds | 3,442 | 2026-12-22 09:13 | 2026-12-22 14:19 | 6 s |
+| Floor 2 | Lift clock, every second | 5,146 | 2026-12-22 12:53 | 2026-12-22 14:20 | 3 s |
+| The Pit | Face-off clock, every second | 13,827 | 2026-12-22 10:09 | 2026-12-22 14:19 | 2 s |
+| The Pit | Heartbeat, every 5 seconds | 3,423 | 2026-12-22 09:15 | 2026-12-22 14:19 | 7 s |
+| The Pit | Lift clock, every second | 5,147 | 2026-12-22 12:53 | 2026-12-22 14:20 | 2 s |
 
-**Outages.** Floor 1, face-off clock: 2026-12-22 11:11 UTC for 11 min 40 s; Floor 1, heartbeat: 2026-12-22 11:11 UTC for 12 min 58 s; Floor 2, face-off clock: 2026-12-22 11:11 UTC for 13 min 6 s; Floor 2, heartbeat: 2026-12-22 11:11 UTC for 12 min 56 s; The Pit, face-off clock: 2026-12-22 11:11 UTC for 13 min 3 s; The Pit, heartbeat: 2026-12-22 11:11 UTC for 12 min 48 s. All six schedules stopped within three seconds of each other, most likely because the rollup was restarted. No face-off was running. We scheduled them again, and the app now sends the tick itself when the scheduler goes quiet.
+**Outages.** Floor 1, face-off clock: 2026-12-22 11:11 UTC for 11 min 40 s; Floor 1, face-off clock: 2026-12-22 14:05 UTC for 0 min 51 s; Floor 1, heartbeat: 2026-12-22 11:11 UTC for 12 min 58 s; Floor 1, lift clock: 2026-12-22 14:05 UTC for 0 min 51 s; Floor 2, face-off clock: 2026-12-22 11:11 UTC for 13 min 6 s; Floor 2, face-off clock: 2026-12-22 14:05 UTC for 0 min 51 s; Floor 2, heartbeat: 2026-12-22 11:11 UTC for 12 min 56 s; Floor 2, lift clock: 2026-12-22 14:05 UTC for 0 min 50 s; The Pit, face-off clock: 2026-12-22 11:11 UTC for 13 min 3 s; The Pit, face-off clock: 2026-12-22 14:05 UTC for 0 min 51 s; The Pit, heartbeat: 2026-12-22 11:11 UTC for 12 min 48 s; The Pit, lift clock: 2026-12-22 14:05 UTC for 0 min 51 s. At 11:11 UTC all six schedules of that time stopped within three seconds of each other, most likely because the rollup was restarted. No face-off was running. At 14:05 UTC we upgraded the program and replaced the lift and face-off schedules, which paused them for less than a minute. We scheduled them again, and the app now sends the tick itself when the scheduler goes quiet.
 
 ## What real play looks like
 
 - **Before the lift.** In the first program the price only moved the grip and a roll decided. 75 of those 78 drops had a trade open. The price moved the grip by 5.6 points in the median drop, and 44 of 75 moved it by 5 points or more, out of a possible 15.
-- **Face-offs.** 22 were decided by price and 0 were returned. Players won 8 of 14 against the house.
+- **Face-offs.** 24 were decided by price and 0 were returned. Players won 9 of 15 against the house.
 
 | Face-off | Floor | Asset | Entry | Exit | Move | Winner | Settled |
 |---|---|---|---|---|---|---|---|
 | 3 | The Pit | SOL | 57.6283 | 57.6342 | 0.010% | player | [tx](https://explorer.solana.com/tx/5NXvowYnJeRB8RdUZEr6KJfVAMZwXgn5zxPDxDh2yH4mHPaqESQLBRmfKDo6w8qtKqEATyVQrbBEALBk5Tetv6nC?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) |
 | 1 | The Pit | SOL | 57.2565 | 57.2411 | -0.027% | short | [tx](https://explorer.solana.com/tx/3yrejnGbuh4gTHneQnNfJVVtfWuT3a2z7RCn6nvq9rgLF9gtHuDsWd7EZEn6Th7hJ4R8WoLLubgHtih34ATFFLQG?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) |
+| 27 | Floor 2 | SOL | 57.4725 | 57.4805 | 0.014% | player | [tx](https://explorer.solana.com/tx/2PjEoPDnQTmhg1Gic3ghaF37hdrHwarHDGN7Uc3ZKpRpwfjJsLCvnsQuifNe2eWKKRnH25bbJjqXAzvsmDLeVwyv?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) |
+| 26 | Floor 2 | SOL | 57.4741 | 57.4698 | -0.007% | short | [tx](https://explorer.solana.com/tx/SrYnuM2NGoakq24Rvf9rX4hJUBVovpmw9nvSqa1mQ3fzUz8S9FNFAAAZpv1wnS8vgRqkyG7mCT6eaT62NNaHjCr?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) |
 | 24 | Floor 2 | SOL | 57.1714 | 57.1971 | 0.045% | player | [tx](https://explorer.solana.com/tx/5yED1LmWHgPxKmC4Jzrq1YX6SyeqdH3NzsPu4DwCd5L3NmyVowN6ue7bG9wapg9uFfgaSCwMkKef9FALz29fYpu?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) |
 | 23 | Floor 2 | SOL | 57.2075 | 57.1929 | -0.025% | short | [tx](https://explorer.solana.com/tx/5yHexadDBwCiw5L9LhfrUYtvN8WGLAmEyYiMPmEKjGLxdfPHpxTTgwu7L7buh4B7Z4k24RZV82u9wrsaCJ2KqyrD?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) |
 | 21 | Floor 2 | SOL | 57.2245 | 57.2269 | 0.004% | house | [tx](https://explorer.solana.com/tx/MLLvF4CUPwwYKj4hx3yGNYhLaXCp1oLgn5df7SCKapsjqerBmAGRExETy6NTJ62qgRYAPrDgT1YXYkKJjfwzh6z?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) |

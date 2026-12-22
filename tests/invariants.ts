@@ -9,7 +9,7 @@ import nacl from "tweetnacl";
 import { getAuthToken } from "@magicblock-labs/ephemeral-rollups-sdk";
 import {
   ER_URL, FEEDS, ROOT, allFeeds, idl, base, erPublic, erConn, program, sendTx, sleep, loadKeypair, loadState, explorer,
-  configPda, cabinetPda, darkPda, vaultPda, MAGIC_PROGRAM, MAGIC_CONTEXT,
+  configPda, cabinetPda, darkPda, vaultPda, MAGIC_PROGRAM, MAGIC_CONTEXT, pushTicks,
 } from "../scripts/lib/common.ts";
 import { Player, MINT_KEYS } from "../scripts/lib/client.ts";
 
@@ -84,6 +84,9 @@ await rejects("A second lift cannot start while a prize hangs", "VrfPending", ()
 await rejects("The claw cannot move while a prize hangs", "VrfPending", () => A.move(40, 0));
 await rejects("A prize still hanging cannot be landed", "NothingToLift", () => B.land(A.profile));
 await rejects("A player cannot cancel a losing lift for a refund", "VrfPending", () => A.expireTurn(A.wallet.publicKey));
+
+const pushed = await pushTicks(() => B.tickLift(), 4000);
+rec("A player's own ticks never bring a price into a lift", pushed.landed > 3 && pushed.counted === 0, `${pushed.landed} ticks landed, ${pushed.counted} counted`, pushed.last);
 
 // ── VRF and stocking ──
 await rejects("Nobody but the VRF program can resolve a drop", "Unauthorized", async () =>

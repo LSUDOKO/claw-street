@@ -16,6 +16,7 @@
 | Every past game recomputes from public transactions | `scripts/audit.ts`, saved in [docs/AUDIT.md](docs/AUDIT.md) | `npm run audit`, or `python3 scripts/verify.py`, which shares no code with it. No key needed. `npm run audit -- --tamper` shows that it notices wrong numbers |
 | The price decides a lift, one oracle price a second. Only one still hanging after 32 seconds goes to a VRF roll | `lift.rs` `mark` and `tick_lift`, `market.rs` `lift_step` | `LiftStep` events: price, publish time and grip after every step. [Ten of them in the README](README.md#one-real-lift-second-by-second) |
 | The starting grip is a fair chance to win | `market.rs` `lift_step` caps every step at the distance to the nearer end | Unit test `grip_is_the_chance_to_win_when_the_market_has_no_trend`, `npm run odds` on real prices, and the live table in [docs/AUDIT.md](docs/AUDIT.md#what-the-lifts-show) |
+| Nobody can choose the price, not even its instant | `clock.rs` `is_ours`: the instruction before the tick has to be the scheduler's `Trigger` of our own schedule | `tests/invariants.ts` and `tests/faceoff.ts`: a player sends ticks for seconds, they land and none counts |
 | Nobody can know the entry price | `lift.rs` `mark`: the first price published 2 s or more after the grab | `tests/invariants.ts`: a new lift has no price yet |
 | A losing player cannot stall, cancel or restart | `lift.rs`: `LIFT_NO_REFUND`, one lift per turn | `tests/invariants.ts`: `VrfPending`, three times |
 | A loss needs no player and no server of ours | `lift.rs` `schedule_lift`: the rollup's scheduler sends `tick_lift` every second, and a loss settles inside it | The payer of the tick transactions, and `tests/invariants.ts`, which never sends one |
@@ -54,8 +55,8 @@ python3 scripts/verify.py           # a second auditor that shares no code with 
 npm run audit                       # recompute every lift, drop, trade and face-off from public transactions, no key needed
 npx tsx tests/forged_callback.ts    # try to learn a sealed prize with forged signatures, no key needed
 npm run latency                     # time the rollup against Solana (needs a funded devnet key for the Solana side)
-npm run test:faceoff                # 16 face-off checks on devnet, same two player keys
-npm run test:devnet                 # 38 + 5 checks on devnet (needs keys/playerA.json, keys/playerB.json and the cabinet authority)
+npm run test:faceoff                # 17 face-off checks on devnet, same two player keys
+npm run test:devnet                 # 39 + 5 checks on devnet (needs keys/playerA.json, keys/playerB.json and the cabinet authority)
 ```
 
 Recorded results: [docs/AUDIT.md](docs/AUDIT.md), [docs/FORGED.md](docs/FORGED.md), [docs/LATENCY.md](docs/LATENCY.md), [docs/INVARIANTS.md](docs/INVARIANTS.md), [docs/FACEOFFS.md](docs/FACEOFFS.md) and [docs/ROUNDS.md](docs/ROUNDS.md).
@@ -64,10 +65,10 @@ The deployed binary comes from the `program` workflow in this repository, which 
 
 ```bash
 solana program dump -u devnet 8jhHEtXr1tyKVHp6LAz4ynrjQuJBSuqKqPSCTPNtZUsF onchain.so && sha256sum onchain.so
-# b25dedb02cca3eeb82094a19f9b4976121a2bb20dee47eb5f8b3d9080bdca91c
+# bd742da65abb16ce495aa5b75ba6a7cdc28bc09524ddf7efd7fb84f2105cb9a5
 ```
 
-The program has changed since the deadline, twice, on the same day. The build at the deadline, tag `blitz-v11-submission`, had the hash `11159b88d2c8531e5c01284c3df8ae8757c353f27af1a9f69e402f6c3d8c6845`. Face-offs came [at 10:08 UTC](https://explorer.solana.com/tx/4W8vGTaNmqG7yWRpVyxaNiyJtvcb747pptPWGdc5aF6GN4adpVSo5GgtaCMwwbXD9dLNGafPTxwJDehooCUTCPXh?cluster=devnet), the lift [at 12:50 UTC](https://explorer.solana.com/tx/2LyX4wCwnPxiQvZ7oc2JxMCsatjFpXiV7jas3zydHaLPnzj2XrikJDAsKJpXFt4VNawaX6stPksDmn9ytoxw3ntJ?cluster=devnet). A client built from the tag can still aim and drop, but its market call no longer exists.
+The program has changed since the deadline, three times, on the same day. The build at the deadline, tag `blitz-v11-submission`, had the hash `11159b88d2c8531e5c01284c3df8ae8757c353f27af1a9f69e402f6c3d8c6845`. Face-offs came [at 10:08 UTC](https://explorer.solana.com/tx/4W8vGTaNmqG7yWRpVyxaNiyJtvcb747pptPWGdc5aF6GN4adpVSo5GgtaCMwwbXD9dLNGafPTxwJDehooCUTCPXh?cluster=devnet), the lift [at 12:50 UTC](https://explorer.solana.com/tx/2LyX4wCwnPxiQvZ7oc2JxMCsatjFpXiV7jas3zydHaLPnzj2XrikJDAsKJpXFt4VNawaX6stPksDmn9ytoxw3ntJ?cluster=devnet), and the lock on the clock [at 14:05 UTC](https://explorer.solana.com/tx/5r1R2qoyxd7AMVcxhubb57BWC86gw7NbL2qJKUX8h9DS2PwEMrkwsceYTWfpJdjxu4phrHGn1k7xT8VnQ7pLxFbu?cluster=devnet). A client built from the tag can still aim and drop, but its market call no longer exists.
 
 ## What is checked where
 

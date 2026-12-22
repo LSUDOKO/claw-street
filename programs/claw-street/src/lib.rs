@@ -7,6 +7,7 @@
 use anchor_lang::prelude::*;
 use ephemeral_rollups_sdk::anchor::ephemeral;
 
+pub mod clock;
 pub mod constants;
 pub mod errors;
 pub mod events;

@@ -26,6 +26,13 @@ export const FEEDS = [
   new PublicKey("71wtTRDY8Gxgw56bXFt2oc6qeAbTxzStdNiC425Z51sr"),
   new PublicKey("5vaYr1hpv8yrSpu8w3K95x22byYxUJCCNCSYJtqVWPvG"),
 ];
+/** Send a player's own ticks for a while. Returns how many landed, and how many of them left an event: a price that counted. */
+export async function pushTicks(tick: () => Promise<{ sig: string }>, ms: number) {
+  const sigs: string[] = [];
+  for (const t0 = Date.now(); Date.now() - t0 < ms; ) sigs.push(...(await Promise.all([1, 2, 3, 4].map(() => tick().then((r) => [r.sig], () => [])))).flat());
+  const logs = await Promise.all(sigs.map(async (s) => (await erPublic.getTransaction(s, { maxSupportedTransactionVersion: 0, commitment: "confirmed" }))?.meta?.logMessages ?? []));
+  return { landed: logs.filter((l) => l.length).length, counted: logs.filter((l) => l.some((x) => x.startsWith("Program data:"))).length, last: sigs.at(-1) };
+}
 export const allFeeds = { solFeed: FEEDS[1], btcFeed: FEEDS[2], ethFeed: FEEDS[3] };
 export const DELEGATION_PROGRAM = new PublicKey("DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh");
 
