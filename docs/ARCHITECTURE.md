@@ -6,16 +6,17 @@ Claw Street runs on two layers. Solana holds the money. A MagicBlock Private Eph
 flowchart TD
   W[Wallet or guest key] -->|"one L1 tx: credits, session key, delegate"| P[Player profile]
   P -->|delegated| ER[Rollup session]
-  O[MagicBlock Pricing Oracle] -->|SOL BTC ETH| ER
-  ER -->|call_market| C[Entry price locked]
-  C -->|move_claw| A[Aim]
-  A -->|"drop_claw: price move becomes grip"| V[VRF request]
-  V -->|vrf_grip_callback| R{Roll under grip?}
-  R -->|yes| H["Prize credited, slot refilled"]
-  R -->|no| S[Capsule slips or neighbours nudge]
-  H -->|trade| T[Swap at the oracle price]
-  T -->|cash_out_and_settle| L["Solana: commit, undelegate, pay out"]
-  H -->|cash_out_and_settle| L
+  ER -->|move_claw| A[Aim]
+  A -->|"lift_claw: long or short"| H["Prize hangs, grip = aim"]
+  O[MagicBlock Pricing Oracle] -->|a price every second| T[tick_lift]
+  C[Rollup scheduler] -->|every second| T
+  T -->|moves the grip| H
+  H -->|"0%"| S[Capsule falls and slides]
+  H -->|"100%, or out of time"| V["land_lift asks the VRF"]
+  V -->|vrf_grip_callback| R["Prize credited, slot refilled"]
+  R -->|trade| X[Swap at the oracle price]
+  X -->|cash_out_and_settle| L["Solana: commit, undelegate, pay out"]
+  R -->|cash_out_and_settle| L
 ```
 
 ## Accounts
@@ -26,26 +27,38 @@ flowchart TD
 | `CabinetState` | Solana | delegated to the rollup | anyone |
 | `DarkPool` | Solana | delegated, private permission with no members | reads are refused for everyone, including the operator's key |
 | `PlayerProfile` | Solana | delegated for the session | anyone |
+| `Lift` | Solana | delegated to the rollup, the prize now hanging from the claw | anyone |
 | `Arena` | Solana | delegated to the rollup, eight face-off slots | anyone |
 | Vault token accounts | Solana | never delegated | anyone |
 
 ## One turn
 
-1. **`call_market(asset, side)`** reads the pinned oracle feed and locks the entry price. One call per turn.
-2. **`move_claw(dx, dz, seq)`** moves the claw at most 80 grid units per transaction. A session key signs, so there are no popups.
-3. **`drop_claw(seed)`** reads all three feeds, closes the call, stores the boost and the marks, and requests randomness.
-   - `move_ppm = (exit - entry) / entry`
-   - `boost = clamp(side × move_ppm × 3, ±1500 bps)`
-   - `grip = clamp(aim + boost, 500, 9500)`
-4. **`vrf_grip_callback`** runs only when the VRF program is the top-level caller, signs with its scoped identity and answers the current nonce. It rolls against the grip, credits the prize, updates the leaderboard, refills the empty slot and starts the next turn.
+1. **`move_claw(dx, dz, seq)`** moves the claw at most 80 grid units per transaction. A session key signs, so there are no popups.
+2. **`lift_claw(asset, side)`** closes the claw on the capsule below it and opens a trade. Aim sets the starting grip: 80% dead centre and 25% at the edge on Floors 1 and 2, 40% and 10% in the Pit.
+3. **`tick_lift`** feeds the next oracle price to the lift. The rollup's scheduler sends it every second, and anyone may.
+4. **At 0%** the same tick settles the loss: the capsule slides 30% of the way to the chute and the turn passes on. **At 100%** anyone may send **`land_lift`**, which asks the VRF for randomness.
+5. **`vrf_grip_callback`** credits the prize, updates the leaderboard, refills the empty slot and starts the next turn. It runs only when the VRF program is the top-level caller, signs with its scoped identity and answers the current nonce.
 
-The boost is fixed in the drop transaction, before the randomness exists, so nobody can change the odds after seeing the roll.
+## The rule of the lift
 
-The factor of 3 comes from measurement. Over about 18 seconds on the live feeds, typical moves were between 100 and 350 parts per million, which is worth 3 to 10 points of grip. The cap is 15 points.
+Every new oracle price moves the grip by
+
+`step = side × (price - previous) / previous / width`
+
+- **The entry price cannot be known in advance.** It is the first one published at least 2 seconds after the grab.
+- **The claw grows more sensitive.** `width` starts at 1,200 parts per million and shrinks to 60 over 20 seconds. Early on a 0.012% move is worth 10 points. At the end the same move is worth up to 50.
+- **No step may be larger than the distance to the nearer end.** At 80% a price can add at most 20 points and take at most 20. A rise and a fall of the same size therefore always cancel, and in a market with no trend the grip *is* the chance to win. `market.rs` tests this with 80,000 lifts on coin-flip prices, and [ODDS.md](ODDS.md) measures it on real ones.
+- **One step per second at most.** Extra ticks change nothing, because a price has to carry a newer publish time than the last one used.
+- **Within 0.5% of an end** the grip snaps to it.
+- **32 seconds after the grab it is over.** Whatever grip is left becomes the odds of one VRF roll. The same happens if the price feed dies.
+
+There is no refund to wait for. `expire_turn` returns the credit of a drop the VRF never answered, so a player watching the grip fall could have tried to reach it. While a prize hangs, the program sets that deadline out of reach, and `land_lift` restores it.
+
+`drop_claw` is the older path: no trade, one VRF roll against the aim. The app uses it only when there is no capsule under the claw.
 
 ## Why the machine needs no operator
 
-The callback that empties a slot also refills it. It draws an asset and a USD value from unused VRF bytes, then converts them to tokens with the oracle marks from the drop. The capsule is placed only if
+The callback that empties a slot also refills it. It draws an asset and a USD value from unused VRF bytes, then converts them to tokens with the oracle marks from the grab. The capsule is placed only if
 
 `inventory ≥ won + every live prize + this prize`
 
@@ -53,7 +66,7 @@ for that mint. If not, the slot stays empty until the vault can pay. `sync_inven
 
 ## Dark-pool capsules
 
-Four slots hold sealed capsules. Their contents live in `DarkPool`, whose rollup permission has no members, so the RPC returns nothing to anyone. A transaction that lists a private account is hidden by the TEE. `drop_claw` therefore derives that address on chain and hands it only to the VRF callback, which keeps every drop public and only the reveal private. The prize becomes public the moment it is won.
+Four slots hold sealed capsules. Their contents live in `DarkPool`, whose rollup permission has no members, so the RPC returns nothing to anyone. A transaction that lists a private account is hidden by the TEE. `land_lift` and `drop_claw` therefore derive that address on chain and hand it only to the VRF callback, which keeps every grab and every price step public and only the reveal private. The prize becomes public the moment it is won.
 
 Refusing reads is not enough on its own. An RPC node can simulate a transaction without checking signatures, so an attacker could simulate a forged drop result, pretend to win a sealed capsule, and learn its contents from which trades succeed afterwards. The callback therefore checks the instructions sysvar: the runtime, not a signature, must say that the VRF program is the caller, and the VRF program only calls after verifying its own proof. `tests/forged_callback.ts` runs this attack.
 
@@ -70,7 +83,7 @@ The first four sealed capsules were drawn by the setup script on the operator's 
 - It ends a turn that ran out of time.
 - When nobody is playing and SOL has moved at least 0.03% since the last tilt, it slides every capsule: right if SOL rose, left if it fell. The average lean is capped at 120 grid units, so a long trend cannot pile the prizes against a wall.
 
-The rollup's own scheduler calls it every 5 seconds (`schedule_crank`). Any client can call it too, so the machine keeps moving if the scheduler stops.
+The rollup's own scheduler calls it every 5 seconds (`schedule_crank`). Any client can call it too, so the machine keeps moving if the scheduler stops. Each floor has three such clocks: this one, `tick_lift` and `tick_faceoffs`, both every second.
 
 ## Face-offs
 
@@ -91,7 +104,7 @@ A slot moves through `open`, `matched`, `live` and `done`.
 - A player can be in one face-off at a time. Winnings nobody collects hold their slot for an hour, then the slot can be reused and those plays are lost. The app collects its own player's winnings at once and delivers other players' after 30 seconds.
 - `undelegate_arena` is refused while a stake is in play or unpaid. `schedule_faceoffs` starts the clock, and no instruction stops it. The authority could still upgrade the program.
 
-Between players the stakes only change hands. Against the house a win adds one play, and the house wins every move of 100 ppm or less, which left a side winning 38% to 42% of the time in [three hours of real prices](MOVES.md#face-offs).
+Between players the stakes only change hands. Against the house a win adds one play, and the house wins every move of 100 ppm or less, which left a side winning 38% to 42% of the time in [six hours of real prices](ODDS.md#face-offs).
 
 ## Settlement
 
@@ -99,7 +112,9 @@ Between players the stakes only change hands. Against the house a win adds one p
 
 ## Known limits
 
-- If an oracle feed is older than 20 seconds, calls, drops and trades are refused. A turn that runs out this way costs its credit.
+- If an oracle feed is older than 20 seconds, new lifts and trades are refused. A turn that runs out this way costs its credit. A lift already in the air gets no steps from it and ends in the VRF roll.
+- Real prices have short trends, so the odds of a lift are close to its starting grip but not equal to it. [ODDS.md](ODDS.md) has the measured table.
+- Anyone may send `tick_lift`, so a player can choose the instant within a second at which a price is read. The oracle publishes about one price a second, so there is little to choose from.
 - A VRF request that never returns can be cancelled by anyone after 30 seconds. The credit is refunded.
 - The first stocking of the empty cabinet is done by the authority (`open_floor`), under the same value caps and solvency rule. After that, every prize comes from the VRF.
 - A trade keeps $20 per sealed capsule in reserve, priced at the latest oracle reading. If an asset has risen since a $20 capsule was sealed, that reserve is short by the size of the rise. `place` checks the exact amounts when a prize goes on the floor.
