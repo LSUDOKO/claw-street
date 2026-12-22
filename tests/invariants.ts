@@ -3,13 +3,13 @@
 //   npx tsx tests/invariants.ts
 import fs from "fs";
 import anchor from "@coral-xyz/anchor";
-import { Connection, Keypair, PublicKey } from "@solana/web3.js";
-import { getAccount } from "@solana/spl-token";
+import { Connection, Keypair, PublicKey, SystemProgram } from "@solana/web3.js";
+import { ASSOCIATED_TOKEN_PROGRAM_ID, TOKEN_PROGRAM_ID, getAccount, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import nacl from "tweetnacl";
 import { getAuthToken } from "@magicblock-labs/ephemeral-rollups-sdk";
 import {
   ER_URL, FEEDS, ROOT, allFeeds, idl, base, erPublic, erConn, program, sendTx, sleep, loadKeypair, loadState, explorer,
-  configPda, cabinetPda, darkPda, MAGIC_PROGRAM, MAGIC_CONTEXT,
+  configPda, cabinetPda, darkPda, vaultPda, MAGIC_PROGRAM, MAGIC_CONTEXT,
 } from "../scripts/lib/common.ts";
 import { Player, MINT_KEYS } from "../scripts/lib/client.ts";
 
@@ -112,7 +112,11 @@ for (let i = 0; i < 4; i++) {
 
 // ── Settlement ──
 await rejects("A prize cannot be claimed while the profile is on the rollup", "AccountOwnedByWrongProgram", async () => {
-  const p = await A.pg.methods.registerSessionKey(attacker.publicKey, new anchor.BN(Math.floor(Date.now() / 1000) + 60)).accountsPartial({ authority: A.wallet.publicKey, profile: A.profile }).instruction();
+  const p = await A.pg.methods.claimPrize(1).accountsPartial({
+    authority: A.wallet.publicKey, profile: A.profile, config: configPda(), mint: A.mint(1), vault: vaultPda(), vaultAta: A.vaultAta(1),
+    playerAta: getAssociatedTokenAddressSync(A.mint(1), A.wallet.publicKey), tokenProgram: TOKEN_PROGRAM_ID,
+    associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId,
+  }).instruction();
   return sendTx(base, [p], [A.wallet]);
 });
 for (const p of [A, B]) await p.cashOut();
@@ -121,7 +125,7 @@ rec("Both profiles returned to Solana", !(await A.isDelegated()) && !(await B.is
 const fails = rows.filter((r) => !r.ok).length;
 fs.writeFileSync(`${ROOT}/docs/INVARIANTS.md`, ["# Security invariants (devnet)", "",
   `Run ${new Date().toISOString()} with \`npx tsx tests/invariants.ts\` on cabinet \`${st.cabinet}\`. ${rows.length - fails} passed, ${fails} failed.`,
-  "Each negative check sent a real transaction and the program refused it.", "", "| Check | Result | Detail | Tx |", "|---|---|---|---|",
+  "Each negative check submits a signed transaction and the program refuses it, in preflight or in execution.", "", "| Check | Result | Detail | Tx |", "|---|---|---|---|",
   ...rows.map((r) => `| ${r.name} | ${r.ok ? "pass" : "FAIL"} | ${r.detail.replace(/\|/g, "/")} | ${r.sig ? `[${r.sig.slice(0, 8)}…](${explorer(r.sig, "er")})` : ""} |`), ""].join("\n"));
 console.log(`\n${rows.length - fails} passed, ${fails} failed`);
 process.exit(fails ? 1 : 0);
