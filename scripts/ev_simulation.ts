@@ -23,6 +23,7 @@ const players: Player[] = [
   { name: "Beginner, no call", align: () => (rnd() < 0.25 ? m.BPS : 3000 + randomInt(7000)), best: false, call: "none" },
   { name: "Skilled aim, no call", align: () => Math.round(1500 + 1000 * Math.abs(gauss())), best: true, call: "none" },
   { name: "Skilled aim, coin-flip call", align: () => Math.round(1500 + 1000 * Math.abs(gauss())), best: true, call: "coin flip" },
+  { name: "Skilled aim, always-right call", align: () => Math.round(1500 + 1000 * Math.abs(gauss())), best: true, call: "always right" },
   { name: "Perfect aim, always-right call", align: () => 0, best: true, call: "always right" },
 ];
 

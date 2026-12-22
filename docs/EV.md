@@ -10,10 +10,11 @@ Aim grip runs from 80% (dead centre) to 25% (edge). One play costs 1 dUSDC. Pric
 
 | Player | Grabs | Average market boost | Results the call changed | Return per dUSDC played |
 |---|---|---|---|---|
-| Beginner, no call | 33.2% | 0.00 pts | 0.0% | 27.1% |
-| Skilled aim, no call | 67.5% | 0.00 pts | 0.0% | 67.9% |
-| Skilled aim, coin-flip call | 67.4% | -0.02 pts | 8.7% | 68.5% |
-| Perfect aim, always-right call | 88.7% | 8.74 pts | 8.6% | 89.9% |
+| Beginner, no call | 33.2% | 0.00 pts | 0.0% | 27.6% |
+| Skilled aim, no call | 67.6% | 0.00 pts | 0.0% | 66.7% |
+| Skilled aim, coin-flip call | 67.6% | 0.01 pts | 8.8% | 68.4% |
+| Skilled aim, always-right call | 76.0% | 8.71 pts | 8.9% | 77.1% |
+| Perfect aim, always-right call | 88.7% | 8.73 pts | 8.6% | 89.5% |
 
 ## The Pit
 
@@ -21,10 +22,11 @@ Aim grip runs from 40% (dead centre) to 10% (edge). One play costs 0.6 dUSDC. Pr
 
 | Player | Grabs | Average market boost | Results the call changed | Return per dUSDC played |
 |---|---|---|---|---|
-| Beginner, no call | 15.5% | 0.00 pts | 0.0% | 21.1% |
-| Skilled aim, no call | 33.1% | 0.00 pts | 0.0% | 57.0% |
-| Skilled aim, coin-flip call | 33.3% | 0.00 pts | 11.1% | 55.5% |
-| Perfect aim, always-right call | 51.1% | 11.09 pts | 11.1% | 86.1% |
+| Beginner, no call | 15.2% | 0.00 pts | 0.0% | 20.9% |
+| Skilled aim, no call | 32.8% | 0.00 pts | 0.0% | 56.0% |
+| Skilled aim, coin-flip call | 33.1% | -0.05 pts | 11.1% | 55.1% |
+| Skilled aim, always-right call | 44.3% | 11.06 pts | 11.0% | 74.7% |
+| Perfect aim, always-right call | 51.1% | 11.05 pts | 10.9% | 85.3% |
 
 ## Reading the tables
 
