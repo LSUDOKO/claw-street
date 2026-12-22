@@ -1,6 +1,7 @@
 // Simulation can skip signature checks, so an attacker can "sign" as anyone inside a simulated transaction.
 // This tries to use that to learn what a sealed capsule holds. Nothing is sent. Run: npx tsx tests/forged_callback.ts
 import anchor from "@coral-xyz/anchor";
+import fs from "fs";
 import { ComputeBudgetProgram, Keypair, PublicKey, TransactionInstruction, TransactionMessage, VersionedTransaction, SYSVAR_INSTRUCTIONS_PUBKEY } from "@solana/web3.js";
 import { EPHEMERAL_VAULT, MAGIC_CONTEXT, MAGIC_PROGRAM, PERMISSION_PROGRAM, allFeeds, cabinetPda, configPda, darkPda, erPublic, idl, permissionPda, program } from "../scripts/lib/common.ts";
 
@@ -19,11 +20,13 @@ async function forge(ixs: TransactionInstruction[], payer: PublicKey, watch: Pub
 }
 
 let failed = 0;
-const rec = (name: string, ok: boolean, detail: string) => { if (!ok) failed++; console.log(`${ok ? "PASS" : "FAIL"}  ${name}: ${detail}`); };
+const rows: string[] = [];
+const rec = (name: string, ok: boolean, detail: string) => { if (!ok) failed++; rows.push(`| ${name} | ${ok ? "pass" : "fail"} | ${detail} |`); console.log(`${ok ? "PASS" : "FAIL"}  ${name}: ${detail}`); };
 
 // 1. Forge the VRF identity's signature and call the callback directly.
 const profiles = await pg.account.playerProfile.all().catch(() => []);
-const profile = profiles[0]?.publicKey ?? PublicKey.findProgramAddressSync([Buffer.from("player"), Buffer.from([cfg.cabinetId]), attacker.publicKey.toBuffer()], PROGRAM)[0];
+// The profile has to be from this floor, or the call is refused for that and never reaches the caller check.
+const profile = profiles.find((p: any) => p.account.cabinetId === cfg.cabinetId)?.publicKey ?? PublicKey.findProgramAddressSync([Buffer.from("player"), Buffer.from([cfg.cabinetId]), attacker.publicKey.toBuffer()], PROGRAM)[0];
 const callback = await pg.methods.vrfGripCallback(Array(32).fill(0), new anchor.BN(0)).accountsPartial({
   vrfProgramIdentity: vrfIdentity, config: configPda(), cabinet: cabinetPda(), profile, dark: darkPda(), instructions: SYSVAR_INSTRUCTIONS_PUBKEY,
 }).instruction();
@@ -45,5 +48,15 @@ const restock = await pg.methods.openFloor([{ slot: 0, asset: 1, usd: new anchor
 const c = await forge([restock], cfg.authority);
 rec("A forged restock on a stocked floor is refused", c.err !== null, JSON.stringify(c.err));
 
+fs.writeFileSync(new URL("../docs/FORGED.md", import.meta.url), `# Attacks on the sealed prizes (devnet)
+
+Run ${new Date().toISOString()} with \`npx tsx tests/forged_callback.ts\`. ${rows.length - failed} passed, ${failed} failed. Needs no key.
+
+A simulated transaction can skip signature checks, so an attacker can "sign" as anyone inside one. Each check uses that to try to learn what a sealed capsule holds. Error 6021 is \`Unauthorized\`.
+
+| Check | Result | Detail |
+|---|---|---|
+${rows.join("\n")}
+`);
 console.log(`\n${failed ? `${failed} failed` : "all passed"}`);
 process.exit(failed ? 1 : 0);
