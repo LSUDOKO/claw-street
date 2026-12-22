@@ -52,6 +52,7 @@ export const configPda = pda([s("config"), Buffer.from([CABINET_ID])]);
 export const cabinetPda = pda([s("cabinet"), Buffer.from([CABINET_ID])]);
 export const darkPda = pda([s("darkpool"), Buffer.from([CABINET_ID])]);
 export const vaultPda = pda([s("vault"), Buffer.from([CABINET_ID])]);
+export const arenaPda = pda([s("arena"), Buffer.from([CABINET_ID])]);
 export const faucetPda = pda([s("faucet")]);
 export const playerPda = (w: PublicKey) => pda([s("player"), Buffer.from([CABINET_ID]), w.toBuffer()]);
 
@@ -189,6 +190,16 @@ export function decodeProfile(data: Buffer): Profile {
   const p: any = program.coder.accounts.decode("playerProfile", data);
   return { credits: p.credits, plays: p.plays, wins: p.wins, sessionKey: p.sessionKey.toBase58(), pending: p.pending.map(big), faucetLast: Number(p.faucetLast), trades: p.trades };
 }
+/** A face-off: `a` opened it on `side`, `b` holds the other side (or the house does). Prices are the oracle's, recorded by the rollup. */
+export type FaceOff = {
+  id: number; status: number; asset: number; side: number; house: boolean; a: string; b: string; at: number;
+  entry: bigint; exit: bigint; movePpm: number; outcome: number; owedA: number; owedB: number; doneAt: number;
+};
+export const FACE = { OPEN: 1, MATCHED: 2, LIVE: 3, DONE: 4, A_WINS: 1, B_WINS: 2, VOID: 3, DELAY: 2, SECS: 20, OPEN_SECS: 120, HOUSE_PPM: 100 } as const;
+export function decodeArena(data: Buffer): FaceOff[] {
+  const a: any = program.coder.accounts.decode("arena", data);
+  return a.slots.filter((x: any) => x.status > 0).map((x: any) => ({ ...x, a: x.a.toBase58(), b: x.b.toBase58(), at: Number(x.at), entry: big(x.entry), exit: big(x.exit), doneAt: Number(x.doneAt) }));
+}
 /** Grip range (capsule centre, capsule edge) from the on-chain config. */
 export async function loadGripRange(): Promise<{ max: number; min: number }> {
   const a = await base.getAccountInfo(configPda);
@@ -233,6 +244,11 @@ export const ix = {
   trade: (signer: PublicKey, w: PublicKey, from: number, to: number, amount: bigint, minOut: bigint) => M.trade(from, to, new BN(amount.toString()), new BN(minOut.toString())).accountsPartial({
     signer, profile: playerPda(w), cabinet: cabinetPda, fromFeed: FEEDS[Math.max(0, from - 1)], toFeed: FEEDS[Math.max(0, to - 1)],
   }).instruction(),
+  leaveQueue: (signer: PublicKey, w: PublicKey) => M.leaveQueue().accountsPartial({ signer, profile: playerPda(w), cabinet: cabinetPda }).instruction(),
+  openFace: (signer: PublicKey, w: PublicKey, asset: number, side: number, house: boolean) => M.openFaceoff(asset, side, house).accountsPartial({ signer, profile: playerPda(w), arena: arenaPda }).instruction(),
+  joinFace: (signer: PublicKey, w: PublicKey, id: number) => M.joinFaceoff(id).accountsPartial({ signer, profile: playerPda(w), arena: arenaPda }).instruction(),
+  cancelFace: (signer: PublicKey, w: PublicKey, id: number) => M.cancelFaceoff(id).accountsPartial({ signer, profile: playerPda(w), arena: arenaPda }).instruction(),
+  claimFace: (signer: PublicKey, w: PublicKey) => M.claimFaceoff().accountsPartial({ signer, profile: playerPda(w), arena: arenaPda }).instruction(),
   heartbeat: () => M.heartbeat().accountsPartial({ config: configPda, cabinet: cabinetPda, solFeed: FEEDS[0] }).instruction(),
   expireTurn: (signer: PublicKey, owner: PublicKey) => M.expireTurn().accountsPartial({ signer, config: configPda, cabinet: cabinetPda, profile: playerPda(owner) }).instruction(),
   // Commit + undelegate the profile and schedule the `settle_prizes` Magic Action on L1 (pays prizes in the same settlement).
@@ -276,6 +292,9 @@ const PLAIN: Record<string, string> = {
   callAlreadyOpen: "One call per turn. Yours is already open.",
   slippage: "The price moved more than 1% while trading. Try again.",
   nothingToTrade: "You don't hold enough of that asset.",
+  faceOffBusy: "You are already in a face-off. One at a time.",
+  faceOffGone: "Someone else took that face-off, or it was withdrawn.",
+  noFreeSlot: "Eight face-offs are already running here. Take one of them or try again in a few seconds.",
   faucetCooldown: "The demo dUSDC faucet pays once per hour per wallet.",
   sessionExpired: "Your session expired. Cash out, then start a new one.",
   sessionKeyNotAllowed: "Your session expired. Cash out, then start a new one.",

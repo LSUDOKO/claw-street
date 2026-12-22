@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Connection, LAMPORTS_PER_SOL, PublicKey, type TransactionInstruction } from "@solana/web3.js";
 import {
-  type AppSigner, type Cabinet, type Capsule, type LastResult, type Sent, NO_TURN, PLAY_PRICE, floorKey, PROGRAM_ID, SYMBOLS, base, decodeProfile, erFor, erPublic, explain,
+  FACE, type AppSigner, type Cabinet, type Capsule, type FaceOff, type LastResult, type Sent, NO_TURN, PLAY_PRICE, floorKey, PROGRAM_ID, SYMBOLS, base, decodeProfile, erFor, erPublic, explain,
   ix, keypairSigner, loadGripRange, missingAtaIxs, playerPda, readWallet, send, sendBatch, short,
 } from "./chain";
 import { HELD, SLIP, movePpm, quoteTrade } from "./math";
@@ -11,6 +11,7 @@ import { amountOf, arrow, signed, usd } from "./format";
 import { chainNow, market } from "./market";
 import { newSession } from "./burner";
 import { sfx } from "./sound";
+import { useArena } from "./useArena";
 import { useCabinet } from "./useCabinet";
 import { usePlayer } from "./usePlayer";
 
@@ -176,6 +177,33 @@ export function useGame() {
     return () => clearInterval(t);
   }, [actor, log, refresh]);
 
+  // ───── Face-offs: results, and plays that are owed ─────
+  const faces = useArena((f) => {
+    if (f.a !== meRef.current && f.b !== meRef.current) return;
+    const mine = (f.a === meRef.current) === (f.outcome === FACE.A_WINS);
+    if (f.outcome === FACE.VOID) say({ text: f.entry > 0n && f.exit > 0n ? "A dead heat. Your play comes back." : "Nobody faced you in time. Your play comes back.", tone: "flat" });
+    else { say({ text: `${SYMBOLS[f.asset]} ${arrow(f.movePpm)} ${signed(f.movePpm / 1e4, 3)}%. ${mine ? "You won the face-off: two plays for you" : `${f.house ? "The house" : "Your rival"} takes your play`}.`, tone: mine ? "up" : "down" }); if (mine) sfx.win(); else sfx.slip(); }
+  });
+  const facesRef = useRef(faces);
+  facesRef.current = faces;
+  useEffect(() => {
+    if (!actor) return;
+    let next = 0;
+    const t = setInterval(async () => {
+      if (Date.now() < next) return;
+      // Collect our own winnings at once. Deliver somebody else's if they have not picked them up after 30 s.
+      const due = facesRef.current?.flatMap((f) => [...(f.owedA ? [{ k: f.a, at: f.doneAt }] : []), ...(f.owedB ? [{ k: f.b, at: f.doneAt }] : [])])
+        .find((d) => d.k === meRef.current || (chainNow() > d.at + 30 && Math.random() < 0.1));
+      if (!due) return;
+      next = Date.now() + 3000;
+      try {
+        log(due.k === meRef.current ? "Collect the plays from your face-off" : "Deliver another player's face-off winnings", await send(await erFor(actor), [await ix.claimFace(actor.publicKey, new PublicKey(due.k))], actor), true);
+        void refresh();
+      } catch { /* already delivered, or the owner has cashed out */ }
+    }, 1000);
+    return () => clearInterval(t);
+  }, [actor, log, refresh]);
+
   // ───── Actions ─────
   const run = async (label: string, f: () => Promise<void>) => {
     if (busy) return;
@@ -244,6 +272,16 @@ export function useGame() {
     log("Start turn", await send(await erFor(a), [await ix.joinQueue(a.publicKey, w)], a), true);
     sfx.coin();
   });
+  const leaveQueue = () => act("Leaving the line", async (a, w) => { log("Leave the line, credit returned", await send(await erFor(a), [await ix.leaveQueue(a.publicKey, w)], a), true); });
+  const openFace = (asset: number, side: number, house: boolean) => act("Staking your play", async (a, w) => {
+    log(`Face-off: ${side > 0 ? "long" : "short"} ${SYMBOLS[asset]}${house ? " against the house" : ""}`, await send(await erFor(a), [await ix.openFace(a.publicKey, w, asset, side, house)], a), true);
+    sfx.coin();
+  });
+  const joinFace = (f: FaceOff) => act("Staking your play", async (a, w) => {
+    log(`Face-off: ${f.side > 0 ? "short" : "long"} ${SYMBOLS[f.asset]} against ${short(f.a)}`, await send(await erFor(a), [await ix.joinFace(a.publicKey, w, f.id)], a), true);
+    sfx.clink();
+  });
+  const cancelFace = (id: number) => act("Withdrawing", async (a, w) => { log("Withdraw face-off, play returned", await send(await erFor(a), [await ix.cancelFace(a.publicKey, w, id)], a), true); });
   const callMarket = (asset: number, side: number) => act("Placing your call", async (a, w) => {
     log(`Call ${side > 0 ? "long" : "short"} ${SYMBOLS[asset]}`, await send(await erFor(a), [await ix.callMarket(a.publicKey, w, asset, side)], a), true);
     sfx.clink();
@@ -276,6 +314,7 @@ export function useGame() {
   const cashOut = () => run("Cashing out", async () => {
     if (!signer) return;
     const w = signer.publicKey;
+    if (faces?.some((f) => (f.a === me || f.b === me) && (f.status !== FACE.DONE || f.doneAt > chainNow() - 3))) throw new Error("Your face-off is still running. Cash out when it ends.");
     const er = await erFor(signer);
     const live = await er.getAccountInfo(playerPda(w));
     const won = (live ? decodeProfile(live.data).pending : []).flatMap((v, i) => (v > 0n ? [amountOf(i, v)] : []));
@@ -315,7 +354,7 @@ export function useGame() {
   return {
     player, cab, offline, claw, anim, view, setView, range, busy, error, setError, needsSol, toast, steps, result, setResult, proof, latency, now, vec,
     stage, myTurn, queuePos, turnLeft, canControl, spent, claimable: !player.delegated && !!profile?.pending.some((v) => v > 0n),
-    playAsGuest, deposit, join, callMarket, drop, trade, cashOut, claimAll: () => run("Claiming", claim),
+    faces, openFace, joinFace, cancelFace, leaveQueue, playAsGuest, deposit, join, callMarket, drop, trade, cashOut, claimAll: () => run("Claiming", claim),
   };
 }
 export type Game = ReturnType<typeof useGame>;

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { Game } from "@/lib/useGame";
-import { FEEDS, PROGRAM_ID, SYMBOLS, cabinetPda, darkPda, erPublic, explorerAddr, explorerTx, short, vaultPda } from "@/lib/chain";
+import { FEEDS, PROGRAM_ID, SYMBOLS, arenaPda, cabinetPda, darkPda, erPublic, explorerAddr, explorerTx, short, vaultPda } from "@/lib/chain";
 import { BPS, HELD, boostBps, boostedGrip, gripBps, movePpm, outcome } from "@/lib/math";
 import { px, signed } from "@/lib/format";
 
@@ -12,8 +12,9 @@ export default function ProofDrawer({ game }: { game: Game }) {
   const round = cab?.last.round;
   useEffect(() => {
     // Ask the rollup for the sealed prize account with no credentials. It should refuse.
-    erPublic.getAccountInfo(darkPda)
-      .then((a) => setSealed(a ? "Warning: the sealed prize account is readable right now." : "Checked just now: the rollup refused a public request to read the sealed prizes."))
+    // The same request must be able to read the public cabinet, or an empty answer would prove nothing.
+    Promise.all([erPublic.getAccountInfo(darkPda), erPublic.getAccountInfo(cabinetPda)])
+      .then(([a, open]) => setSealed(a ? "Warning: the sealed prize account is readable right now." : open ? `Checked just now: a public request read all ${open.data.length.toLocaleString("en")} bytes of the cabinet and got nothing for the sealed prizes.` : "Couldn't reach the rollup to check the sealed prizes."))
       .catch(() => setSealed("Couldn't reach the rollup to check the sealed prizes."));
   }, [round]);
 
@@ -37,7 +38,7 @@ export default function ProofDrawer({ game }: { game: Game }) {
       </div>
     );
   }
-  const links: [string, string][] = [["Program", PROGRAM_ID.toBase58()], ["Cabinet", cabinetPda.toBase58()], ["Prize vault", vaultPda.toBase58()], ["SOL price feed", FEEDS[0].toBase58()]];
+  const links: [string, string][] = [["Program", PROGRAM_ID.toBase58()], ["Cabinet", cabinetPda.toBase58()], ["Face-offs", arenaPda.toBase58()], ["Prize vault", vaultPda.toBase58()], ["SOL price feed", FEEDS[0].toBase58()]];
   return (
     <section aria-label="Proof" className="space-y-3 px-3 py-3">
       <div className="border-b border-rail pb-3">

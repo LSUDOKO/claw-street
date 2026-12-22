@@ -113,6 +113,7 @@ export default function Game() {
         <HowTo />
         <p className="mt-3 text-mute">Grip is your aim plus your trade. The market can move it 15 points either way. When SOL moves 0.03%, the floor can tilt and slide every capsule.</p>
         <p className="mt-2 text-mute">On Floors 1 and 2, good aim alone gives up to 80% grip. In the Pit it gives 40% at most, so the market call decides far more: 55% if you are right, 25% if you are wrong. Pit turns last 60 seconds and cost 0.6 dUSDC.</p>
+        <p className="mt-2 text-mute">In a face-off you stake one play against another player on the other side of the same price. After 20 seconds the price alone decides, and the winner takes both plays.</p>
         <p className="mt-2 text-mute">Sealed capsules hide a prize worth between $0.35 and $20 until someone wins them.</p>
         <p className="mt-2 text-mute">Everything runs on Solana devnet with demo tokens. Nothing here has real value.</p>
         <button className="btn btn-go mt-4 w-full text-lg" onClick={() => help.current?.close()}>Got it</button>

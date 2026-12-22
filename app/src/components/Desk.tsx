@@ -7,6 +7,7 @@ import { ago, px, signed, tone, usd } from "@/lib/format";
 import { useMarket } from "@/lib/market";
 import { movePpm } from "@/lib/math";
 import Crew from "./Crew";
+import FaceOffs from "./FaceOffs";
 import Floors, { useBusyFloors } from "./Floors";
 import HowTo from "./HowTo";
 import ResultCard from "./ResultCard";
@@ -49,9 +50,9 @@ export default function Desk({ game }: { game: Game }) {
 }
 
 /** Panel with a piece of art perched on its top edge. */
-function Card({ art, title, children }: { art: string; title: string; children: React.ReactNode }) {
+function Card({ art, title, className = "", children }: { art: string; title: string; className?: string; children: React.ReactNode }) {
   return (
-    <section className="panel mt-9 flex flex-col gap-3 px-4 pb-3 lg:mt-14">
+    <section className={`${className} panel mt-9 flex flex-col gap-3 px-4 pb-3 lg:mt-14`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={art} alt="" className="float -mt-10 -mb-2 h-20 self-center object-contain drop-shadow-[0_8px_8px_rgba(0,0,0,.6)] lg:-mt-14 lg:h-28" />
       <h2 className="display title-stroke text-center text-2xl lg:text-3xl">{title}</h2>
@@ -155,7 +156,7 @@ function Ready({ game }: { game: Game }) {
   return (
     <>
       {result ? <ResultCard game={game} result={result} /> : (
-        <Card art={queued ? "/art/crew_bat.webp" : "/art/mascot_wave.webp"} title={queued ? `You are number ${queuePos + 1} in line` : `The claw is yours for ${FLOOR.secs} seconds`}>
+        <Card className={queued ? "" : "max-lg:hidden"} art={queued ? "/art/crew_bat.webp" : "/art/mascot_wave.webp"} title={queued ? `You are number ${queuePos + 1} in line` : `The claw is yours for ${FLOOR.secs} seconds`}>
           <div className="max-lg:hidden"><HowTo /></div>
         </Card>
       )}
@@ -171,8 +172,10 @@ function Ready({ game }: { game: Game }) {
       <p className="text-center text-xs text-mute">
         {credits} {credits === 1 ? "credit" : "credits"} left{occupied && !queued ? `. ${short(cab.turnOwner)} is playing, so you will join the line.` : ""}
       </p>
+      {queued && <button className="min-h-11 self-center underline" disabled={!!busy} onClick={() => void game.leaveQueue()}>Leave the line and keep my credit</button>}
       {free && <a className="btn w-full" href={free.id === 1 ? "/" : `/?floor=${free.id}`}>{free.name} is free. Play there</a>}
       {occupied && cab.call.asset > 0 && <Watching game={game} />}
+      <FaceOffs game={game} />
     </>
   );
 }
