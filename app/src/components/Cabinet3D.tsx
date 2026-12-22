@@ -42,9 +42,12 @@ const blob = () => canvasTexture(128, 128, (g) => {
 
 function makeParts() {
   const phys = (o: THREE.MeshPhysicalMaterialParameters) => new THREE.MeshPhysicalMaterial(o);
-  const load = (src: string) => { const t = new THREE.TextureLoader().load(src); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+  const manager = new THREE.LoadingManager();
+  const loaded = new Promise<void>((done) => { manager.onLoad = done; });
+  const load = (src: string) => { const t = new THREE.TextureLoader(manager).load(src); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
   const toy = (src: string) => new THREE.SpriteMaterial({ map: load(src), alphaTest: 0.35, toneMapped: false });
   return {
+    loaded,
     chrome: phys({ color: "#f1eefb", metalness: 1, roughness: 0.14, envMapIntensity: 2 }),
     gold: phys({ color: "#ffc23a", metalness: 1, roughness: 0.2, envMapIntensity: 1.9 }),
     velvet: new THREE.MeshStandardMaterial({ map: load("/art/wall.webp"), roughness: 0.8 }),
@@ -143,6 +146,7 @@ export default function Cabinet3D(props: Props) {
   const st = useRef(props);
   st.current = props;
   const [failed, setFailed] = useState(false);
+  const [drawn, setDrawn] = useState(false);
 
   useEffect(() => {
     const el = host.current!, ov = overlay.current!;
@@ -174,6 +178,8 @@ export default function Cabinet3D(props: Props) {
     for (const [color, x] of [[MAGENTA, -5], ["#3df5ff", 5]] as const) { const l = new THREE.PointLight(color, 30, 16, 1.6); l.position.set(x * 1.15, 5.2, -2.5); scene.add(l); }
 
     const P = makeParts();
+    let art = false, warm = 0;
+    void P.loaded.then(() => { art = true; });
     const board = document.createElement("canvas"); board.width = 1280; board.height = 620;
     const boardTex = new THREE.CanvasTexture(board); boardTex.colorSpace = THREE.SRGBColorSpace; boardTex.anisotropy = 8;
     const screen = new THREE.Mesh(new THREE.PlaneGeometry(8.2, 3.97), new THREE.MeshBasicMaterial({ map: boardTex, toneMapped: false }));
@@ -343,6 +349,11 @@ export default function Cabinet3D(props: Props) {
 
       if (now - slow > 250) { slow = now; drawBoard(board.getContext("2d")!, font, cabinet); boardTex.needsUpdate = true; }
       renderer.render(scene, cam);
+      // Reading a pixel waits for the GPU, so tags and picture appear together
+      if (art && warm < 3 && cabinet && ++warm === 3) {
+        const gl = renderer.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+        setDrawn(true);
+      }
 
       // Value chips: nearest first, nudged up until they stop overlapping
       const W = el.clientWidth;
@@ -381,7 +392,8 @@ export default function Cabinet3D(props: Props) {
   if (failed) return <CabinetMap cabinet={props.cabinet} claw={props.claw} />;
   return (
     <div ref={host} className="relative h-full w-full" role="img" aria-label={`Claw machine with ${props.cabinet?.capsules.filter((c) => c.active).length ?? 0} prize capsules`}>
-      <div ref={overlay} className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden />
+      {!drawn && props.cabinet && <p className="absolute inset-x-0 top-1/2 text-center text-mute">Stocking the machine…</p>}
+      <div ref={overlay} className={`pointer-events-none absolute inset-0 overflow-hidden transition-opacity ${drawn ? "" : "opacity-0"}`} aria-hidden />
     </div>
   );
 }
