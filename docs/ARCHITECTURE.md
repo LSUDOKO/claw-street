@@ -65,7 +65,7 @@ The first four sealed capsules were drawn by the setup script on the operator's 
 `heartbeat` is permissionless and idempotent. It does two things:
 
 - It ends a turn that ran out of time.
-- When nobody is playing and SOL has moved at least 0.03% since the last tilt, it slides every capsule: right if SOL rose, left if it fell.
+- When nobody is playing and SOL has moved at least 0.03% since the last tilt, it slides every capsule: right if SOL rose, left if it fell. The average lean is capped at 120 grid units, so a long trend cannot pile the prizes against a wall.
 
 The rollup's own scheduler calls it every 5 seconds (`schedule_crank`). Any client can call it too, so the machine keeps moving if the scheduler stops.
 

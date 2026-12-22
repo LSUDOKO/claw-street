@@ -76,6 +76,16 @@ pub fn tilt_step(ppm: i32) -> i32 {
     (p / TILT_PPM_PER_STEP).clamp(-TILT_MAX_STEP, TILT_MAX_STEP) as i32
 }
 
+/// Limit a tilt so the average displacement from home (`lean`) stays within TILT_MAX_LEAN.
+/// If slips already pushed the average past the limit, the floor may only swing back.
+pub fn bounded_step(step: i32, lean: i32) -> i32 {
+    if step > 0 {
+        step.min((TILT_MAX_LEAN - lean).max(0))
+    } else {
+        step.max((-TILT_MAX_LEAN - lean).min(0))
+    }
+}
+
 /// Value leaving a trade after the spread.
 pub fn after_spread(usd: u64) -> u64 {
     (usd as u128 * (BPS - TRADE_SPREAD_BPS) as u128 / BPS as u128) as u64
@@ -141,6 +151,18 @@ mod tests {
         assert_eq!(tilt_step(300), 12);
         assert_eq!(tilt_step(-300), -12);
         assert_eq!(tilt_step(1_000_000), 40);
+    }
+
+    #[test]
+    fn a_long_trend_cannot_pile_capsules_on_a_wall() {
+        let mut lean = 0;
+        for _ in 0..1_000 {
+            lean += bounded_step(40, lean);
+        }
+        assert_eq!(lean, TILT_MAX_LEAN);
+        assert_eq!(bounded_step(-40, lean), -40);
+        assert_eq!(bounded_step(40, 500), 0);
+        assert_eq!(bounded_step(-40, -500), 0);
     }
 
     #[test]

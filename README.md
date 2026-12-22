@@ -40,7 +40,7 @@ Holding on longer gives your call more room to run, but the clock is 25 seconds 
 - **It cannot promise what it does not hold.** A capsule reaches the floor only when the vault already covers every prize won and every prize on display.
 - **Private and provable together.** Sealed contents stay private, while each drop stays publicly readable with its price, boost and nonce.
 - **No server in the game loop.** The rollup's scheduler ends idle turns and tilts the floor. Anyone can call the same instruction.
-- **Tested against real infrastructure.** 29 Rust unit tests, a TypeScript port checked with the same vectors, and [28 security checks on devnet](docs/INVARIANTS.md).
+- **Tested against real infrastructure.** 30 Rust unit tests, a TypeScript port checked with the same vectors, and [28 security checks on devnet](docs/INVARIANTS.md).
 
 Full design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Payout maths: [docs/EV.md](docs/EV.md).
 

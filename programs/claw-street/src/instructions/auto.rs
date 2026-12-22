@@ -61,6 +61,8 @@ pub fn heartbeat(ctx: Context<Heartbeat>) -> Result<()> {
     if step == 0 {
         return Ok(());
     }
+    let (sum, n) = cab.capsules.iter().enumerate().filter(|(_, c)| c.active).fold((0, 0), |(s, n), (i, c)| (s + c.x - HOME[i].0, n + 1));
+    let step = market::bounded_step(step, if n == 0 { 0 } else { sum / n });
     for c in cab.capsules.iter_mut().filter(|c| c.active) {
         let r = c.radius as i32;
         let nx = (c.x + step).clamp(r, GRID - r);

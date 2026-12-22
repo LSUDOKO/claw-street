@@ -72,6 +72,8 @@ pub const TRADE_SPREAD_BPS: u64 = 50;
 pub const TILT_MIN_PPM: i64 = 300;
 pub const TILT_PPM_PER_STEP: i64 = 25;
 pub const TILT_MAX_STEP: i64 = 40;
+/// The floor leans at most this far from level, so a long trend cannot pile every capsule on one wall.
+pub const TILT_MAX_LEAN: i32 = 120;
 
 // ───────────── Self-refill ─────────────
 /// Home (x, z, radius) per slot; a refill lands here plus a small VRF jitter.
