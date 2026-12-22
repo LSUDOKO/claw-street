@@ -56,7 +56,7 @@ function makeParts() {
 }
 type Parts = ReturnType<typeof makeParts>;
 
-/** A prize: plush (or slimed mystery ball) on a gold-rimmed pad as wide as its on-chain radius. */
+/** A prize: plush (or slimed sealed ball) on a gold-rimmed pad as wide as its on-chain radius. */
 function buildPrize(kind: number, asset: number, r: number, P: Parts) {
   const g = new THREE.Group(), base = new THREE.Group(), sealed = kind === SEALED;
   const shade = new THREE.Mesh(new THREE.PlaneGeometry(r * 3, r * 3), P.shadow); shade.rotation.x = -Math.PI / 2; shade.position.y = 0.012;
@@ -171,7 +171,7 @@ export default function Cabinet3D(props: Props) {
     spot.position.set(1.5, 11, 4); spot.castShadow = true;
     spot.shadow.mapSize.set(1024, 1024); spot.shadow.bias = -0.0004;
     scene.add(spot, spot.target);
-    for (const [color, x] of [[MAGENTA, -5], ["#3df5ff", 5]] as const) { const l = new THREE.PointLight(color, 38, 14, 1.7); l.position.set(x, 4.2, -2.5); scene.add(l); }
+    for (const [color, x] of [[MAGENTA, -5], ["#3df5ff", 5]] as const) { const l = new THREE.PointLight(color, 30, 16, 1.6); l.position.set(x * 1.15, 5.2, -2.5); scene.add(l); }
 
     const P = makeParts();
     const board = document.createElement("canvas"); board.width = 1280; board.height = 620;
@@ -208,7 +208,7 @@ export default function Cabinet3D(props: Props) {
 
     // The floor and everything on it lean together
     const tray = new THREE.Group(); scene.add(tray);
-    const floor = new THREE.Mesh(new THREE.BoxGeometry(10.7, 0.16, 10.7), new THREE.MeshPhysicalMaterial({ color: "#35106b", roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.22, envMapIntensity: 0.7 }));
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(10.7, 0.16, 10.7), new THREE.MeshPhysicalMaterial({ color: "#3a1276", roughness: 0.45, clearcoat: 0.6, clearcoatRoughness: 0.4, envMapIntensity: 0.7 }));
     floor.position.y = -0.08; floor.receiveShadow = true;
     const grid = new THREE.GridHelper(10, 10, "#d9b8ff", "#d9b8ff");
     (grid.material as THREE.Material).transparent = true; (grid.material as THREE.Material).opacity = 0.16; grid.position.y = 0.008;
@@ -304,6 +304,7 @@ export default function Cabinet3D(props: Props) {
         // Feet on the pad from the front, centred on it from above, so the aim ring always meets the prize
         const above = view === "top" ? 0.5 : 0.06;
         e.toy.center.y += (above - e.toy.center.y) * ease;
+        e.toy.position.y = view === "top" ? 0.4 : 0.1;
         const sway = reduced ? 0 : Math.sin(now / 900 + i * 1.7) * 0.035;
         e.toy.scale.set(e.h * (1 + sway * 0.5), e.h * (1 - sway), 1);
       }
@@ -321,6 +322,7 @@ export default function Cabinet3D(props: Props) {
       const shut = letGo ? 0 : anim.phase === "hold" || anim.phase === "lift" ? 1 : anim.phase === "drop" ? Math.max(0, (t - 0.75) / 0.15) : 0;
       for (const p of prongs) p.rotation.x = -0.62 + 0.62 * Math.min(1, shut) - (won && !letGo ? 0.12 : 0);
       const len = CEIL - claw.position.y;
+      rail.visible = trolley.visible = cable.visible = view !== "top"; // from above they would cover the prizes
       rail.position.z = claw.position.z; trolley.position.set(claw.position.x, CEIL, claw.position.z);
       cable.scale.y = len; cable.position.set(claw.position.x, claw.position.y + len / 2, claw.position.z);
       if (won) {
