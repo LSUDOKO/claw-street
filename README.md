@@ -27,7 +27,7 @@ Call the market. Work the claw. Own what you grab.</p>
 
 ## About
 
-Go long or short on SOL, BTC or ETH. While you aim, the live price move becomes your grip. Drop at the right moment and the claw holds. The prize is a position you own: watch it move, trade it for something else, or send it to your wallet.
+Go long or short on SOL, BTC or ETH. The call buys nothing: it is a prediction at the live oracle price. While you aim, the live price move becomes your grip. Drop at the right moment and the claw holds. The prize is a position you own: watch it move, trade it for something else, or send it to your wallet.
 
 There are three live machines on Solana devnet, all run by the same program, and everyone at a machine shares it. Every call, step, drop and trade is a transaction, and the odds of each drop are fixed on chain before the random roll exists.
 
@@ -84,7 +84,7 @@ The rules of a machine live in its config account, so new machines need no new c
 | Price of a play | 1 dUSDC | 0.6 dUSDC |
 | Good for | learning the claw | **reading the market** |
 
-These are the extremes, with the full 15 points added or taken away. In the Pit, reading the market right can give more than twice the chance of reading it wrong. Each floor has its own vault, queue, sealed capsules and heartbeat. If someone is at your machine, the app points you to a free one.
+These are the extremes, with the full 15 points added or taken away. In the Pit, reading the market right can give more than twice the chance of reading it wrong. In [simulation](docs/EV.md), the call changes 11% of Pit results and about 9% on the other floors. Each floor has its own vault, queue, sealed capsules and heartbeat. If someone is at your machine, the app points you to a free one.
 
 We played [five Pit rounds in a row](docs/ROUNDS.md) and published them all, with the claw close to dead centre each time:
 
@@ -206,10 +206,10 @@ A play costs 1 dUSDC on Floors 1 and 2 and 0.6 in the Pit. Open capsules are fil
 
 | 100,000 simulated turns each | Floors 1 and 2: grabs | Return per dollar | The Pit: grabs | Return per dollar |
 |---|---|---|---|---|
-| Beginner, no call | 33.4% | 27.3% | 15.3% | 20.6% |
-| Skilled aim, no call | 67.1% | 67.5% | 33.3% | 56.5% |
-| Skilled aim, coin-flip call | 67.3% | 67.6% | 33.3% | 55.5% |
-| Perfect aim, always-right call | 88.8% | 89.5% | 48.4% | 81.4% |
+| Beginner, no call | 33.2% | 27.1% | 15.5% | 21.1% |
+| Skilled aim, no call | 67.5% | 67.9% | 33.1% | 57.0% |
+| Skilled aim, coin-flip call | 67.4% | 68.5% | 33.3% | 55.5% |
+| Perfect aim, always-right call | 88.7% | 89.9% | 51.1% | 86.1% |
 
 Guessing the market gains nothing. Reading it does.
 

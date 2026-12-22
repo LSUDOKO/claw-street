@@ -6,29 +6,29 @@ A market call adds or removes up to 15 points of grip on every floor. What chang
 
 ## Floors 1 and 2
 
-Aim grip runs from 80% (dead centre) to 25% (edge). One play costs 1 dUSDC.
+Aim grip runs from 80% (dead centre) to 25% (edge). One play costs 1 dUSDC. Price moves are drawn with a one-sigma size of 430 ppm.
 
 | Player | Grabs | Average market boost | Results the call changed | Return per dUSDC played |
 |---|---|---|---|---|
-| Beginner, no call | 33.4% | 0.00 pts | 0.0% | 27.3% |
-| Skilled aim, no call | 67.1% | 0.00 pts | 0.0% | 67.5% |
-| Skilled aim, coin-flip call | 67.3% | 0.00 pts | 8.8% | 67.6% |
-| Perfect aim, always-right call | 88.8% | 8.73 pts | 8.9% | 89.5% |
+| Beginner, no call | 33.2% | 0.00 pts | 0.0% | 27.1% |
+| Skilled aim, no call | 67.5% | 0.00 pts | 0.0% | 67.9% |
+| Skilled aim, coin-flip call | 67.4% | -0.02 pts | 8.7% | 68.5% |
+| Perfect aim, always-right call | 88.7% | 8.74 pts | 8.6% | 89.9% |
 
 ## The Pit
 
-Aim grip runs from 40% (dead centre) to 10% (edge). One play costs 0.6 dUSDC.
+Aim grip runs from 40% (dead centre) to 10% (edge). One play costs 0.6 dUSDC. Price moves are drawn with a one-sigma size of 730 ppm.
 
 | Player | Grabs | Average market boost | Results the call changed | Return per dUSDC played |
 |---|---|---|---|---|
-| Beginner, no call | 15.3% | 0.00 pts | 0.0% | 20.6% |
-| Skilled aim, no call | 33.3% | 0.00 pts | 0.0% | 56.5% |
-| Skilled aim, coin-flip call | 33.3% | 0.01 pts | 8.8% | 55.5% |
-| Perfect aim, always-right call | 48.4% | 8.73 pts | 8.6% | 81.4% |
+| Beginner, no call | 15.5% | 0.00 pts | 0.0% | 21.1% |
+| Skilled aim, no call | 33.1% | 0.00 pts | 0.0% | 57.0% |
+| Skilled aim, coin-flip call | 33.3% | 0.00 pts | 11.1% | 55.5% |
+| Perfect aim, always-right call | 51.1% | 11.09 pts | 11.1% | 86.1% |
 
 ## Reading the tables
 
-A typical price move is assumed to be 430 ppm (one sigma) over a call. [MOVES.md](MOVES.md) has measured moves to compare it with. A coin-flip call helps as often as it hurts, so only a player who reads the market gains from it. The same price move is used for both floors, although Pit turns last 60 seconds and give the market longer to move.
+The size of a typical price move is an assumption taken from [measured moves](MOVES.md): 430 ppm for a call of about 14 seconds, 730 ppm for about 45 seconds in a Pit turn. A quieter or busier market gives other numbers. A coin-flip call helps as often as it hurts, so only a player who reads the market gains from it.
 
 Prize value is measured when the capsule is stocked. After that it floats with the market, in either direction.
 
