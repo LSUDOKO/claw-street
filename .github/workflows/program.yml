@@ -1,0 +1,26 @@
+# Builds the on-chain program and publishes the exact .so as an artifact, with its hash in the log.
+name: program
+on:
+  push:
+    branches: [main]
+    paths: ["programs/**", "Cargo.*", ".github/workflows/program.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Solana CLI
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/v4.0.2/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - run: cargo build-sbf --manifest-path programs/claw-street/Cargo.toml
+      - run: sha256sum target/deploy/claw_street.so && ls -l target/deploy/claw_street.so
+      - uses: actions/upload-artifact@v4
+        with:
+          name: claw_street
+          path: target/deploy/claw_street.so
