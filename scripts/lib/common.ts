@@ -99,7 +99,9 @@ export async function sendTx(conn: Connection, ixs: TransactionInstruction[], si
   tx.sign(...signers);
   const t0 = Date.now();
   const sig = await conn.sendRawTransaction(tx.serialize(), { skipPreflight: false, preflightCommitment: "confirmed" });
-  const res = await conn.confirmTransaction({ signature: sig, blockhash, lastValidBlockHeight }, "confirmed");
+  // L1 leaders drop transactions under load: keep rebroadcasting until this one confirms or expires.
+  const again = setInterval(() => conn.sendRawTransaction(tx.serialize(), { skipPreflight: true }).catch(() => {}), 2000);
+  const res = await conn.confirmTransaction({ signature: sig, blockhash, lastValidBlockHeight }, "confirmed").finally(() => clearInterval(again));
   if (res.value.err) throw new Error(`tx ${sig} failed: ${JSON.stringify(res.value.err)}`);
   return { sig, ms: Date.now() - t0 };
 }
