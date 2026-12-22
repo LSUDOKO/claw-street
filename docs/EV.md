@@ -6,9 +6,9 @@ Aim grip runs from 80% (dead centre) to 25% (edge). A market call adds or remove
 
 | Player | Grabs | Average market boost | Return per dUSDC played |
 |---|---|---|---|
-| Beginner, no call | 35.4% | 0.00 pts | 29.0% |
-| Skilled aim, no call | 70.0% | 0.00 pts | 71.8% |
-| Skilled aim, coin-flip call | 70.2% | -0.07 pts | 70.3% |
-| Perfect aim, always-right call | 89.6% | 8.72 pts | 90.6% |
+| Beginner, no call | 33.2% | 0.00 pts | 26.8% |
+| Skilled aim, no call | 67.4% | 0.00 pts | 67.7% |
+| Skilled aim, coin-flip call | 67.4% | -0.03 pts | 68.3% |
+| Perfect aim, always-right call | 88.8% | 8.74 pts | 89.7% |
 
 Prize value is measured when the capsule is stocked. After that it floats with the market, in either direction.
