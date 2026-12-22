@@ -23,6 +23,12 @@ let failed = 0;
 const rows: string[] = [];
 const rec = (name: string, ok: boolean, detail: string) => { if (!ok) failed++; rows.push(`| ${name} | ${ok ? "pass" : "fail"} | ${detail} |`); console.log(`${ok ? "PASS" : "FAIL"}  ${name}: ${detail}`); };
 
+// 0. Control: the same kind of simulation does return the bytes of a public account, so an empty answer below means refusal.
+const beat = await pg.methods.heartbeat().accountsPartial({ config: configPda(), cabinet: cabinetPda(), solFeed: allFeeds.solFeed }).instruction();
+const open = await forge([beat], attacker.publicKey, [cabinetPda()]);
+const bytes = Buffer.from(open.accounts?.[0]?.data?.[0] ?? "", "base64").length;
+rec("Control: the same method reads the public cabinet", bytes > 1000, `${bytes} bytes returned`);
+
 // 1. Forge the VRF identity's signature and call the callback directly.
 const profiles = await pg.account.playerProfile.all().catch(() => []);
 // The profile has to be from this floor, or the call is refused for that and never reaches the caller check.
