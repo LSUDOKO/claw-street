@@ -14,7 +14,7 @@ const st = loadState();
 const me = new Player(loadKeypair(process.env.WALLET ?? "keys/playerA.json"), st);
 await me.connect();
 console.log("player", me.wallet.publicKey.toBase58());
-if (await me.isDelegated()) { console.log("profile still on the rollup: cashing out first"); await me.cashOut(); }
+if (await me.isDelegated()) { console.log("profile still on the rollup: cashing out first"); await me.cashOutAndSettle(); }
 await me.ensureProfile();
 await me.ensureAtas();
 if ((await me.usdcBalance()) < BigInt(MAX) * 1_000_000n) await me.faucet().catch((e) => console.log("faucet:", String(e.message).slice(0, 90)));
@@ -36,7 +36,7 @@ for (let t = 1; t <= MAX && !won; t++) {
   const d = await me.drop();
   const { last: L, ms } = await me.waitResult(Number(cab.round));
   won = L.outcome === 1;
-  const text = `${side > 0 ? "LONG" : "SHORT"} ${MINT_KEYS[asset].slice(1)} ${L.movePpm} ppm, boost ${L.boostBps} bps, grip ${L.gripBps}, roll ${L.rollBps}: **${OUTCOME[L.outcome]}**${won ? ` ${Number(L.amount) / 10 ** m.DECIMALS[L.mintIdx]} ${MINT_KEYS[L.mintIdx]} ($${(Number(L.usd) / 1e6).toFixed(2)})` : ""}`;
+  const text = `${side > 0 ? "LONG" : "SHORT"} ${MINT_KEYS[asset].slice(1)} ${L.movePpm} ppm, boost ${L.boostBps} bps, grip ${L.gripBps}, roll ${L.rollBps}: **${OUTCOME[L.outcome]}** in ${ms} ms${won ? ` ${Number(L.amount) / 10 ** m.DECIMALS[L.mintIdx]} ${MINT_KEYS[L.mintIdx]} ($${(Number(L.usd) / 1e6).toFixed(2)})` : ""}`;
   console.log(`round ${cab.round}: ${text}, VRF result seen after ${ms} ms`);
   lines.push(`| ${cab.round} | ${text} | [call](${explorer(c.sig, "er")}) | [drop](${explorer(d.sig, "er")}) |`);
 }
