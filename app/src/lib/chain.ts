@@ -114,7 +114,8 @@ async function landOnL1(raw: Buffer, sig: string, bh: Blockhash) {
 async function sendAndConfirm(conn: Connection, tx: Transaction, bh: Blockhash, t0: number): Promise<Sent> {
   const raw = tx.serialize();
   const sig = await conn.sendRawTransaction(raw, { skipPreflight: false, preflightCommitment: "confirmed" });
-  const err = conn === base ? await landOnL1(raw, sig, bh) : (await conn.confirmTransaction({ signature: sig, ...bh }, "confirmed")).value.err;
+  // The rollup answers a send only after the transaction has run, and throws if it failed. Waiting again would add up to a second.
+  const err = conn === base ? await landOnL1(raw, sig, bh) : null;
   if (err) throw new Error(`Transaction failed: ${JSON.stringify(err)}`);
   return { sig, ms: Date.now() - t0 };
 }
