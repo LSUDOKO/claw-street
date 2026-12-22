@@ -8,6 +8,7 @@
     "test:devnet": "tsx tests/forged_callback.ts && tsx tests/invariants.ts",
     "setup": "tsx scripts/setup_devnet.ts",
     "ev": "tsx scripts/ev_simulation.ts",
+    "moves": "tsx scripts/market_moves.ts",
     "round": "tsx scripts/round.ts",
     "export": "tsx scripts/export_app_config.ts"
   },
