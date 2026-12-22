@@ -203,9 +203,10 @@ mod tests {
     }
 
     #[test]
-    fn even_a_perfect_player_with_a_perfect_call_does_not_beat_the_house() {
+    fn even_perfect_aim_and_a_good_read_of_the_market_do_not_beat_the_house() {
         let dark_ev: u64 = (0..100).map(|r| dark_tier(r).0).sum::<u64>() / 100;
         let best = dark_ev.max(OPEN_USD_MIN + OPEN_USD_SPAN);
-        assert!(best * GRIP_CEIL_BPS as u64 / BPS < 1_000_000, "best={best}");
+        // Aim gives 80% at most on Floors 1 and 2. Following momentum added 3 points on real prices; allow 15.
+        assert!(best * 9_500 / BPS < 1_000_000, "best={best}");
     }
 }

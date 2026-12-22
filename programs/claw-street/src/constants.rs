@@ -57,13 +57,31 @@ pub const FEEDS: [Pubkey; NUM_MINTS - 1] = [
 ];
 pub const MAX_PRICE_AGE_SECS: i64 = 20;
 
-// ───────────── Market call: the player's trade powers the claw ─────────────
-/// Grip bps gained (or lost) per part-per-million the called asset moved the player's way.
-pub const BOOST_BPS_PER_PPM: i64 = 3;
-pub const MAX_BOOST_BPS: i64 = 1_500;
-/// Final grip always stays inside these bounds, whatever the market does.
-pub const GRIP_FLOOR_BPS: i64 = 500;
-pub const GRIP_CEIL_BPS: i64 = 9_500;
+// ───────────── The Lift: a trade carries the prize up ─────────────
+/// Grip runs from 0 to this.
+pub const LIFT_FULL: u32 = 1_000_000;
+/// The entry price is the first one published this long after the drop, so the player cannot know it.
+pub const LIFT_DELAY_SECS: i64 = 2;
+/// A price move of this many ppm is worth the whole grip range when a lift starts.
+pub const LIFT_WIDTH_PPM: i64 = 1_200;
+/// That width shrinks evenly to its minimum over this long, so the claw grows more sensitive.
+pub const LIFT_CLOSE_SECS: i64 = 20;
+pub const LIFT_MIN_WIDTH_PPM: i64 = 60;
+/// Closer than this to either end counts as reaching it.
+pub const LIFT_SNAP: u32 = 5_000;
+/// A lift still open this long after the drop is rolled against the grip it has left.
+pub const LIFT_MAX_SECS: i64 = 32;
+/// How far a dropped capsule slides toward the chute.
+pub const LIFT_SLIP_BPS: u16 = 3_000;
+/// `drop_at` while a lift hangs: far enough ahead that `expire_turn` cannot refund it.
+pub const LIFT_NO_REFUND: i64 = i64::MAX / 2;
+
+pub const LIFT_WAIT: u8 = 1;
+pub const LIFT_LIVE: u8 = 2;
+/// Full grip or out of time: waiting for `land_lift`.
+pub const LIFT_OUT: u8 = 3;
+pub const LIFT_LOST: u8 = 4;
+pub const LIFT_LANDED: u8 = 5;
 
 /// Spread charged on every `trade`, so oracle latency cannot be farmed.
 pub const TRADE_SPREAD_BPS: u64 = 50;
@@ -126,6 +144,7 @@ pub const SEED_DARK: &[u8] = b"darkpool";
 pub const SEED_VAULT: &[u8] = b"vault";
 pub const SEED_PLAYER: &[u8] = b"player";
 pub const SEED_ARENA: &[u8] = b"arena";
+pub const SEED_LIFT: &[u8] = b"lift";
 pub const SEED_FAUCET: &[u8] = b"faucet";
 
 /// Capsule kinds.

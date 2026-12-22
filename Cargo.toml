@@ -3,7 +3,7 @@ resolver = "2"
 members = ["programs/*"]
 
 [profile.release]
-opt-level = "s"
+opt-level = "z"
 overflow-checks = true
 lto = "fat"
 codegen-units = 1

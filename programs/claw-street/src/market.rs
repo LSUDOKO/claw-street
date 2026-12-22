@@ -62,14 +62,23 @@ pub fn move_ppm(entry: u64, now: u64) -> i32 {
     d.clamp(i32::MIN as i128, i32::MAX as i128) as i32
 }
 
-/// Grip bonus for a call: positive when the market moved the player's way, capped both ways.
-pub fn boost_bps(side: i8, ppm: i32) -> i16 {
-    (side as i64 * ppm as i64 * BOOST_BPS_PER_PPM).clamp(-MAX_BOOST_BPS, MAX_BOOST_BPS) as i16
-}
-
-/// Base grip from aim, plus the market boost, kept inside [GRIP_FLOOR_BPS, GRIP_CEIL_BPS].
-pub fn boosted_grip(base: u16, boost: i16) -> u16 {
-    (base as i64 + boost as i64).clamp(GRIP_FLOOR_BPS, GRIP_CEIL_BPS) as u16
+/// Grip after the price goes from `prev` to `price`, `elapsed` seconds into a lift. The step is never
+/// larger than the distance to the nearer end, which keeps rises and falls of one size equal.
+pub fn lift_step(grip: u32, side: i8, prev: u64, price: u64, elapsed: i64) -> u32 {
+    if prev == 0 {
+        return grip;
+    }
+    let width = (LIFT_WIDTH_PPM * (LIFT_CLOSE_SECS - elapsed) / LIFT_CLOSE_SECS).max(LIFT_MIN_WIDTH_PPM);
+    let d = side as i128 * (price as i128 - prev as i128) * 1_000_000 * LIFT_FULL as i128 / (prev as i128 * width as i128);
+    let cap = grip.min(LIFT_FULL - grip) as i128;
+    let g = (grip as i128 + d.clamp(-cap, cap)) as u32;
+    if g <= LIFT_SNAP {
+        0
+    } else if g >= LIFT_FULL - LIFT_SNAP {
+        LIFT_FULL
+    } else {
+        g
+    }
 }
 
 /// Horizontal floor shift for a SOL move: right when it rises, left when it falls, 0 below the threshold.
@@ -148,23 +157,48 @@ mod tests {
     }
 
     #[test]
-    fn boost_follows_the_call_and_is_capped() {
-        let up = move_ppm(SOL, SOL + SOL / 10_000); // +1 bp
-        assert!((99..=100).contains(&up));
-        assert_eq!(boost_bps(1, 100), 300);
-        assert_eq!(boost_bps(-1, 100), -300);
-        assert_eq!(boost_bps(0, 100_000), 0);
-        assert_eq!(boost_bps(1, i32::MAX), MAX_BOOST_BPS as i16);
-        assert_eq!(boost_bps(-1, i32::MAX), -MAX_BOOST_BPS as i16);
+    fn a_rise_and_a_fall_of_one_size_move_the_grip_equally() {
+        for grip in [50_000u32, 200_000, 500_000, 800_000, 950_000] {
+            for ppm in [1i64, 40, 300, 5_000, 200_000] {
+                for elapsed in [0, 7, 19, 40] {
+                    let at = |p: i64, side: i8| lift_step(grip, side, 1_000_000_000, (1_000_000_000 + p * 1_000) as u64, elapsed) as i64;
+                    let (up, down) = (at(ppm, 1), at(-ppm, 1));
+                    assert!((up + down - 2 * grip as i64).abs() <= LIFT_SNAP as i64, "{grip} {ppm} {elapsed}: {up} {down}");
+                    assert_eq!((at(-ppm, -1), at(ppm, -1)), (up, down)); // short mirrors long
+                }
+            }
+        }
+        assert_eq!(lift_step(500_000, 1, 0, SOL, 0), 500_000);
         assert_eq!(move_ppm(0, SOL), 0);
     }
 
     #[test]
-    fn grip_never_leaves_its_bounds() {
-        assert_eq!(boosted_grip(8_000, 1_500), 9_500);
-        assert_eq!(boosted_grip(9_000, 1_500), GRIP_CEIL_BPS as u16);
-        assert_eq!(boosted_grip(1_000, -1_500), GRIP_FLOOR_BPS as u16);
-        assert_eq!(boosted_grip(5_000, 0), 5_000);
+    fn the_claw_grows_more_sensitive() {
+        let step = |t| lift_step(500_000, 1, 1_000_000_000, 1_000_020_000, t);
+        assert!(step(0) < step(10) && step(10) < step(19));
+        assert_eq!(step(20), step(500));
+    }
+
+    /// Fair coin-flip prices, many lifts: the grip a lift starts with is how often it wins.
+    #[test]
+    fn grip_is_the_chance_to_win_when_the_market_has_no_trend() {
+        let mut s = 7u64;
+        let mut flip = || { s ^= s << 13; s ^= s >> 7; s ^= s << 17; s };
+        for start in [200_000u32, 350_000, 500_000, 800_000] {
+            let mut won = 0u64;
+            for _ in 0..20_000 {
+                let (mut grip, mut price) = (start, 1_000_000_000i64);
+                for t in 1.. {
+                    let next = price + (flip() % 201) as i64 * 1_000 * if flip() & 8 == 0 { 1 } else { -1 };
+                    grip = lift_step(grip, 1, price as u64, next as u64, t);
+                    price = next;
+                    if grip == 0 || grip == LIFT_FULL { break; }
+                }
+                won += (grip == LIFT_FULL) as u64;
+            }
+            let rate = won as i64 * 1_000_000 / 20_000;
+            assert!((rate - start as i64).abs() < 15_000, "start {start} won {rate}");
+        }
     }
 
     #[test]

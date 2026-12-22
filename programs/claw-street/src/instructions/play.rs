@@ -37,7 +37,7 @@ pub fn authorize(profile: &PlayerProfile, signer: &Pubkey, now: i64) -> Result<(
     Ok(())
 }
 
-fn geos(cab: &CabinetState) -> [Geo; MAX_CAPSULES] {
+pub(crate) fn geos(cab: &CabinetState) -> [Geo; MAX_CAPSULES] {
     let mut g = [Geo { x: 0, z: 0, radius: 0, active: false }; MAX_CAPSULES];
     for (i, c) in cab.capsules.iter().enumerate() {
         g[i] = Geo { x: c.x, z: c.z, radius: c.radius, active: c.active };
@@ -45,7 +45,7 @@ fn geos(cab: &CabinetState) -> [Geo; MAX_CAPSULES] {
     g
 }
 
-fn emit_turn_started(cab: &CabinetState) {
+pub(crate) fn emit_turn_started(cab: &CabinetState) {
     if cab.has_turn() {
         emit!(TurnStarted { player: cab.turn_owner, round: cab.round, expires_at: cab.turn_expires_at });
     }
@@ -144,46 +144,15 @@ pub struct MoveClaw<'info> {
     pub cabinet: Box<Account<'info, CabinetState>>,
 }
 
-// ───────────────────────── call_market (ER) ─────────────────────────
-/// Go long or short on SOL, BTC or ETH. The oracle price is locked now and compared with the price at
-/// the drop: the move becomes grip. One call per turn, so a losing call cannot be reopened.
-pub fn call_market(ctx: Context<CallMarket>, asset: u8, side: i8) -> Result<()> {
-    let now = Clock::get()?.unix_timestamp;
-    let p = &ctx.accounts.profile;
-    authorize(p, &ctx.accounts.signer.key(), now)?;
-    require!(side == 1 || side == -1, ClawError::InvalidParams);
-    require!(asset as usize != CASH && (asset as usize) < NUM_MINTS, ClawError::InvalidParams);
-    let cab = &mut ctx.accounts.cabinet;
-    require_keys_eq!(cab.turn_owner, p.authority, ClawError::NotYourTurn);
-    require!(now <= cab.turn_expires_at, ClawError::TurnExpired);
-    require!(!cab.pending_vrf, ClawError::VrfPending);
-    require!(cab.call.asset == 0, ClawError::CallAlreadyOpen);
-    let entry = market::read_price(&ctx.accounts.feed, asset as usize, now)?;
-    cab.call = Call { asset, side, entry, opened_at: now };
-    emit!(CallOpened { player: p.authority, round: cab.round, asset, side, entry });
-    Ok(())
-}
-
-#[derive(Accounts)]
-pub struct CallMarket<'info> {
-    pub signer: Signer<'info>,
-    #[account(seeds = [SEED_PLAYER, &[profile.cabinet_id], profile.authority.as_ref()], bump = profile.bump, constraint = profile.cabinet_id == cabinet.cabinet_id @ ClawError::WrongCabinet)]
-    pub profile: Box<Account<'info, PlayerProfile>>,
-    #[account(mut, seeds = [SEED_CABINET, &[cabinet.cabinet_id]], bump = cabinet.bump)]
-    pub cabinet: Box<Account<'info, CabinetState>>,
-    /// CHECK: address, owner, freshness and value are verified by market::read_price
-    pub feed: UncheckedAccount<'info>,
-}
-
 // ───────────────────────── drop_claw (ER) ─────────────────────────
 
-/// Close the market call at the oracle price, turn the move into grip, and ask the VRF for the roll.
+/// A drop without a trade: aim alone sets the grip and the VRF rolls against it. `lift_claw` is the
+/// drop with a trade.
 /// The dark pool is not an account of this transaction: its address is derived here and only handed to
 /// the VRF callback. The TEE hides transactions that list a private account, so this keeps every drop
 /// publicly readable; only the callback that opens the dark pool is hidden.
 pub fn drop_claw(mut ctx: Context<DropClaw>, client_seed: u8) -> Result<()> {
     let now = Clock::get()?.unix_timestamp;
-    let (dark, _) = Pubkey::find_program_address(&[SEED_DARK, &[ctx.accounts.config.cabinet_id]], &crate::ID);
     let a = &mut ctx.accounts;
     let marks = [
         PRICE_ONE,
@@ -192,7 +161,7 @@ pub fn drop_claw(mut ctx: Context<DropClaw>, client_seed: u8) -> Result<()> {
         market::read_price(&a.eth_feed, 3, now)?,
     ];
     a.cabinet.marks = marks;
-    let ix = drop_core(&a.signer, &a.profile, &a.config, &mut a.cabinet, a.oracle_queue.key(), dark, client_seed, now)?;
+    let ix = drop_core(&a.signer, &a.profile, &a.config, &mut a.cabinet, a.oracle_queue.key(), client_seed, now)?;
     ctx.accounts.invoke_signed_vrf(&ctx.accounts.signer.to_account_info(), &ix)?;
     Ok(())
 }
@@ -204,7 +173,6 @@ fn drop_core(
     config: &Account<CabinetConfig>,
     cab: &mut Account<CabinetState>,
     oracle_queue: Pubkey,
-    dark: Pubkey,
     client_seed: u8,
     now: i64,
 ) -> Result<anchor_lang::solana_program::instruction::Instruction> {
@@ -223,13 +191,7 @@ fn drop_core(
     cab.drop_at = now;
     cab.drop_capsule = idx;
     cab.drop_align_bps = align;
-    let call = cab.call;
-    let exit = if call.asset == 0 { 0 } else { cab.marks[call.asset as usize] };
-    let ppm = if call.asset == 0 { 0 } else { market::move_ppm(call.entry, exit) };
-    let boost = market::boost_bps(call.side, ppm);
-    cab.drop_exit = exit;
-    cab.drop_ppm = ppm;
-    cab.drop_boost_bps = boost;
+    (cab.drop_boost_bps, cab.drop_ppm, cab.drop_exit) = (0, 0, 0);
     let nonce = cab.vrf_nonce;
     let capsule_id = if idx == NO_CAPSULE { u16::MAX } else { cab.capsules[idx as usize].id };
     emit!(DropInitiated {
@@ -239,36 +201,47 @@ fn drop_core(
         z: cab.claw_z,
         capsule_id,
         align_err_bps: align,
-        call_asset: call.asset,
-        call_side: call.side,
-        entry: call.entry,
-        exit,
-        move_ppm: ppm,
-        boost_bps: boost,
+        call_asset: 0,
+        call_side: 0,
+        entry: 0,
+        exit: 0,
+        move_ppm: 0,
+        boost_bps: 0,
         vrf_nonce: nonce,
     });
 
+    Ok(request_roll(signer.key(), config.key(), config.cabinet_id, cab.key(), profile.key(), oracle_queue, nonce, client_seed))
+}
+
+/// The VRF request behind every drop and every landed lift. Its callback is `vrf_grip_callback`.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn request_roll(
+    payer: Pubkey,
+    config: Pubkey,
+    cabinet_id: u8,
+    cabinet: Pubkey,
+    profile: Pubkey,
+    oracle_queue: Pubkey,
+    nonce: u64,
+    client_seed: u8,
+) -> anchor_lang::solana_program::instruction::Instruction {
+    let (dark, _) = Pubkey::find_program_address(&[SEED_DARK, &[cabinet_id]], &crate::ID);
     let mut seed = [client_seed; 32];
     seed[..8].copy_from_slice(&nonce.to_le_bytes());
-    Ok(create_request_randomness_ix_const(
+    let meta = |pubkey, is_writable| SerializableAccountMeta { pubkey, is_signer: false, is_writable };
+    create_request_randomness_ix_const(
         RequestRandomnessParams {
-            payer: signer.key(),
+            payer,
             oracle_queue,
             callback_program_id: crate::ID,
             callback_discriminator: crate::instruction::VrfGripCallback::DISCRIMINATOR.to_vec(),
             caller_seed: seed,
-            accounts_metas: Some(vec![
-                SerializableAccountMeta { pubkey: config.key(), is_signer: false, is_writable: false },
-                SerializableAccountMeta { pubkey: cab.key(), is_signer: false, is_writable: true },
-                SerializableAccountMeta { pubkey: profile.key(), is_signer: false, is_writable: true },
-                SerializableAccountMeta { pubkey: dark, is_signer: false, is_writable: true },
-                SerializableAccountMeta { pubkey: instructions::ID, is_signer: false, is_writable: false },
-            ]),
+            accounts_metas: Some(vec![meta(config, false), meta(cabinet, true), meta(profile, true), meta(dark, true), meta(instructions::ID, false)]),
             callback_args: Some(nonce.to_le_bytes().to_vec()),
             ..Default::default()
         },
         PROGRAM_IDENTITY,
-    ))
+    )
 }
 
 #[vrf]
@@ -321,7 +294,7 @@ pub fn vrf_grip_callback(ctx: Context<VrfGripCallback>, randomness: [u8; 32], no
     let valid = idx != NO_CAPSULE && cab.capsules[idx as usize].active;
     let align = if valid { cab.drop_align_bps } else { BPS as u16 };
     let boost = if valid { cab.drop_boost_bps } else { 0 };
-    let grip = if valid { market::boosted_grip(math::grip_bps(align, cfg.grip_max_bps, cfg.grip_min_bps), boost) } else { 0 };
+    let grip = if valid { (math::grip_bps(align, cfg.grip_max_bps, cfg.grip_min_bps) as i32 + boost as i32).clamp(0, BPS as i32) as u16 } else { 0 };
     let roll = math::roll_bps(&randomness, 0);
     let out = math::outcome(align, grip, roll);
     let mut res = LastResult {
