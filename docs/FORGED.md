@@ -1,6 +1,6 @@
 # Attacks on the sealed prizes (devnet)
 
-Run 2026-12-22T11:39:27.835Z with `npx tsx tests/forged_callback.ts`. 5 passed, 0 failed. Needs no key.
+Run 2026-12-22T12:13:30.168Z with `npx tsx tests/forged_callback.ts`. 5 passed, 0 failed. Needs no key.
 
 A simulated transaction can skip signature checks, so an attacker can "sign" as anyone inside one. Each check uses that to try to learn what a sealed capsule holds. Error 6021 is `Unauthorized`.
 
