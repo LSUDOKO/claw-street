@@ -1,0 +1,63 @@
+"use client";
+import { useEffect, useState } from "react";
+import type { Game } from "@/lib/useGame";
+import { FEEDS, PROGRAM_ID, SYMBOLS, cabinetPda, darkPda, erPublic, explorerAddr, explorerTx, short, vaultPda } from "@/lib/chain";
+import { BPS, HELD, boostBps, boostedGrip, gripBps, movePpm, outcome } from "@/lib/math";
+import { px, signed } from "@/lib/format";
+
+/** Everything the page claims, with the evidence next to it. */
+export default function ProofDrawer({ game }: { game: Game }) {
+  const { cab, proof, range, latency } = game;
+  const [sealed, setSealed] = useState("Checking the sealed prizes…");
+  const round = cab?.last.round;
+  useEffect(() => {
+    // Ask the rollup for the sealed prize account with no credentials. It should refuse.
+    erPublic.getAccountInfo(darkPda)
+      .then((a) => setSealed(a ? "Warning: the sealed prize account is readable right now." : "Checked just now: the rollup refuses to show what is inside the sealed capsules, to us or anyone."))
+      .catch(() => setSealed("Couldn't reach the rollup to check the sealed prizes."));
+  }, [round]);
+
+  const L = cab?.last;
+  let check = null;
+  if (L && L.ts > 0) {
+    // Recompute the drop from its on-chain inputs with the same integer math as the program.
+    const ppm = L.call.asset ? movePpm(L.call.entry, L.exit) : 0;
+    const boost = L.call.asset ? boostBps(L.call.side, ppm) : 0;
+    const touched = L.alignErrBps < BPS;
+    const grip = touched && range ? boostedGrip(gripBps(L.alignErrBps, range.max, range.min), boost) : L.gripBps;
+    const ok = outcome(L.alignErrBps, grip, L.rollBps) === L.outcome && (!touched || grip === L.gripBps);
+    check = (
+      <div className="border-b border-rail pb-3">
+        <h3 className="font-bold">Last drop, round {L.round}</h3>
+        <p className="text-mute">
+          {touched ? `Aim ${((grip - boost) / 100).toFixed(1)}, market ${signed(boost / 100, 1)}, grip ${(L.gripBps / 100).toFixed(1)}. Rolled ${(L.rollBps / 100).toFixed(1)}: ${L.outcome === HELD ? "held" : "slipped"}.` : "No capsule under the claw: missed."}
+          {L.call.asset > 0 && ` ${SYMBOLS[L.call.asset]} went from ${px(L.call.entry)} to ${px(L.exit)}.`}
+        </p>
+        <p className={ok ? "up" : "down"}>{ok ? "✓ Recomputed in your browser and it matches the chain." : "✕ The recomputed result does not match the chain."}</p>
+      </div>
+    );
+  }
+  const links: [string, string][] = [["Program", PROGRAM_ID.toBase58()], ["Cabinet", cabinetPda.toBase58()], ["Prize vault", vaultPda.toBase58()], ["SOL price feed", FEEDS[0].toBase58()]];
+  return (
+    <section aria-label="Proof" className="space-y-3 px-3 py-3">
+      <div className="border-b border-rail pb-3">
+        <h3 className="font-bold">Your transactions {latency && <span className="font-normal text-mute">moves average {latency} ms</span>}</h3>
+        {proof.length ? (
+          <ul className="scroll mt-1 max-h-52">
+            {proof.map((p) => (
+              <li key={p.sig} className="flex gap-2 py-1">
+                <a className="min-w-0 flex-1 truncate underline decoration-rail underline-offset-2 hover:decoration-chalk" href={explorerTx(p.sig, p.er)} target="_blank" rel="noreferrer">{p.label}</a>
+                <span className="text-xs text-mute">{p.er ? "rollup" : "Solana"}{p.ms ? ` ${p.ms} ms` : ""}</span>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="text-mute">Every action you take is a real transaction and appears here.</p>}
+      </div>
+      {check}
+      <p className="text-mute">{sealed} Drops themselves are public. Only opening a sealed capsule is hidden until it is won.</p>
+      <ul className="flex flex-wrap gap-x-4 gap-y-1">
+        {links.map(([label, a]) => <li key={a}><span className="text-mute">{label}</span> <a className="underline" href={explorerAddr(a)} target="_blank" rel="noreferrer">{short(a)}</a></li>)}
+      </ul>
+    </section>
+  );
+}
