@@ -1,0 +1,25 @@
+{
+  "name": "claw-street",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "tsx scripts/lib/math.test.ts",
+    "test:rust": "cargo test -p claw-street --lib",
+    "test:devnet": "tsx tests/invariants.ts",
+    "setup": "tsx scripts/setup_devnet.ts",
+    "ev": "tsx scripts/ev_simulation.ts",
+    "round": "tsx scripts/round.ts",
+    "export": "tsx scripts/export_app_config.ts"
+  },
+  "dependencies": {
+    "@coral-xyz/anchor": "0.32.1",
+    "@magicblock-labs/ephemeral-rollups-sdk": "0.18.0",
+    "@solana/spl-token": "0.4.14",
+    "@solana/web3.js": "1.98.4"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2"
+  }
+}
