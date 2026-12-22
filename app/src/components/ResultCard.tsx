@@ -2,7 +2,7 @@
 import type { Game, Outcome } from "@/lib/useGame";
 import { SEALED, SYMBOLS, explorerTx } from "@/lib/chain";
 import { amountOf, signed, tone, usd } from "@/lib/format";
-import { HELD, MISS, SLIP, callVerdict, gripBps } from "@/lib/math";
+import { BPS, HELD, MISS, SLIP, gripBps } from "@/lib/math";
 import AssetMark from "./AssetMark";
 import GripGauge from "./GripGauge";
 
@@ -12,8 +12,9 @@ const STAMP: Record<number, string> = { [HELD]: "Held", [SLIP]: "Slipped", [MISS
 export default function ResultCard({ game, result }: { game: Game; result: Outcome }) {
   const L = result.last, held = L.outcome === HELD, { call } = L;
   const pnl = call.side * L.movePpm;
-  const tx = game.proof.find((p) => p.label.startsWith("Drop claw"));
+  const tx = game.proof.find((p) => /^(Lift:|Drop claw)/.test(p.label));
   const aim = game.range ? gripBps(L.alignErrBps, game.range.max, game.range.min) : L.gripBps - L.boostBps;
+  const lifted = call.asset > 0, rolled = L.outcome !== MISS && L.gripBps > 0 && L.gripBps < BPS;
   return (
     <>
     {held && <div className="coin-rain" aria-hidden>{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ left: `${(i * 7.3 + 2) % 100}%`, animationDelay: `${(i % 7) * 0.2}s` }} />)}</div>}
@@ -34,15 +35,16 @@ export default function ResultCard({ game, result }: { game: Game; result: Outco
           <span className="leading-tight">{amountOf(L.mintIdx, L.amount)}<br /><span className="font-normal text-mute">{usd(L.usd)} at the grab{L.kind === SEALED ? ", from a sealed capsule" : ""}</span></span>
         </p>
       ) : (
-        <p className="mt-3">{L.outcome === SLIP ? "The claw touched it but lost the grip. The capsule slid to a new spot, so line it up again." : "The claw closed on air. Line the ring up with a capsule before you drop."}</p>
+        <p className="mt-3">{L.outcome === SLIP ? lifted && !rolled ? "The price went against you and the claw let go. The capsule slid to a new spot, so line it up again." : "The claw touched it but lost the grip. The capsule slid to a new spot, so line it up again." : "The claw closed on air. Line the ring up with a capsule before you drop."}</p>
       )}
       {L.outcome !== MISS && (
         <div className="mt-3 border-t border-rail pt-3 pb-5">
-          <GripGauge aim={aim} boost={L.boostBps} grip={L.gripBps} roll={L.rollBps} />
+          <GripGauge aim={aim} grip={L.gripBps} roll={rolled ? L.rollBps : undefined} />
         </div>
       )}
       <p className="mt-3 border-t border-rail pt-2 text-xs text-mute">
-        {L.outcome !== MISS && `Rolled ${(L.rollBps / 100).toFixed(1)}, needed under ${(L.gripBps / 100).toFixed(1)}${call.asset > 0 ? `, or ${(aim / 100).toFixed(1)} without your call` : ""}.${[" Your call cost you this grab.", "", " Your call won this grab."][callVerdict(L.rollBps, aim, L.gripBps) + 1]} The roll came from MagicBlock VRF, not from us. `}
+        {rolled ? `${lifted ? "Time ran out with the prize still hanging. " : ""}Rolled ${(L.rollBps / 100).toFixed(1)}, needed under ${(L.gripBps / 100).toFixed(1)}. The roll came from MagicBlock VRF, not from us. `
+          : lifted ? `No dice. ${SYMBOLS[call.asset]} alone took your grip from ${(aim / 100).toFixed(0)}% to ${L.gripBps / 100}%. ` : ""}
         {tx && <a className="font-bold underline" href={explorerTx(tx.sig, true)} target="_blank" rel="noreferrer">See the drop on Explorer</a>}
       </p>
     </section>

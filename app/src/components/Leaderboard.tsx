@@ -11,7 +11,7 @@ export default function Leaderboard({ cab, me, now }: { cab: Cabinet | null; me:
     <section aria-label="Leaderboard" className="px-3 py-3">
       {rows.length ? (
         <table className="w-full">
-          <thead className="text-left text-xs text-mute"><tr><th className="font-normal" colSpan={2}>Trader</th><th className="text-right font-normal">Best call</th><th className="text-right font-normal">Won</th></tr></thead>
+          <thead className="text-left text-xs text-mute"><tr><th className="font-normal" colSpan={2}>Trader</th><th className="text-right font-normal">Best trade</th><th className="text-right font-normal">Won</th></tr></thead>
           <tbody>
             {rows.map((r, i) => (
               <tr key={r.player} className={`border-t border-rail ${r.player === me ? "text-jacket" : ""}`}>

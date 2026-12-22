@@ -23,6 +23,8 @@ export const sfx = {
   servo: () => tone(220, 0.6, "triangle", 0.04, 0, 90),
   clink: () => { tone(1800, 0.08, "square", 0.05); tone(2400, 0.06, "square", 0.04, 0.05); buzz(20); },
   drumroll: () => { for (let i = 0; i < 14; i++) tone(90 + (i % 2) * 20, 0.05, "square", 0.04, i * 0.05); },
+  /** One price step of a lift: higher as the grip nears 100%. */
+  tick: (grip: number) => tone(260 + 700 * grip, 0.07, "square", 0.04),
   win: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.18, "square", 0.06, i * 0.11)); buzz([40, 40, 120]); },
   slip: () => { tone(392, 0.25, "triangle", 0.06, 0, 196); tone(330, 0.35, "triangle", 0.05, 0.2, 150); buzz(60); },
   miss: () => tone(160, 0.3, "sawtooth", 0.04, 0, 80),
