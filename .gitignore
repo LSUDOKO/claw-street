@@ -40,3 +40,5 @@ playwright/.cache/
 # submission scratch
 .submission-brief.md
 
+# raw transactions kept by scripts/audit.ts between runs
+.audit/
