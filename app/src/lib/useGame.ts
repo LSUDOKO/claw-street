@@ -59,6 +59,8 @@ export function useGame() {
 
   const log = useCallback((label: string, s: Sent, er: boolean) => setProof((p) => [{ label, sig: s.sig, er, ms: s.ms }, ...p].slice(0, 80)), []);
   const say = useCallback((t: Toast) => setToast(t), []);
+  /** News about the floor or other players. It never covers a message about your own play. */
+  const mention = useCallback((t: Toast) => setToast((now) => now ?? t), []);
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 5000); return () => clearTimeout(t); }, [toast]);
   useEffect(() => { setNow(chainNow()); const t = setInterval(() => setNow(chainNow()), 250); return () => clearInterval(t); }, []);
   useEffect(() => {
@@ -78,9 +80,9 @@ export function useGame() {
     if (mine) { setResult({ last: L, mine }); void refresh(); }
     else {
       const who = short(L.player);
-      say(L.outcome === HELD ? { text: `${who} grabbed ${amountOf(L.mintIdx, L.amount)}, worth ${usd(L.usd)}`, tone: "up" } : { text: `${who} ${L.outcome === SLIP ? "lost the grip: the capsule slid toward the chute" : "missed"}`, tone: "flat" });
+      mention(L.outcome === HELD ? { text: `${who} grabbed ${amountOf(L.mintIdx, L.amount)}, worth ${usd(L.usd)}`, tone: "up" } : { text: `${who} ${L.outcome === SLIP ? "lost the grip: the capsule slid toward the chute" : "missed"}`, tone: "flat" });
     }
-  }, [refresh, say]);
+  }, [refresh, mention]);
   const { cab, offline } = useCabinet(onResult, droppedAt);
   const cabRef = useRef(cab);
   cabRef.current = cab;
@@ -130,11 +132,11 @@ export function useGame() {
     const t = tilt.current;
     if (t && cab.tilts > t.n && t.ref > 0n) {
       const ppm = movePpm(t.ref, cab.tiltRef);
-      say({ text: `SOL ${arrow(ppm)} ${signed(ppm / 1e4, 3)}%. The floor tilted ${ppm > 0 ? "right" : "left"}.`, tone: ppm > 0 ? "up" : "down" });
+      mention({ text: `SOL ${arrow(ppm)} ${signed(ppm / 1e4, 3)}%. The floor tilted ${ppm > 0 ? "right" : "left"}.`, tone: ppm > 0 ? "up" : "down" });
       sfx.servo();
     }
     tilt.current = { n: cab.tilts, ref: cab.tiltRef };
-  }, [cab, say]);
+  }, [cab, mention]);
 
   // ───── Joystick and keys → throttled move_claw, predicted locally ─────
   useEffect(() => {
