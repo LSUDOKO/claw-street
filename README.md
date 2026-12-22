@@ -35,7 +35,15 @@ There is one shared machine on Solana devnet. Every call, step, drop and trade i
 
 ## See it work
 
-<!-- round-gif -->
+**One full round, then a trade and a cash-out.** Real devnet footage at phone size, sped up 2x and 2.5x.
+
+<p align="center">
+  <img src="assets/gifs/round.gif" width="300" alt="A round: LONG SOL, the price rises, the claw drops and holds an ETH capsule">
+  &nbsp;&nbsp;
+  <img src="assets/gifs/cashout.gif" width="300" alt="Selling half of the BTC position for dUSDC, then cashing out">
+</p>
+
+On the left, SOL rose 0.129% during the call, which added the full 15 points: aim 75% became a 90.4% grip, the roll was 11.8, and the claw held $0.75 of ETH ([the drop on chain](https://explorer.solana.com/tx/5TnfW5L6qfr6nWvXcsQZb9Jrkzu5aX2FeaYcbJJuKhoVqHKxfDDtsBz13ynkQgKP5hoR6g4ZJLF1KxdHbB69HFLT?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app)). On the right, half of a BTC position is sold for dUSDC, and one signature sends everything to the wallet.
 
 | Title screen | Aiming with an open call | The result, recomputed |
 |---|---|---|
