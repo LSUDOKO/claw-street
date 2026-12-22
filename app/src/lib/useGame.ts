@@ -21,7 +21,6 @@ const SESSION_SECS = 4 * 3600;
 const GUEST_CREDITS = 10;
 const MIN_SOL = 0.02;
 /** How late the scheduler may be before a page ticks the face-offs itself. A price later than 6 s voids the match. */
-const QUIET_SECS = 2.5;
 export const FAUCET_URL = "https://faucet.solana.com";
 
 export type View = "floor" | "top" | "tour";
@@ -188,7 +187,7 @@ export function useGame() {
     return () => clearInterval(t);
   }, [actor, log, refresh]);
 
-  // ───── A lift: the scheduler feeds it prices. Land a finished one, and step in if the scheduler goes quiet ─────
+  // ───── A lift: the scheduler feeds it prices. Land a finished one, and end one that ran out of time if the scheduler has gone quiet ─────
   useEffect(() => {
     if (!actor) return;
     let next = 0, outAt = 0;
@@ -198,12 +197,12 @@ export function useGame() {
       if (!l || !c || Date.now() < next) return;
       const mine = c.turnOwner === meRef.current;
       const land = l.status === LIFT.OUT && (mine || Date.now() - outAt > 4000);
-      const quiet = (l.status === LIFT.WAIT || l.status === LIFT.LIVE) && chainNow() > Math.max(l.openedAt + LIFT.DELAY, l.priceAt) + QUIET_SECS;
+      const quiet = (l.status === LIFT.WAIT || l.status === LIFT.LIVE) && chainNow() > l.openedAt + LIFT.MAX_SECS + 1;
       if (!land && !quiet) return;
       next = Date.now() + (land ? 2500 : 1000);
       try {
         const i = land ? await ix.landLift(actor.publicKey, new PublicKey(c.turnOwner), Math.floor(Math.random() * 256)) : await ix.tickLift();
-        log(land ? (mine ? "Land the prize, refill by VRF" : "Land another player's lift") : "Read the next price", await send(await erFor(actor), [i], actor, 400_000), true);
+        log(land ? (mine ? "Land the prize, refill by VRF" : "Land another player's lift") : "End a lift that ran out of time", await send(await erFor(actor), [i], actor, 400_000), true);
       } catch { /* somebody else sent it first */ }
     }, 250);
     return () => clearInterval(t);
@@ -242,14 +241,14 @@ export function useGame() {
     return () => clearInterval(t);
   }, [actor, log, refresh]);
 
-  // ───── The rollup's scheduler ticks face-offs every second. If it has gone quiet, any open page keeps them moving ─────
+  // ───── The rollup's scheduler ticks face-offs every second. If it has gone quiet, any open page returns the overdue stakes ─────
   useEffect(() => {
     if (!actor) return;
     let next = 0;
     const t = setInterval(async () => {
-      if (Date.now() < next || !facesRef.current?.some((f) => f.status !== FACE.DONE && chainNow() > f.at + (f.status === FACE.LIVE ? FACE.SECS : f.status === FACE.MATCHED ? FACE.DELAY : FACE.OPEN_SECS) + QUIET_SECS)) return;
+      if (Date.now() < next || !facesRef.current?.some((f) => f.status !== FACE.DONE && chainNow() > f.at + (f.status === FACE.LIVE ? FACE.SECS + FACE.GRACE : f.status === FACE.MATCHED ? FACE.DELAY + FACE.GRACE : FACE.OPEN_SECS) + 1)) return;
       next = Date.now() + 1500;
-      try { log("Move the face-offs along", await send(await erFor(actor), [await ix.tickFace()], actor), true); } catch { /* the next try is in 1.5 s */ }
+      try { log("Close an overdue face-off", await send(await erFor(actor), [await ix.tickFace()], actor), true); } catch { /* the next try is in 1.5 s */ }
     }, 500);
     return () => clearInterval(t);
   }, [actor, log]);
