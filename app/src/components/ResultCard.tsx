@@ -44,7 +44,7 @@ export default function ResultCard({ game, result }: { game: Game; result: Outco
       )}
       <p className="mt-3 border-t border-rail pt-2 text-xs text-mute">
         {rolled ? `${lifted ? "Time ran out with the prize still hanging. " : ""}Rolled ${(L.rollBps / 100).toFixed(1)}, needed under ${(L.gripBps / 100).toFixed(1)}. The roll came from MagicBlock VRF, not from us. `
-          : lifted ? `No dice. ${SYMBOLS[call.asset]} alone took your grip from ${(aim / 100).toFixed(0)}% to ${L.gripBps / 100}%. ` : ""}
+          : lifted ? `No dice. ${SYMBOLS[call.asset]} alone took your grip from ${(aim / 100).toFixed(0)}% to ${L.gripBps / 100}%. ${held !== pnl > 0 ? "The last moves counted for more than the first. " : ""}` : ""}
         {tx && <a className="font-bold underline" href={explorerTx(tx.sig, true)} target="_blank" rel="noreferrer">See the drop on Explorer</a>}
       </p>
     </section>

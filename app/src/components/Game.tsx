@@ -92,6 +92,7 @@ export default function Game() {
         {playing && <div className="order-3 lg:hidden"><Deck game={game} /></div>}
 
         <aside className={`flex min-h-0 flex-col gap-3 max-lg:flex-1 p-1 ${intro ? "hidden" : tab === "floor" ? "max-lg:hidden" : ""}`}>
+          {toast && <p role="status" className={`toast rounded-2xl border-2 border-current bg-pit/95 px-3 py-2 text-center font-extrabold lg:hidden ${toast.tone}`}>{toast.text}</p>}
           <div className={on("portfolio")}><Portfolio game={game} /></div>
           <div className={`panel flex min-h-0 flex-1 flex-col overflow-hidden ${tab === "portfolio" ? "max-lg:hidden" : ""}`}>
             <div className="flex border-b border-rail max-lg:hidden" role="tablist">
