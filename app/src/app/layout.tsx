@@ -18,10 +18,14 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#14041f" };
 
+// If the app has not started after 12 seconds, a script was lost on the way or replaced by a new
+// deploy. Reload, at most twice; whatever already arrived comes from the cache.
+const retry = `setTimeout(function(){try{var n=+sessionStorage.retry||0;if(document.getElementById("opening")){if(n<2){sessionStorage.retry=n+1;location.reload()}}else sessionStorage.removeItem("retry")}catch(e){}},12000)`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${lucky.variable} ${nunito.variable}`}>
-      <body><Providers>{children}</Providers></body>
+      <body><script dangerouslySetInnerHTML={{ __html: retry }} /><Providers>{children}</Providers></body>
     </html>
   );
 }
