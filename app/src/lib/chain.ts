@@ -9,7 +9,7 @@ import nacl from "tweetnacl";
 import idlJson from "./idl.json";
 import dev from "./devnet.json";
 
-export const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? "https://api.devnet.solana.com";
+export const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? "https://rpc.magicblock.app/devnet";
 export const ER_URL = process.env.NEXT_PUBLIC_ER_URL ?? "https://devnet-tee.magicblock.app";
 export const DEV = dev;
 export const PROGRAM_ID = new PublicKey(dev.programId);
@@ -100,10 +100,22 @@ async function build(conn: Connection, ixs: TransactionInstruction[], payer: Pub
   tx.recentBlockhash = bh.blockhash;
   return { tx, bh };
 }
+/** Devnet drops transactions, so keep sending the same signed bytes until they land or the blockhash expires. */
+async function landOnL1(raw: Buffer, sig: string, bh: Blockhash) {
+  for (let i = 1; ; i++) {
+    await new Promise((ok) => setTimeout(ok, 1000));
+    const st = await base.getSignatureStatus(sig).catch(() => null);
+    if (st?.value?.err) return st.value.err;
+    if (st?.value && st.value.confirmationStatus !== "processed") return null;
+    if (i % 2 === 0) void base.sendRawTransaction(raw, { skipPreflight: true, maxRetries: 0 }).catch(() => {});
+    if (i % 5 === 0 && (await base.getBlockHeight("confirmed").catch(() => 0)) > bh.lastValidBlockHeight) throw new Error("Solana devnet dropped that transaction. Nothing was charged; try again.");
+  }
+}
 async function sendAndConfirm(conn: Connection, tx: Transaction, bh: Blockhash, t0: number): Promise<Sent> {
-  const sig = await conn.sendRawTransaction(tx.serialize(), { skipPreflight: false, preflightCommitment: "confirmed" });
-  const r = await conn.confirmTransaction({ signature: sig, ...bh }, "confirmed");
-  if (r.value.err) throw new Error(`Transaction failed: ${JSON.stringify(r.value.err)}`);
+  const raw = tx.serialize();
+  const sig = await conn.sendRawTransaction(raw, { skipPreflight: false, preflightCommitment: "confirmed" });
+  const err = conn === base ? await landOnL1(raw, sig, bh) : (await conn.confirmTransaction({ signature: sig, ...bh }, "confirmed")).value.err;
+  if (err) throw new Error(`Transaction failed: ${JSON.stringify(err)}`);
   return { sig, ms: Date.now() - t0 };
 }
 export async function send(conn: Connection, ixs: TransactionInstruction[], signer: AppSigner, cu?: number): Promise<Sent> {
