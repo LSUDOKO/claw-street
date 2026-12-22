@@ -5,7 +5,7 @@ import { Keypair, PublicKey, SystemProgram, LAMPORTS_PER_SOL, Connection } from 
 import { createAssociatedTokenAccountIdempotentInstruction, getAssociatedTokenAddressSync, getAccount, TOKEN_PROGRAM_ID, ASSOCIATED_TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import { GetCommitmentSignature } from "@magicblock-labs/ephemeral-rollups-sdk";
 import {
-  base, program, erConn, sendTx, sleep, configPda, cabinetPda, vaultPda, playerPda, faucetPda,
+  base, program, erConn, sendTx, sleep, configPda, cabinetPda, arenaPda, vaultPda, playerPda, faucetPda,
   FEEDS, allFeeds, VRF_EPHEMERAL_QUEUE, MAGIC_PROGRAM, MAGIC_CONTEXT, PROGRAM_ID,
 } from "./common.ts";
 
@@ -143,6 +143,20 @@ export class Player {
     }).instruction();
     return this.rec(`trade ${MINT_KEYS[from]}->${MINT_KEYS[to]}`, await sendTx(signer === this.session ? this.erS : this.er, [ix], [signer]), "er");
   }
+  // Face-offs: one play staked on each side, settled by the oracle.
+  private async face(step: string, method: any, signer: Keypair = this.session) {
+    const ix = await method.accountsPartial({ signer: signer.publicKey, profile: this.profile, arena: arenaPda() }).instruction();
+    return this.rec(step, await sendTx(signer === this.session ? this.erS : this.er, [ix], [signer]), "er");
+  }
+  async arena() { return this.pe.account.arena.fetch(arenaPda()); }
+  openFace(asset: number, side: 1 | -1, house = false) { return this.face("open_faceoff", this.pe.methods.openFaceoff(asset, side, house)); }
+  joinFace(id: number) { return this.face("join_faceoff", this.pe.methods.joinFaceoff(id)); }
+  cancelFace(id: number) { return this.face("cancel_faceoff", this.pe.methods.cancelFaceoff(id)); }
+  claimFace() { return this.face("claim_faceoff", this.pe.methods.claimFaceoff()); }
+  async leaveQueue() {
+    const ix = await this.pe.methods.leaveQueue().accountsPartial({ signer: this.session.publicKey, profile: this.profile, cabinet: cabinetPda() }).instruction();
+    return this.rec("leave_queue", await sendTx(this.erS, [ix], [this.session]), "er");
+  }
   /** Wait for the VRF callback to resolve this player's round. Returns cabinet.last and the callback latency. */
   async waitResult(round: number, timeoutMs = 40_000) {
     const t0 = Date.now();
@@ -181,7 +195,7 @@ export class Player {
     return this.rec("create token accounts", await sendTx(base, ixs, [this.wallet]), "devnet");
   }
   async cashOut() {
-    const ix = await this.pe.methods.cashOut().accountsPartial({ authority: this.wallet.publicKey, profile: this.profile, magicProgram: MAGIC_PROGRAM, magicContext: MAGIC_CONTEXT }).instruction();
+    const ix = await this.pe.methods.cashOut().accountsPartial({ authority: this.wallet.publicKey, profile: this.profile, cabinet: cabinetPda(), magicProgram: MAGIC_PROGRAM, magicContext: MAGIC_CONTEXT }).instruction();
     const r = this.rec("cash_out", await sendTx(this.er, [ix], [this.wallet]), "er");
     let baseSig = "";
     try { baseSig = await GetCommitmentSignature(r.sig, this.er as any); this.log.push({ step: "cash_out commit (L1)", sig: baseSig, layer: "devnet", ms: 0 }); } catch (e) { /* recorded below by owner poll */ }

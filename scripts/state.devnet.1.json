@@ -27,5 +27,8 @@
   "players": {
     "playerA": "7TBv3DCsAXDB7qxJk1X7Z9uc9pfdrjQPzcrpMLfF5jLc",
     "playerB": "CChxUEUDTJi32TNsQHVN3YbEZxKXbkJR3x3CfUJRehGA"
-  }
+  },
+  "initArenaSig": "3rJoyn1Kda5RbKD7czLr6PsU24HRt6kspJT1QjQrScrgbzGeCmZZuZVKr5NZWhCH2c7EKBgqY1cqcv4wiPibhQpf",
+  "delegateArenaSig": "2Aocv2tHVX1ZsWGPpSMpEuFwXvyBmtsAjLmFrdY7WnLxF5k4WSEhz22EHCfLqfozxumDjv9uRZZe7CFmGYjp4tXb",
+  "arena": "6K8WeZb6PRgvcY9cU5nmuZp9EALCFiC6V1dKrNExXjnK"
 }

@@ -61,7 +61,7 @@ await rejects("Another player cannot open a call during A's turn", "NotYourTurn"
 await rejects("An unregistered key cannot act for A", "SessionKeyNotAllowed", async () =>
   sendTx(erX, [await pX.methods.moveClaw(40, 0, 1).accountsPartial({ signer: attacker.publicKey, profile: A.profile, cabinet: cabinetPda() }).instruction()], [attacker]));
 await rejects("A session key cannot cash out", "ConstraintSeeds", async () =>
-  sendTx(A.erS, [await A.pe.methods.cashOut().accountsPartial({ authority: A.session.publicKey, profile: A.profile, magicProgram: MAGIC_PROGRAM, magicContext: MAGIC_CONTEXT }).instruction()], [A.session]));
+  sendTx(A.erS, [await A.pe.methods.cashOut().accountsPartial({ authority: A.session.publicKey, profile: A.profile, cabinet: cabinetPda(), magicProgram: MAGIC_PROGRAM, magicContext: MAGIC_CONTEXT }).instruction()], [A.session]));
 await rejects("A turn cannot be expired early", "TurnNotExpired", () => B.expireTurn(A.wallet.publicKey));
 
 // ── Oracle ──

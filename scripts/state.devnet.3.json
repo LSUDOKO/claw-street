@@ -26,5 +26,8 @@
   "openFloorSig": "5aeNj1mj2gPndAbQ8StpBfN24f4vZBmr786TofoLDuifEx61oFS4ewRMqdGWxR4gs3bVP46GsJFTUVPaNUC2SoBw",
   "players": {
     "playerA": "7TBv3DCsAXDB7qxJk1X7Z9uc9pfdrjQPzcrpMLfF5jLc"
-  }
+  },
+  "initArenaSig": "6hviuDZKiQieqZwHqwsig8zXDZwJiowPbviJc2PedhGxyewbYLJYyorhyQ9jc6Wf2nigGENXCkDkts7GkgS6jrF",
+  "delegateArenaSig": "5YJwweUTs9Sh6jzgk7U4kVUk6mfXygPhpGvf3kJaQhv1DwqiXDeHSaUqdprzZKBPPGTXj1xX5qk3Fbq26gLofHba",
+  "arena": "5A8sQm4wYLBbaFsPC7gKcunuPMGneDiaxRCBnDaaGVWD"
 }
