@@ -169,11 +169,12 @@ for (let f = 0; f < 3; f++) {
 
 const iso = (t: number) => new Date(t * 1000).toISOString().slice(0, 16).replace("T", " "), bad = [...checks.values()].reduce((n, c) => n + c.bad.length, 0), n = [...checks.values()].reduce((k, c) => k + c.n, 0);
 const real = drops.filter((d) => d.asset), abs = real.map((d) => Math.abs(d.boost)).sort((a, b) => a - b), settled = duels.filter((d) => d.outcome !== VOID), house = settled.filter((d) => d.house), hw = house.filter((d) => d.outcome === A_WINS).length;
-// How often a starting grip won. A lift that ran out of time counts as the grip it had left, which is what the VRF rolled against.
-const ended = lifts.filter((l) => l.over), rate = (l: any[]) => l.reduce((a, x) => a + x.grip / m.LIFT_FULL, 0) / l.length;
+// How often a starting grip won at 100%. A lift that ran out of time is counted on its own: the VRF decided it, in a transaction the TEE hides.
+const ended = lifts.filter((l) => l.over), won = (l: any[]) => l.filter((x) => x.grip === m.LIFT_FULL).length, fell = (l: any[]) => l.filter((x) => x.grip === 0).length;
+const against = ended.filter((l) => (l.grip === m.LIFT_FULL || l.grip === 0) && ((l.price > BigInt(l.entry)) === (l.side > 0)) !== (l.grip > 0)).length;
 const BANDS = [[0, 2500], [2500, 4500], [4500, 6500], [6500, 8001]].map(([lo, hi]) => ({ lo, hi, l: ended.filter((l) => l.start >= lo && l.start < hi) })).filter((b) => b.l.length);
 const secs = ended.map((l) => l.at - l.entryAt).sort((a, b) => a - b), out = ended.filter((l) => l.grip > 0 && l.grip < m.LIFT_FULL);
-const pct = (x: number) => `${(100 * x).toFixed(1)}%`, bandRow = (name: string, l: any[]) => { const want = l.reduce((a, x) => a + x.start / 1e4, 0) / l.length, sd = Math.sqrt(l.reduce((a, x) => a + (x.start / 1e4) * (1 - x.start / 1e4), 0)) / l.length; return `| ${name} | ${l.length} | ${pct(want)} | ${pct(rate(l))} | ${pct(sd)} |`; };
+const pct = (x: number) => `${(100 * x).toFixed(1)}%`, bandRow = (name: string, l: any[]) => { const want = l.reduce((a, x) => a + x.start / 1e4, 0) / l.length, sd = Math.sqrt(l.reduce((a, x) => a + (x.start / 1e4) * (1 - x.start / 1e4), 0)) / l.length; return `| ${name} | ${l.length} | ${pct(want)} | ${won(l)} (${pct(won(l) / l.length)}) | ${fell(l)} | ${l.length - won(l) - fell(l)} | ${pct(sd)} |`; };
 if (SCAN) {
 fs.writeFileSync(INDEX, JSON.stringify(Object.fromEntries(tags.map(([tag], i) => [tag, logs[i].filter((r) => !r.err && r.ev.length).map((r) => r.sig)]))));
 const GAMES = new Set(["LiftStarted", "LiftStep", "DropInitiated", "Traded", "FaceOffOpened", "FaceOffStarted", "FaceOffDone"]);
@@ -189,12 +190,12 @@ ${[...checks].map(([k, c]) => `| ${k} | ${c.n.toLocaleString("en")} | ${c.bad.le
 
 ## What the lifts show
 
-| Starting grip | Lifts | Average start | Won | One standard error |
-|---|---|---|---|---|
+| Starting grip | Lifts | Average start | Reached 100% | Fell to 0% | Ran out of time | One standard error |
+|---|---|---|---|---|---|---|
 ${BANDS.map((b) => bandRow(`${b.lo / 100}% to ${Math.min(80, b.hi / 100)}%`, b.l)).join("\n")}
 ${bandRow("All", ended)}
 
-Half of the lifts were over within ${secs[secs.length >> 1]} seconds of their entry price. ${out.length} of ${ended.length} ran out of time and went to the VRF; they count here as the grip they had left. ${ended.filter((l) => [...l.by].length === 1).length} of ${ended.length} lifts got every price from one sender, the rollup's scheduler. Most were played by our own robots (\`npm run robots\`), which pick the market and the side at random.
+Half of the lifts were over within ${secs[secs.length >> 1]} seconds of their entry price. ${out.length} of ${ended.length} ran out of time, and one VRF roll against the grip that was left decided them. In ${against} of the others the market had moved the other way in total between entry and end: later moves count for more than earlier ones. ${ended.filter((l) => [...l.by].length === 1).length} of ${ended.length} lifts got every price from one sender, the rollup's scheduler. Most were played by our own robots (\`npm run robots\`), which pick the market and the side at random.
 
 ## The clocks
 

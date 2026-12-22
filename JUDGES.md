@@ -14,11 +14,11 @@
 | Claim | Where | How to check |
 |---|---|---|
 | Every past game recomputes from public transactions | `scripts/audit.ts`, saved in [docs/AUDIT.md](docs/AUDIT.md) | `npm run audit`, or `python3 scripts/verify.py`, which shares no code with it. No key needed. `npm run audit -- --tamper` shows that it notices wrong numbers |
-| The price alone decides a lift, one oracle price a second | `lift.rs` `mark` and `tick_lift`, `market.rs` `lift_step` | `LiftStep` events: price, publish time and grip after every step. [Ten of them in the README](README.md#one-real-lift-second-by-second) |
+| The price decides a lift, one oracle price a second. Only one still hanging after 32 seconds goes to a VRF roll | `lift.rs` `mark` and `tick_lift`, `market.rs` `lift_step` | `LiftStep` events: price, publish time and grip after every step. [Ten of them in the README](README.md#one-real-lift-second-by-second) |
 | The starting grip is a fair chance to win | `market.rs` `lift_step` caps every step at the distance to the nearer end | Unit test `grip_is_the_chance_to_win_when_the_market_has_no_trend`, `npm run odds` on real prices, and the live table in [docs/AUDIT.md](docs/AUDIT.md#what-the-lifts-show) |
 | Nobody can know the entry price | `lift.rs` `mark`: the first price published 2 s or more after the grab | `tests/invariants.ts`: a new lift has no price yet |
 | A losing player cannot stall, cancel or restart | `lift.rs`: `LIFT_NO_REFUND`, one lift per turn | `tests/invariants.ts`: `VrfPending`, three times |
-| No player and no server of ours is needed | `lift.rs` `schedule_lift`: the rollup's scheduler sends `tick_lift` every second, and a loss settles inside it | The payer of the tick transactions, and `tests/invariants.ts`, which never sends one |
+| A loss needs no player and no server of ours | `lift.rs` `schedule_lift`: the rollup's scheduler sends `tick_lift` every second, and a loss settles inside it | The payer of the tick transactions, and `tests/invariants.ts`, which never sends one |
 | Prices come from the on-chain oracle, pinned and fresh | `market.rs` `read_feed` | `tests/invariants.ts`: wrong feed and look-alike account are refused. Staleness: unit tests in `market.rs` |
 | Only the VRF can deliver a prize, once | `play.rs` `vrf_grip_callback`: caller, pending flag and nonce | `npx tsx tests/forged_callback.ts`: refused even with a forged signature |
 | A floor's rules need no new code | `CabinetConfig` fields `grip_max_bps`, `grip_min_bps`, `turn_secs`, `play_price` | [The Pit's config](https://explorer.solana.com/address/5waGyGEA1upkGLPAi4besHc8s4r5wPVVgXbq7EsbBAY9?cluster=devnet): 4000, 1000, 60, 600000 |
