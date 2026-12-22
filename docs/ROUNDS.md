@@ -36,8 +36,8 @@ Real rounds written by `npx tsx scripts/round.ts`. Rollup links open the explore
 
 | Round | Result | Market call | Drop |
 |---|---|---|---|
-| 20 | LONG BTC -57 ppm, boost -171 bps, grip 7829, roll 9411: **SLIP** | [call](https://explorer.solana.com/tx/4BHGtmURMvmLgpwHqRXT4b3iWaThHtAwKAHfqEGbVAoPQz5SPMVkj9Kzjr7RADfWDTTJAMDYWE3c2utbUXHyRQjE?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) | [drop](https://explorer.solana.com/tx/4ZCoiMMDr6fp4Dxp8xefxqMUPHbRYxG2Vpvcs8KTzhPejdnMEhwjAA6mzfKovuWDDYRJX2XowdBcU9r4MTjjXetq?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) |
-| 21 | SHORT ETH -72 ppm, boost 216 bps, grip 8216, roll 250: **HELD** 0.00064967 dETH ($0.94) | [call](https://explorer.solana.com/tx/3zS799DDCMmgQ1XgswCuvQQD6zZbsd6FikFkbT45AvhpUUDXKibDDAcH9CPoFVwvXpe4t7e5jowXSknB7B3JP51u?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) | [drop](https://explorer.solana.com/tx/N9zZvdTHdLQFQB8YPM2Fg3mS95Aa4zzfHbvcdiDBaw8a6oRHKTrGDWRFK299ujmtDbiRAihxMBEBpy66MAv5ACp?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) |
+| 20 | LONG BTC -57 ppm, boost -171 bps, grip 7829, roll 9411: **SLIP**, VRF result seen after 176 ms | [call](https://explorer.solana.com/tx/4BHGtmURMvmLgpwHqRXT4b3iWaThHtAwKAHfqEGbVAoPQz5SPMVkj9Kzjr7RADfWDTTJAMDYWE3c2utbUXHyRQjE?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) | [drop](https://explorer.solana.com/tx/4ZCoiMMDr6fp4Dxp8xefxqMUPHbRYxG2Vpvcs8KTzhPejdnMEhwjAA6mzfKovuWDDYRJX2XowdBcU9r4MTjjXetq?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) |
+| 21 | SHORT ETH -72 ppm, boost 216 bps, grip 8216, roll 250: **HELD** 0.00064967 dETH ($0.94), VRF result seen after 321 ms | [call](https://explorer.solana.com/tx/3zS799DDCMmgQ1XgswCuvQQD6zZbsd6FikFkbT45AvhpUUDXKibDDAcH9CPoFVwvXpe4t7e5jowXSknB7B3JP51u?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) | [drop](https://explorer.solana.com/tx/N9zZvdTHdLQFQB8YPM2Fg3mS95Aa4zzfHbvcdiDBaw8a6oRHKTrGDWRFK299ujmtDbiRAihxMBEBpy66MAv5ACp?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) |
 
 - cash_out_and_settle: [EmQZU6Lb3kyP…](https://explorer.solana.com/tx/EmQZU6Lb3kyP5o6mkWfrAAAah2Uys4iJ9W7ZX7fmMEL2Uc1zA7MFrxFXpkuCkfBc5wx7cbZmz9pLojwzAbCV2Hq?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app)
 - create token accounts: [phEGNKDEV4Jx…](https://explorer.solana.com/tx/phEGNKDEV4Jxr7YTRh2S7tzChu1x5szJbLwvJ9Ua1wQrGkJY26XtkTFxWnutNoCFLhZFK8JV6haFLK6gyYvG4EW?cluster=devnet)
@@ -47,3 +47,16 @@ Real rounds written by `npx tsx scripts/round.ts`. Rollup links open the explore
 - trade dETH->dUSDC: [iQvbanx7YjAr…](https://explorer.solana.com/tx/iQvbanx7YjArabchC3vV6zTWHoxHoE8NhUXkVHaaqkmWUo53sUTHrqEJcCLcK9sDi5Wc3WKLWBVCLVkTvMxKiKs?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app)
 - cash_out_and_settle: [56BUF7HiWTzu…](https://explorer.solana.com/tx/56BUF7HiWTzuVv2q2MQauh4Ufo4fBr3RuLzPWncss9bnHNVtatcDs6sapGRs88DtBMqErvTupVVM3F6tRZR7Dh1d?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app)
 - L1 settlement with Magic Action payout: [2M83R5rJX1NZ…](https://explorer.solana.com/tx/2M83R5rJX1NZBaNoUSrRi5yibJVLPcsHqL6ZDP7RMACya55Gqyzj6794oUs768XuRGdjEwpztJN45cmzTTh1yo6f?cluster=devnet)
+
+## 2026-12-22, about 08:16 UTC · guest player in the public app
+
+These three rounds are the session shown in the README GIFs, played in a browser on the live site.
+
+| Round | Result | Drop |
+|---|---|---|
+| 1 | LONG SOL, move under 1 ppm, grip 65.0%, roll 56.7: **HELD** 0.0000145 dBTC ($0.65) | [drop](https://explorer.solana.com/tx/65zqpT1R2WBLs682uKKab2VjZ1jwQHjLPoReKyt3fJs8Pi6KVnGjZotMZpdUJzhsTQS4X1J8MZqoaUUQHRhPdsgh?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) |
+| 2 | LONG SOL +0.082%, +15.0 points, grip 77.0%, roll 93.1: **SLIP** | [drop](https://explorer.solana.com/tx/3dZvaLiL26vJcW89mL1x2Me4vkQF3w2rdw7d4EFT2TDdsdgD9SQHDdEvfn5U84R1p5JXwdgjw9crGQhvGwmTj6jZ?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) |
+| 3 | LONG SOL +0.129%, +15.0 points, grip 90.4%, roll 11.8: **HELD** 0.000516 dETH ($0.75) | [drop](https://explorer.solana.com/tx/5TnfW5L6qfr6nWvXcsQZb9Jrkzu5aX2FeaYcbJJuKhoVqHKxfDDtsBz13ynkQgKP5hoR6g4ZJLF1KxdHbB69HFLT?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) |
+
+- trade dBTC->dUSDC: [bceGTvC5THfk…](https://explorer.solana.com/tx/bceGTvC5THfkC5oUsLnmhnUq3DR4WnU6GnqBC1VrAKV2QDEknNQEDxoBujhs5ALj8SxqvyWKM13mKUa5XsGZdUi?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app)
+- L1 settlement, three assets paid: [JuibNvHe9XBy…](https://explorer.solana.com/tx/JuibNvHe9XByQRBQpLBQeEuTjHwQVurAsZMC71QdfPau8Hw2aWL8MMJru3rSsT4x5WxfCn2CviNs5xdKbp7ANBn?cluster=devnet)
