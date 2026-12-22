@@ -49,7 +49,7 @@ npm ci && npm test                  # TypeScript port of the program math
 cargo test -p claw-street --lib     # program unit tests
 npm run ev                          # payout simulation, writes docs/EV.md
 npm run test:faceoff                # 16 face-off checks on devnet, same two player keys
-npm run test:devnet                 # 28 checks on devnet (needs keys/playerA.json, keys/playerB.json and the cabinet authority)
+npm run test:devnet                 # 30 checks on devnet (needs keys/playerA.json, keys/playerB.json and the cabinet authority)
 ```
 
 Recorded results: [docs/INVARIANTS.md](docs/INVARIANTS.md), [docs/FACEOFFS.md](docs/FACEOFFS.md) and [docs/ROUNDS.md](docs/ROUNDS.md).

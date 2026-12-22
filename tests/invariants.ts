@@ -64,6 +64,12 @@ await rejects("A session key cannot cash out", "ConstraintSeeds", async () =>
   sendTx(A.erS, [await A.pe.methods.cashOut().accountsPartial({ authority: A.session.publicKey, profile: A.profile, cabinet: cabinetPda(), magicProgram: MAGIC_PROGRAM, magicContext: MAGIC_CONTEXT }).instruction()], [A.session]));
 await rejects("A turn cannot be expired early", "TurnNotExpired", () => B.expireTurn(A.wallet.publicKey));
 
+await rejects("The player at the claw cannot take the turn's credit back", "InvalidParams", () => A.leaveQueue());
+const before = (await B.profileEr()).credits;
+await B.joinQueue();
+const out = await B.leaveQueue();
+rec("A waiting player can leave the line and keeps the credit", (await B.profileEr()).credits === before && !(await A.cabinet()).qLen, `${before} before and after`, out.sig);
+
 // ── Oracle ──
 await rejects("A call must use the pinned feed of its asset", "WrongFeed", () => A.call(1, 1, A.session, FEEDS[2]));
 await rejects("A call cannot use a look-alike account as a feed", "WrongFeed", () => A.call(1, 1, A.session, cabinetPda()));

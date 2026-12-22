@@ -166,7 +166,7 @@ While you play, the drop button shows your live chance, and the line above the c
 - **A deadline, not a chosen moment.** A face-off uses the first oracle price recorded after its deadline. It checks the publish time, not only the clock, and one stale feed cannot stop matches on the other two. What is left to a fast player is [under a second](docs/ARCHITECTURE.md#face-offs).
 - **Private and provable together.** Sealed contents stay private, while each drop stays publicly readable with its price, boost and nonce. A drop result is accepted only when the VRF program itself is the caller, so forging one in a simulation reveals nothing.
 - **No server in the game loop.** The rollup's scheduler, set once per floor, ends idle turns and tilts the floor, and a second schedule runs the face-offs. Anyone can call the same instructions.
-- **Tested against real infrastructure.** 38 Rust unit tests, a TypeScript port checked with the same vectors, [28 security checks](docs/INVARIANTS.md) and [16 face-off checks](docs/FACEOFFS.md) on devnet, plus a [test that attacks the sealed capsules](tests/forged_callback.ts) with forged signatures.
+- **Tested against real infrastructure.** 38 Rust unit tests, a TypeScript port checked with the same vectors, [30 security checks](docs/INVARIANTS.md) and [16 face-off checks](docs/FACEOFFS.md) on devnet, plus a [test that attacks the sealed capsules](tests/forged_callback.ts) with forged signatures.
 
 ## What this shows about Solana
 
