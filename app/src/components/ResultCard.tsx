@@ -34,7 +34,7 @@ export default function ResultCard({ game, result }: { game: Game; result: Outco
           <span className="leading-tight">{amountOf(L.mintIdx, L.amount)}<br /><span className="font-normal text-mute">{usd(L.usd)} at the grab{L.kind === SEALED ? ", from a sealed capsule" : ""}</span></span>
         </p>
       ) : (
-        <p className="mt-3">{L.outcome === SLIP ? "The claw touched it but lost the grip. The capsule slid closer to the chute, so line it up again." : "The claw closed on air. Line the ring up with a capsule before you drop."}</p>
+        <p className="mt-3">{L.outcome === SLIP ? "The claw touched it but lost the grip. The capsule slid to a new spot, so line it up again." : "The claw closed on air. Line the ring up with a capsule before you drop."}</p>
       )}
       {L.outcome !== MISS && (
         <div className="mt-3 border-t border-rail pt-3 pb-5">
@@ -42,7 +42,7 @@ export default function ResultCard({ game, result }: { game: Game; result: Outco
         </div>
       )}
       <p className="mt-3 border-t border-rail pt-2 text-xs text-mute">
-        {L.outcome !== MISS && `Rolled ${(L.rollBps / 100).toFixed(1)}, needed under ${(L.gripBps / 100).toFixed(1)}${call.asset > 0 ? `, or ${(aim / 100).toFixed(1)} without your call` : ""}.${[" Your call cost you this grab.", "", " Your call won this grab."][callVerdict(L.rollBps, aim, L.gripBps) + 1]} The roll is verifiable randomness, not ours. `}
+        {L.outcome !== MISS && `Rolled ${(L.rollBps / 100).toFixed(1)}, needed under ${(L.gripBps / 100).toFixed(1)}${call.asset > 0 ? `, or ${(aim / 100).toFixed(1)} without your call` : ""}.${[" Your call cost you this grab.", "", " Your call won this grab."][callVerdict(L.rollBps, aim, L.gripBps) + 1]} The roll came from MagicBlock VRF, not from us. `}
         {tx && <a className="font-bold underline" href={explorerTx(tx.sig, true)} target="_blank" rel="noreferrer">See the drop on Explorer</a>}
       </p>
     </section>
