@@ -57,7 +57,7 @@ await A.joinQueue();
 
 // ── Turn ownership and session keys ──
 await rejects("Another player cannot move the claw during A's turn", "NotYourTurn", () => B.move(40, 0));
-await rejects("Another player cannot open a call during A's turn", "NotYourTurn", () => B.call(1, 1));
+await rejects("Another player cannot close the claw during A's turn", "NotYourTurn", () => B.lift(1, 1));
 await rejects("An unregistered key cannot act for A", "SessionKeyNotAllowed", async () =>
   sendTx(erX, [await pX.methods.moveClaw(40, 0, 1).accountsPartial({ signer: attacker.publicKey, profile: A.profile, cabinet: cabinetPda() }).instruction()], [attacker]));
 await rejects("A session key cannot cash out", "ConstraintSeeds", async () =>
@@ -70,13 +70,20 @@ await B.joinQueue();
 const out = await B.leaveQueue();
 rec("A waiting player can leave the line and keeps the credit", (await B.profileEr()).credits === before && !(await A.cabinet()).qLen, `${before} before and after`, out.sig);
 
-// ── Oracle ──
-await rejects("A call must use the pinned feed of its asset", "WrongFeed", () => A.call(1, 1, A.session, FEEDS[2]));
-await rejects("A call cannot use a look-alike account as a feed", "WrongFeed", () => A.call(1, 1, A.session, cabinetPda()));
-await rejects("dUSDC cannot be called", "InvalidParams", () => A.call(0, 1));
-const c1 = await A.call(1, 1);
-rec("A valid call locks the oracle entry price", Number((await A.cabinet()).call.entry) > 0, `entry ${(await A.cabinet()).call.entry.toString()}`, c1.sig);
-await rejects("A losing call cannot be reopened in the same turn", "CallAlreadyOpen", () => A.call(1, -1));
+// ── The Lift: aim at a capsule, then every way to cheat a trade ──
+const c0 = await A.cabinet(), target = c0.capsules.filter((k: any) => k.active)[0];
+await A.moveTo(target.x, target.z, { x: c0.clawX, z: c0.clawZ });
+await rejects("A lift must use the pinned price feeds", "WrongFeed", () => A.lift(1, 1, A.session, { ...allFeeds, solFeed: FEEDS[2] }));
+await rejects("A lift cannot use a look-alike account as a feed", "WrongFeed", () => A.lift(1, 1, A.session, { ...allFeeds, solFeed: cabinetPda() }));
+await rejects("dUSDC cannot be traded in a lift", "InvalidParams", () => A.lift(0, 1));
+await rejects("A lift needs a side", "InvalidParams", () => A.lift(1, 0 as 1));
+await rejects("There is nothing to land before a lift", "NothingToLift", () => B.land(A.profile));
+const lift = await A.lift(1, 1), hanging = await A.cabinet(), l0 = await A.liftState(), nonce = Number(hanging.vrfNonce);
+rec("A lift starts at the grip that aim gives, with no price yet", l0.status === 1 && l0.start === l0.grip && Number(l0.entry) === 0, `grip ${l0.start / 1e4}%`, lift.sig);
+await rejects("A second lift cannot start while a prize hangs", "VrfPending", () => A.lift(2, -1));
+await rejects("The claw cannot move while a prize hangs", "VrfPending", () => A.move(40, 0));
+await rejects("A prize still hanging cannot be landed", "NothingToLift", () => B.land(A.profile));
+await rejects("A player cannot cancel a losing lift for a refund", "VrfPending", () => A.expireTurn(A.wallet.publicKey));
 
 // ── VRF and stocking ──
 await rejects("Nobody but the VRF program can resolve a drop", "Unauthorized", async () =>
@@ -90,9 +97,16 @@ await rejects("A player cannot trade more than they hold", "NothingToTrade", () 
 await rejects("B's key cannot trade A's winnings", "SessionKeyNotAllowed", async () =>
   sendTx(B.erS, [await program(B.erS, B.session).methods.trade(1, 0, new anchor.BN(1), new anchor.BN(1)).accountsPartial({ signer: B.session.publicKey, profile: A.profile, cabinet: cabinetPda(), fromFeed: FEEDS[1], toFeed: FEEDS[1] }).instruction()], [B.session]));
 
+// ── The price decides ──
+const l1 = await A.waitLift(nonce);
+rec("The entry price was published at least 2 seconds after the grab", Number(l1.entryAt) === 0 || Number(l1.entryAt) - Number(l1.openedAt) >= 2, `${Number(l1.entryAt) - Number(l1.openedAt)} s`);
+await rejects("A stranger's profile cannot take the prize", "NotYourTurn", () => B.land(B.profile));
+if (l1.status === 3) await B.land(A.profile); // anyone may land it
+const settled = await A.waitResult(Number(hanging.round));
+rec("The price, not a player, settles the lift", l1.grip === 0 ? settled.last.outcome === 2 : l1.grip === 1e6 ? settled.last.outcome === 1 : settled.last.rollBps > 0 || settled.last.gripBps > 0, `grip ${l1.start / 1e4}% to ${l1.grip / 1e4}% in ${l1.steps} prices, outcome ${settled.last.outcome === 1 ? "held" : "dropped"}`);
+
 // ── The drop is public, the dark pool is not ──
-const d = await A.drop();
-await A.waitResult(Number((await A.cabinet()).last.round) || 0).catch(() => {});
+const d = lift;
 let tx = null;
 for (let i = 0; i < 10 && !tx; i++) { tx = await erPublic.getTransaction(d.sig, { maxSupportedTransactionVersion: 0, commitment: "confirmed" }).catch(() => null); if (!tx) await sleep(500); }
 rec("The drop transaction is readable by anyone", !!tx?.meta?.logMessages?.length, tx ? `${tx.meta?.logMessages?.length} log lines without a token` : "not returned", d.sig);
