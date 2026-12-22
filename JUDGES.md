@@ -25,7 +25,7 @@
 | Winnings trade at the oracle price, gasless | `trade.rs` `trade` | [A real trade](docs/ROUNDS.md) on the rollup |
 | One signature pays every prize on Solana | `auto.rs` `cash_out_and_settle`, `settle_prizes`. If the payout action ever fails, the winnings stay recorded and `claim_prize` pays them | [Settlement transaction](https://explorer.solana.com/tx/3fEh2ixHpuimJCHVDri1VciKmwGt5Hj3TJExNPkVjz5td4VYuYyT6scwg3bkKXT1hH3JmLYawTPyx4Vpg5KW6E4f?cluster=devnet) |
 | The floor tilts with SOL, with no server of ours | `auto.rs` `heartbeat`, `schedule_crank` | Watch `tilts` and `tilt_ref` on the cabinet while nobody plays. The schedule is set once with `npx tsx scripts/heartbeat.ts schedule` |
-| In simulation, even perfect play returns less than it costs | `scripts/ev_simulation.ts` | `npm run ev`. It uses sampled price moves and values prizes when they are stocked. The on-chain guarantee is the solvency rule above |
+| In simulation, even perfect play returns less than it costs | `scripts/ev_simulation.ts` | `npm run ev`. It draws price moves from a normal distribution (430 ppm, an assumption) and values prizes when they are stocked. The on-chain guarantee is the solvency rule above |
 
 ## Which MagicBlock pieces are used, and what breaks without them
 

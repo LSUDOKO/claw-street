@@ -33,7 +33,7 @@ export default function ProofDrawer({ game }: { game: Game }) {
           {touched ? `Aim ${((grip - boost) / 100).toFixed(1)}, market ${signed(boost / 100, 1)}, grip ${(L.gripBps / 100).toFixed(1)}. Rolled ${(L.rollBps / 100).toFixed(1)}: ${L.outcome === HELD ? "held" : "slipped"}.` : "No capsule under the claw: missed."}
           {L.call.asset > 0 && ` ${SYMBOLS[L.call.asset]} went from ${px(L.call.entry)} to ${px(L.exit)}.`}
         </p>
-        <p className={ok ? "up" : "down"}>{ok ? "✓ Recomputed in your browser and it matches the chain." : "✕ The recomputed result does not match the chain."}</p>
+        <p className={!ok ? "down" : range ? "up" : "text-mute"}>{ok && !range ? "Partly checked: still loading this cabinet's aim range from Solana." : ok ? "✓ Recomputed in your browser and it matches the chain." : "✕ The recomputed result does not match the chain."}</p>
       </div>
     );
   }
