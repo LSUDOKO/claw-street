@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Connection, LAMPORTS_PER_SOL, PublicKey, type TransactionInstruction } from "@solana/web3.js";
 import {
   FACE, type AppSigner, type Cabinet, type Capsule, type FaceOff, type LastResult, type Sent, NO_TURN, PLAY_PRICE, floorKey, PROGRAM_ID, SYMBOLS, base, decodeProfile, erFor, erPublic, explain,
-  ix, keypairSigner, loadGripRange, missingAtaIxs, playerPda, readWallet, send, sendBatch, short,
+  arenaPda, decodeArena, ix, keypairSigner, loadGripRange, missingAtaIxs, playerPda, readWallet, send, sendBatch, short,
 } from "./chain";
 import { HELD, SLIP, movePpm, quoteTrade } from "./math";
 import { amountOf, arrow, signed, usd } from "./format";
@@ -317,7 +317,11 @@ export function useGame() {
     if (faces?.some((f) => (f.a === me || f.b === me) && f.status !== FACE.DONE)) throw new Error("Your face-off is still running. Cash out when it ends.");
     const er = await erFor(signer);
     // Plays can only be credited while the session is open, so collect them before it closes.
-    if (faces?.some((f) => (f.a === me && f.owedA) || (f.b === me && f.owedB))) log("Collect the plays from your face-off", await send(er, [await ix.claimFace(w, w)], signer), true);
+    const owed = async () => { const a = await erPublic.getAccountInfo(arenaPda); return !!a && decodeArena(a.data).some((f) => (f.a === me && f.owedA > 0) || (f.b === me && f.owedB > 0)); };
+    if (await owed()) {
+      try { log("Collect the plays from your face-off", await send(er, [await ix.claimFace(w, w)], signer), true); }
+      catch (e) { if (await owed()) throw e; } // the automatic collection got there first
+    }
     const live = await er.getAccountInfo(playerPda(w));
     const won = (live ? decodeProfile(live.data).pending : []).flatMap((v, i) => (v > 0n ? [amountOf(i, v)] : []));
     if (won.length) {
