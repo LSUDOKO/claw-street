@@ -101,6 +101,8 @@ pub const FACEOFF_SECS: i64 = 20;
 pub const FACEOFF_GRACE_SECS: i64 = 6;
 /// An offer nobody takes is returned after this long.
 pub const FACEOFF_OPEN_SECS: i64 = 120;
+/// Winnings nobody has collected hold their slot this long. Anyone can deliver them before that.
+pub const FACEOFF_KEEP_SECS: i64 = 3_600;
 /// Against the house the price must move more than this in the player's favour.
 pub const FACEOFF_HOUSE_EDGE_PPM: i64 = 100;
 

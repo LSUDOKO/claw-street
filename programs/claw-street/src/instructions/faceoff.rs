@@ -97,8 +97,10 @@ impl FaceOff {
     fn running(&self) -> bool {
         matches!(self.status, FACE_OPEN | FACE_MATCHED | FACE_LIVE)
     }
-    fn reusable(&self) -> bool {
-        self.status == FACE_EMPTY || (self.status == FACE_DONE && self.owed_a == 0 && self.owed_b == 0)
+    /// Empty, paid out, or left unclaimed so long that it may no longer block the arena.
+    fn reusable(&self, now: i64) -> bool {
+        self.status == FACE_EMPTY
+            || (self.status == FACE_DONE && (self.owed_a + self.owed_b == 0 || now > self.done_at + FACEOFF_KEEP_SECS))
     }
 }
 
@@ -107,8 +109,8 @@ impl Arena {
         self.slots.iter().any(|s| s.running() && (s.a == *k || s.b == *k))
     }
     /// The free slot that finished longest ago, so recent results stay readable.
-    fn free_slot(&self) -> Option<usize> {
-        (0..FACEOFF_SLOTS).filter(|&i| self.slots[i].reusable()).min_by_key(|&i| self.slots[i].done_at)
+    fn free_slot(&self, now: i64) -> Option<usize> {
+        (0..FACEOFF_SLOTS).filter(|&i| self.slots[i].reusable(now)).min_by_key(|&i| self.slots[i].done_at)
     }
 }
 
@@ -153,8 +155,9 @@ pub struct DelegateArena<'info> {
 
 /// Recovery path. Refused while a stake is in play or unpaid, so the authority cannot freeze one.
 pub fn undelegate_arena(ctx: Context<UndelegateArena>) -> Result<()> {
+    let now = Clock::get()?.unix_timestamp;
     let a = &ctx.accounts;
-    require!(a.arena.slots.iter().all(|s| s.reusable()), ClawError::FaceOffBusy);
+    require!(a.arena.slots.iter().all(|s| s.reusable(now)), ClawError::FaceOffBusy);
     a.arena.exit(&crate::ID)?;
     MagicIntentBundleBuilder::new(
         a.authority.to_account_info(),
@@ -188,7 +191,7 @@ pub fn open_faceoff(ctx: Context<PlayFaceOff>, asset: u8, side: i8, house: bool)
     require!(asset as usize != CASH && (asset as usize) < NUM_MINTS, ClawError::InvalidParams);
     require!(!arena.busy(&p.authority), ClawError::FaceOffBusy);
     p.credits = p.credits.checked_sub(1).ok_or(ClawError::NoCredits)?;
-    let i = arena.free_slot().ok_or(ClawError::NoFreeSlot)?;
+    let i = arena.free_slot(now).ok_or(ClawError::NoFreeSlot)?;
     arena.next_id = arena.next_id.wrapping_add(1);
     arena.slots[i] = FaceOff {
         id: arena.next_id,
@@ -381,7 +384,7 @@ mod tests {
             let (a, b) = (f.a, f.b);
             assert_eq!(f.take(&a) + f.take(&b), 2);
             assert_eq!(f.take(&a) + f.take(&b), 0);
-            assert!(f.reusable());
+            assert!(f.reusable(200));
         }
     }
 
@@ -392,7 +395,7 @@ mod tests {
         assert_eq!(run(1, true, edge).outcome, FACE_B_WINS);
         let win = run(1, true, edge + 10_000);
         assert_eq!((win.outcome, win.owed_a, win.owed_b), (FACE_A_WINS, 2, 0));
-        assert!(run(-1, true, 50_000).reusable()); // a lost stake owes nobody anything
+        assert!(run(-1, true, 50_000).reusable(200)); // a lost stake owes nobody anything
     }
 
     #[test]
@@ -430,9 +433,10 @@ mod tests {
     #[test]
     fn an_unpaid_slot_is_never_reused() {
         let mut arena = Arena { cabinet_id: 1, bump: 0, next_id: 0, slots: [run(1, false, 5); FACEOFF_SLOTS] };
-        assert_eq!(arena.free_slot(), None);
+        assert_eq!(arena.free_slot(200), None);
+        assert!(arena.free_slot(200 + FACEOFF_KEEP_SECS).is_some()); // an owner who left cannot block it for good
         let a = arena.slots[3].a;
         arena.slots[3].take(&a);
-        assert_eq!(arena.free_slot(), Some(3));
+        assert_eq!(arena.free_slot(200), Some(3));
     }
 }
