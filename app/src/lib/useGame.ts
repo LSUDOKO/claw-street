@@ -18,6 +18,8 @@ import { usePlayer } from "./usePlayer";
 const SESSION_SECS = 4 * 3600;
 const GUEST_CREDITS = 10;
 const MIN_SOL = 0.02;
+/** How late the scheduler may be before a page ticks the face-offs itself. A price later than 6 s voids the match. */
+const QUIET_SECS = 2.5;
 export const FAUCET_URL = "https://faucet.solana.com";
 
 export type View = "floor" | "top" | "tour";
@@ -203,6 +205,18 @@ export function useGame() {
     }, 1000);
     return () => clearInterval(t);
   }, [actor, log, refresh]);
+
+  // ───── The rollup's scheduler ticks face-offs every second. If it has gone quiet, any open page keeps them moving ─────
+  useEffect(() => {
+    if (!actor) return;
+    let next = 0;
+    const t = setInterval(async () => {
+      if (Date.now() < next || !facesRef.current?.some((f) => f.status !== FACE.DONE && chainNow() > f.at + (f.status === FACE.LIVE ? FACE.SECS : f.status === FACE.MATCHED ? FACE.DELAY : FACE.OPEN_SECS) + QUIET_SECS)) return;
+      next = Date.now() + 1500;
+      try { log("Move the face-offs along", await send(await erFor(actor), [await ix.tickFace()], actor), true); } catch { /* the next try is in 1.5 s */ }
+    }, 500);
+    return () => clearInterval(t);
+  }, [actor, log]);
 
   // ───── Actions ─────
   const run = async (label: string, f: () => Promise<void>) => {

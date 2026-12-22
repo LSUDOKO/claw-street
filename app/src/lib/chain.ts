@@ -249,6 +249,7 @@ export const ix = {
   joinFace: (signer: PublicKey, w: PublicKey, id: number) => M.joinFaceoff(id).accountsPartial({ signer, profile: playerPda(w), arena: arenaPda }).instruction(),
   cancelFace: (signer: PublicKey, w: PublicKey, id: number) => M.cancelFaceoff(id).accountsPartial({ signer, profile: playerPda(w), arena: arenaPda }).instruction(),
   claimFace: (signer: PublicKey, w: PublicKey) => M.claimFaceoff().accountsPartial({ signer, profile: playerPda(w), arena: arenaPda }).instruction(),
+  tickFace: () => M.tickFaceoffs().accountsPartial({ arena: arenaPda, solFeed: FEEDS[0], btcFeed: FEEDS[1], ethFeed: FEEDS[2] }).instruction(),
   heartbeat: () => M.heartbeat().accountsPartial({ config: configPda, cabinet: cabinetPda, solFeed: FEEDS[0] }).instruction(),
   expireTurn: (signer: PublicKey, owner: PublicKey) => M.expireTurn().accountsPartial({ signer, config: configPda, cabinet: cabinetPda, profile: playerPda(owner) }).instruction(),
   // Commit + undelegate the profile and schedule the `settle_prizes` Magic Action on L1 (pays prizes in the same settlement).
