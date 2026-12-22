@@ -74,8 +74,19 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 export const unitsToUsd = (mint: number, units: bigint, price: bigint) => (units * price) / (100n * 10n ** BigInt(DECIMALS[mint]));
 export const usdToUnits = (mint: number, usd: bigint, price: bigint) => (usd * 100n * 10n ** BigInt(DECIMALS[mint])) / price;
 export const movePpm = (entry: bigint, now: bigint) => (entry === 0n ? 0 : Number(((now - entry) * 1_000_000n) / entry));
+// The first program let a trade move the grip by 15 points at most. Kept to replay the drops made under that rule.
 export const boostBps = (side: number, ppm: number) => clamp(side * ppm * BOOST_BPS_PER_PPM, -MAX_BOOST_BPS, MAX_BOOST_BPS);
 export const boostedGrip = (base: number, boost: number) => clamp(base + boost, GRIP_FLOOR_BPS, GRIP_CEIL_BPS);
+/** The Lift: grip (in millionths) after the price goes from `prev` to `price`, `elapsed` seconds after the entry. */
+export const LIFT_FULL = 1_000_000, LIFT_WIDTH_PPM = 1_200, LIFT_CLOSE_SECS = 20, LIFT_MIN_WIDTH_PPM = 60, LIFT_SNAP = 5_000, LIFT_MAX_SECS = 32, LIFT_SLIP_BPS = 3_000;
+export const LIFT = { WAIT: 1, LIVE: 2, OUT: 3, LOST: 4, LANDED: 5 } as const;
+export function liftStep(grip: number, side: number, prev: bigint, price: bigint, elapsed: number): number {
+  if (prev === 0n) return grip;
+  const width = Math.max(div(LIFT_WIDTH_PPM * (LIFT_CLOSE_SECS - elapsed), LIFT_CLOSE_SECS), LIFT_MIN_WIDTH_PPM);
+  const d = Number((BigInt(side) * (price - prev) * 1_000_000n * BigInt(LIFT_FULL)) / (prev * BigInt(width)));
+  const cap = Math.min(grip, LIFT_FULL - grip), g = grip + clamp(d, -cap, cap);
+  return g <= LIFT_SNAP ? 0 : g >= LIFT_FULL - LIFT_SNAP ? LIFT_FULL : g;
+}
 export const tiltStep = (ppm: number) => (Math.abs(ppm) < TILT_MIN_PPM ? 0 : clamp(div(ppm, TILT_PPM_PER_STEP), -TILT_MAX_STEP, TILT_MAX_STEP));
 export const afterSpread = (usd: bigint) => (usd * (10_000n - TRADE_SPREAD_BPS)) / 10_000n;
 /** What `trade` would pay out right now. */
