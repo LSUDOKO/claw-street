@@ -95,6 +95,28 @@ pub struct JoinQueue<'info> {
     pub cabinet: Box<Account<'info, CabinetState>>,
 }
 
+// ───────────────────────── leave_queue (ER) ─────────────────────────
+/// Give up a waiting place and get the credit back. The turn itself cannot be handed back.
+pub fn leave_queue(ctx: Context<LeaveQueue>) -> Result<()> {
+    let now = Clock::get()?.unix_timestamp;
+    let p = &mut ctx.accounts.profile;
+    authorize(p, &ctx.accounts.signer.key(), now)?;
+    require!(ctx.accounts.cabinet.queue_remove(&p.authority), ClawError::InvalidParams);
+    p.credits = p.credits.checked_add(1).ok_or(ClawError::Overflow)?;
+    p.in_queue = false;
+    emit!(QueueLeft { player: p.authority, credits_left: p.credits });
+    Ok(())
+}
+
+#[derive(Accounts)]
+pub struct LeaveQueue<'info> {
+    pub signer: Signer<'info>,
+    #[account(mut, seeds = [SEED_PLAYER, &[profile.cabinet_id], profile.authority.as_ref()], bump = profile.bump, constraint = profile.cabinet_id == cabinet.cabinet_id @ ClawError::WrongCabinet)]
+    pub profile: Box<Account<'info, PlayerProfile>>,
+    #[account(mut, seeds = [SEED_CABINET, &[cabinet.cabinet_id]], bump = cabinet.bump)]
+    pub cabinet: Box<Account<'info, CabinetState>>,
+}
+
 // ───────────────────────── move_claw (ER) ─────────────────────────
 
 pub fn move_claw(ctx: Context<MoveClaw>, dx: i32, dz: i32, seq: u32) -> Result<()> {
@@ -456,7 +478,8 @@ pub struct ExpireTurn<'info> {
 /// Commit the profile (with its pending prizes) and undelegate it back to L1, where
 /// `claim_prize` pays out. Wallet signature required; session keys cannot cash out.
 pub fn cash_out(ctx: Context<CashOut>) -> Result<()> {
-    require!(!ctx.accounts.profile.in_queue, ClawError::StillQueued);
+    let a = &ctx.accounts;
+    require!(!a.profile.in_queue || !crate::instructions::auto::is_queued(&a.cabinet, &a.profile.authority), ClawError::StillQueued);
     ctx.accounts.profile.exit(&crate::ID)?;
     MagicIntentBundleBuilder::new(
         ctx.accounts.authority.to_account_info(),
@@ -475,4 +498,6 @@ pub struct CashOut<'info> {
     pub authority: Signer<'info>,
     #[account(mut, seeds = [SEED_PLAYER, &[profile.cabinet_id], authority.key().as_ref()], bump = profile.bump)]
     pub profile: Box<Account<'info, PlayerProfile>>,
+    #[account(seeds = [SEED_CABINET, &[profile.cabinet_id]], bump = cabinet.bump)]
+    pub cabinet: Box<Account<'info, CabinetState>>,
 }
