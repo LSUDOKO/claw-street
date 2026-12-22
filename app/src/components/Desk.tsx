@@ -43,7 +43,7 @@ function Intro({ game }: { game: Game }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <h1 className="display text-[2.6rem] lg:text-[2.9rem]">Call the market.<br />Work the claw.<br /><span className="text-jacket">Own what you grab.</span></h1>
+      <h1 className="display text-[2.6rem] lg:text-[2.35rem] xl:text-[2.9rem]">Call the market.<br />Work the claw.<br /><span className="text-jacket">Own what you grab.</span></h1>
       <p className="text-base text-mute max-lg:hidden">A claw machine that runs on live prices. When your trade is right, the claw grips harder.</p>
       <button className={GO} disabled={!!game.busy} onClick={() => void game.playAsGuest()}>Play as guest</button>
       <p className="-mt-1 text-center text-xs text-mute">No wallet needed. Devnet demo tokens, no real value.</p>
@@ -83,17 +83,18 @@ function Opening({ game }: { game: Game }) {
 
 function Deposit({ game }: { game: Game }) {
   const { player } = game;
-  const [n, setN] = useState(10);
+  const left = player.profile?.credits ?? 0;
+  const [n, setN] = useState(left ? 0 : 10);
   return (
     <>
-      <h2 className="display text-4xl">Buy credits</h2>
+      <h2 className="display text-4xl">{left ? `You have ${left} ${left === 1 ? "credit" : "credits"} left` : "Buy credits"}</h2>
       <p className="text-mute">One credit is one turn and costs 1 demo dUSDC. The first 20 dUSDC are free. One signature opens the session. After that, playing needs no popups and no fees.</p>
-      <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Credits">
-        {[5, 10, 20].map((k) => (
-          <button key={k} role="radio" aria-checked={n === k} onClick={() => setN(k)} className={`btn btn-line ${n === k ? "!border-jacket" : ""}`}><span className="display text-2xl">{k}</span></button>
+      <div className="grid auto-cols-fr grid-flow-col gap-2" role="radiogroup" aria-label="Credits to buy">
+        {(left ? [0, 5, 10, 20] : [5, 10, 20]).map((k) => (
+          <button key={k} role="radio" aria-checked={n === k} onClick={() => setN(k)} className={`btn btn-line ${n === k ? "!border-jacket" : ""}`}><span className="display text-2xl">{left ? `+${k}` : k}</span></button>
         ))}
       </div>
-      <button className={GO} disabled={!!game.busy} onClick={() => void game.deposit(n)}>{game.busy ?? `Open session with ${n} credits`}</button>
+      <button className={GO} disabled={!!game.busy} onClick={() => void game.deposit(n)}>{game.busy ?? `Open session with ${left + n} credits`}</button>
       <p className="text-xs text-mute">You have {(Number(player.tokens[0]) / 1e6).toFixed(2)} dUSDC and {player.sol.toFixed(3)} SOL.</p>
       {game.claimable && <button className="btn btn-line" disabled={!!game.busy} onClick={() => void game.claimAll()}>Claim prizes still waiting on Solana</button>}
     </>

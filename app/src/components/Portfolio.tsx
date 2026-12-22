@@ -73,8 +73,8 @@ export default function Portfolio({ game }: { game: Game }) {
 
       {player.delegated && (
         <div className="p-3">
-          <button className="btn btn-line w-full" disabled={!!busy || playing} onClick={() => void game.cashOut()}>{busy ?? "Cash out to my wallet"}</button>
-          {playing && <p className="mt-1.5 text-center text-xs text-mute">Finish your turn first.</p>}
+          <button className="btn btn-line w-full" disabled={!!busy || playing || !held.length} onClick={() => void game.cashOut()}>{busy ?? "Cash out to my wallet"}</button>
+          {(playing || !held.length) && <p className="mt-1.5 text-center text-xs text-mute">{held.length ? "Finish your turn first." : "Opens once you hold a prize. Unused credits stay in your account."}</p>}
         </div>
       )}
       {wallet.length > 0 && (
