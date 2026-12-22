@@ -5,7 +5,7 @@
   "scripts": {
     "test": "tsx scripts/lib/math.test.ts",
     "test:rust": "cargo test -p claw-street --lib",
-    "test:devnet": "tsx tests/invariants.ts",
+    "test:devnet": "tsx tests/forged_callback.ts && tsx tests/invariants.ts",
     "setup": "tsx scripts/setup_devnet.ts",
     "ev": "tsx scripts/ev_simulation.ts",
     "round": "tsx scripts/round.ts",
