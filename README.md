@@ -47,7 +47,7 @@ On the left, SOL rose 0.129% during the call, which added the full 15 points: ai
 |---|---|---|
 | <img src="assets/screenshots/phone-title.jpg" width="230" alt="Title screen with live prices and counters"> | <img src="assets/screenshots/phone-aiming.jpg" width="230" alt="Aiming at a capsule while a LONG SOL call is open"> | <img src="assets/screenshots/phone-result.jpg" width="230" alt="Held: aim plus market equals grip, with the roll"> |
 
-**On desktop: a SHORT SOL call is open, and the price move is adding 5.1 points of grip.** The order slip on the left shows aim + market = grip, and the wall behind the prizes is the live chart.
+**On desktop: a SHORT SOL call is open, and the price move is adding 5.1 points of grip.** The order slip on the left shows aim + market = grip, and the wall behind the prizes is the live chart. The desktop shots were taken before a fix that made moves confirm several times faster.
 
 <img src="assets/screenshots/aiming.jpg" width="820" alt="Desktop view while aiming, with the order slip, the cabinet and the leaderboard">
 
@@ -146,7 +146,7 @@ While you play, the drop button shows your live chance, and the line above the c
 
 | What the player feels | What makes it possible |
 |---|---|
-| The claw follows your hand, with no popups and no fees | Ephemeral Rollup transactions signed by a session key. The app draws each step at once and the rollup confirms it. Moves averaged 376 ms and 181 ms in our last two turns on the public site |
+| The claw follows your hand, with no popups and no fees | Ephemeral Rollup transactions signed by a session key. The app draws each step at once and the rollup confirms it. Moves averaged 181 to 639 ms in six test sessions on the public site, most of them under 400 |
 | Grip follows the live market | Pricing Oracle feeds read by the program inside the rollup |
 | A roll nobody can fake | VRF callback, back in 0.2 to 1.7 seconds over [ten timed rounds](docs/ROUNDS.md), half of them under 0.4 |
 | Capsules nobody can peek into | A private permission inside the TEE rollup |
