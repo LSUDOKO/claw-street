@@ -1,6 +1,7 @@
 // Play real rounds on devnet, end to end: session, market call, aim, drop, trade, one-signature payout.
 //   npx tsx scripts/round.ts                      # play until a grab (max 8 turns), then trade and settle
 //   WALLET=keys/playerB.json TURNS=3 npx tsx scripts/round.ts
+//   ALL=1 HOLD_MS=9000 npx tsx scripts/round.ts # play every turn, even after a grab
 // Appends every signature to docs/ROUNDS.md.
 import fs from "fs";
 import path from "path";
@@ -24,7 +25,7 @@ await me.delegate();
 
 const lines: string[] = [];
 let won = false;
-for (let t = 1; t <= MAX && !won; t++) {
+for (let t = 1; t <= MAX && (process.env.ALL || !won); t++) {
   await me.joinQueue();
   let cab = await me.cabinet();
   while (!cab.turnOwner.equals(me.wallet.publicKey)) { await sleep(700); cab = await me.cabinet(); }
@@ -35,9 +36,10 @@ for (let t = 1; t <= MAX && !won; t++) {
   await sleep(HOLD);
   const d = await me.drop();
   const { last: L, ms } = await me.waitResult(Number(cab.round));
-  won = L.outcome === 1;
-  const text = `${side > 0 ? "LONG" : "SHORT"} ${MINT_KEYS[asset].slice(1)} ${L.movePpm} ppm, boost ${L.boostBps} bps, grip ${L.gripBps}, roll ${L.rollBps}: **${OUTCOME[L.outcome]}** in ${ms} ms${won ? ` ${Number(L.amount) / 10 ** m.DECIMALS[L.mintIdx]} ${MINT_KEYS[L.mintIdx]} ($${(Number(L.usd) / 1e6).toFixed(2)})` : ""}`;
-  console.log(`round ${cab.round}: ${text}, VRF result seen after ${ms} ms`);
+  const held = L.outcome === 1, alone = m.outcome(L.alignErrBps, L.gripBps - L.boostBps, L.rollBps);
+  won ||= held;
+  const text = `${side > 0 ? "LONG" : "SHORT"} ${MINT_KEYS[asset].slice(1)} ${L.movePpm} ppm, boost ${L.boostBps} bps, grip ${L.gripBps}, roll ${L.rollBps}: **${OUTCOME[L.outcome]}**${held ? ` ${Number(L.amount) / 10 ** m.DECIMALS[L.mintIdx]} ${MINT_KEYS[L.mintIdx]} ($${(Number(L.usd) / 1e6).toFixed(2)})` : ""}, VRF result seen after ${ms} ms, without the call: ${OUTCOME[alone]}`;
+  console.log(`round ${cab.round}: ${text}`);
   lines.push(`| ${cab.round} | ${text} | [call](${explorer(c.sig, "er")}) | [drop](${explorer(d.sig, "er")}) |`);
 }
 if (won) {
