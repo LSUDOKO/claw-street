@@ -86,6 +86,18 @@ The rules of a machine live in its config account, so new machines need no new c
 
 These are the extremes, with the full 15 points added or taken away. In the Pit, reading the market right can give more than twice the chance of reading it wrong. Each floor has its own vault, queue, sealed capsules and heartbeat. If someone is at your machine, the app points you to a free one.
 
+We played [five Pit rounds in a row](docs/ROUNDS.md) and published them all, with the claw close to dead centre each time:
+
+| Pit round | Call | Market | Grip | Roll | Result |
+|---|---|---|---|---|---|
+| 3 | long BTC | -15.0 | 25.0 | 80.2 | slipped |
+| 4 | short ETH | -15.0 | 25.0 | 81.4 | slipped |
+| 5 | long SOL | +10.4 | 50.4 | 79.7 | slipped |
+| **6** | **short BTC** | **+13.6** | **53.6** | **41.4** | **held, only because of the call** |
+| 7 | long ETH | +5.6 | 45.6 | 25.9 | held |
+
+Round 6 is [on chain here](https://explorer.solana.com/tx/4QbWP4Lh27RJTULjC7VQzRNFTrNjR5QPS1qFWDwRgvQ4aGMr7SnRBinRuJNeiBH99ZRSG6JgzG6J1iMFFFoDJHYK?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app). Aim alone gave 40.0, so a roll of 41.4 would have slipped. Half of the next prize was then traded, and everything was [paid to the wallet on Solana](https://explorer.solana.com/tx/2ETKfVqA7d4QPPNdhq6HD6T3k2bjKG6zm2qF168kyoRY4m1Utwj2MnLk16Jc34VaVVZvLJeh5P1BUibVKXe2qHRc?cluster=devnet).
+
 While you play, the drop button shows your live chance, and the line above the clock shows what your call has done to it, for example *38% to 43%*.
 
 ## Deployed on Solana devnet
