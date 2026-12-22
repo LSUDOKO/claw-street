@@ -25,7 +25,7 @@ export default function Deck({ game }: { game: Game }) {
   const secs = Math.ceil(turnLeft);
   const status = stage === "resolving" ? "Rolling" : stage === "turn" ? "Your turn" : live ? "Someone is playing" : "Claw is free";
   return (
-    <section aria-label="Claw controls" className="panel flex items-center justify-between gap-3 px-3 py-2 lg:gap-6 lg:px-6">
+    <section aria-label="Claw controls" className="panel flex items-center justify-between gap-3 px-3 py-2 xl:gap-6 xl:px-6">
       <Joystick vec={vec} disabled={!canControl} />
       <div className="min-w-0 flex-1 text-center">
         <p className="text-mute">{status}</p>

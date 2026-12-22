@@ -14,9 +14,9 @@ function Print({ asset, q, c }: { asset: number; q: Quote | null; c: Context }) 
       <span key={q ? String(q.price) : "none"} className={`rounded-sm px-1 font-bold max-sm:text-xs ${q?.move ? (q.move > 0 ? "tick-up" : "tick-down") : ""}`}>
         {q ? px(q.price) : "…"} <span aria-hidden className={`text-[9px] ${tone(q?.move ?? 0)}`}>{arrow(q?.move ?? 0)}</span>
       </span>
-      {c && <span className={`text-xs max-lg:hidden ${tone(c.change24h)}`}>{signed(c.change24h, 2)}% <span className="text-mute">24h</span></span>}
+      {c && <span className={`text-xs max-xl:hidden ${tone(c.change24h)}`}>{signed(c.change24h, 2)}% <span className="text-mute">24h</span></span>}
       {pts.length > 4 && (
-        <svg viewBox="0 0 60 18" className="h-[18px] w-[60px] max-xl:hidden" aria-label={`${SYMBOLS[asset]} last 7 days`} role="img">
+        <svg viewBox="0 0 60 18" className="h-[18px] w-[60px] max-[1400px]:hidden" aria-label={`${SYMBOLS[asset]} last 7 days`} role="img">
           <polyline fill="none" stroke="var(--color-mute)" strokeWidth="1.3" points={pts.map((p, i) => `${(i / (pts.length - 1)) * 60},${17 - ((p - lo) / (hi - lo || 1)) * 16}`).join(" ")} />
         </svg>
       )}
