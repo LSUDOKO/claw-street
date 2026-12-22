@@ -1,10 +1,10 @@
 "use client";
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { type View, useGame } from "@/lib/useGame";
 import { useMarket } from "@/lib/market";
 import { short } from "@/lib/chain";
 import { isMuted, setMuted } from "@/lib/sound";
-import Cabinet3D from "./Cabinet3D";
 import Deck from "./Deck";
 import Desk from "./Desk";
 import Floors from "./Floors";
@@ -13,6 +13,9 @@ import Leaderboard from "./Leaderboard";
 import Portfolio from "./Portfolio";
 import ProofDrawer from "./ProofDrawer";
 import Tape from "./Tape";
+
+// three.js is the largest part of the app, and the buttons work without it
+const Cabinet3D = dynamic(() => import("./Cabinet3D"), { ssr: false, loading: () => <p className="grid h-full place-items-center text-mute">Stocking the machine…</p> });
 
 type Tab = "floor" | "portfolio" | "board" | "proof";
 const TABS: [Tab, string][] = [["floor", "Floor"], ["portfolio", "Portfolio"], ["board", "Board"], ["proof", "Proof"]];
