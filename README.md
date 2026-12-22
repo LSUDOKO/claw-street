@@ -2,7 +2,7 @@
   <img src="assets/brand/logo.png" alt="Claw Street logo" width="260">
 </p>
 
-<p align="center"><b>A claw machine where a live trade lifts the prize. No dice, on Solana.</b><br>
+<p align="center"><b>A claw machine where a live trade lifts the prize, on Solana.</b><br>
 Grab it. Trade it up. Own it.</p>
 
 <p align="center">
@@ -27,18 +27,18 @@ Grab it. Trade it up. Own it.</p>
 
 ## The idea: the price is the claw
 
-Steer the claw over a prize. Go long or short on SOL, BTC or ETH, and drop. The claw closes, and now **the market carries the prize**: every second the program reads a new oracle price and moves your grip, up if your trade is winning, down if it is losing.
+Steer the claw over a prize. Go long or short on SOL, BTC or ETH, and drop. The claw closes, and now **the market carries the prize**: every second the program reads a new oracle price and moves your grip. Up when the price moves your way, down when it moves against you.
 
 - **100% grip:** the prize is yours.
 - **0% grip:** it falls, and slides a little closer to the chute for the next player.
 
-Your aim sets where the grip starts, up to 80%. After that no dice are rolled. The prize is a live position in dSOL, dBTC or dETH. Trade it, or send it to your wallet with one signature.
+Your aim sets where the grip starts, up to 80%. After that the price decides. Only a prize still hanging after 32 seconds, about one in twenty, goes to a single dice roll at the odds on the meter. The prize is a live position in dSOL, dBTC or dETH. Trade it, or send it to your wallet with one signature.
 
 | The price carries it up | On a phone |
 |---|---|
 | <img src="assets/gifs/lift.gif" width="560" alt="A prize hangs from the claw while the live price moves the grip up to 100 percent"> | <img src="assets/gifs/lift-phone.gif" width="230" alt="The same game on a phone-size screen"> |
 
-Real footage of the public site on devnet. **[Play it as a guest](https://claw-street.adoranto737.workers.dev)**: no wallet, no signup, about 20 seconds to the first turn.
+Real footage of the public site on devnet, sped up about twice. The phone player won although BTC ended 0.001% below its entry: the late rise counted for more than the early fall. **[Play it as a guest](https://claw-street.adoranto737.workers.dev)**: no wallet, no signup, about 20 seconds to the first turn.
 
 ## One real lift, second by second
 
@@ -57,19 +57,19 @@ Round 16 in the Pit, 22 December, [long SOL](https://explorer.solana.com/tx/2wVk
 | 12:55:10 | [$57.1530](https://explorer.solana.com/tx/3Fw5JJuN7rWEHLPW92KevrjsJ7Nuh7RrvWMxU5GmMJab4rSwyn9HmGCAr5zLXwc3aRFMa1bEg9ZjARpQwEURcRW2?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) | +0.005% | `████████░░` **85.0%** |  |
 | 12:55:11 | [$57.1601](https://explorer.solana.com/tx/VvMoZPXhD37LRXcSHc3c3JYWYKbXToLgD6QCPNoLu6fwovzN3dVPcuHvgzgxifCJu4DguUgdmyKvQSi2AXokjmP?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) | +0.012% | `██████████` **100.0%** | **100%. The prize is ours, and no die was rolled** |
 
-The VRF then [landed the prize](https://explorer.solana.com/tx/4SWJV8TNnMyZPViD8jniXf8JN6AcHfDuyVYAStVUiHXwTsmj4xyEwMBKhmTJu3CkSG56yoqChJCpSANWzyTZNtXG?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app), $0.74 of dETH, and refilled the empty slot 428 ms later. We [sold half of it](https://explorer.solana.com/tx/31YJzZj3pS4wSnqThDWuPZ4fjDF8iqMed63AKqztLuz3me7teW355vDoK3F4LbEFzVqjdx2H98e9e9ABpqDWp5L7?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) at the oracle price, and one signature [paid the rest to the wallet on Solana](https://explorer.solana.com/tx/22btMdofP8KUJGJ6PY9PusnPmvHoSWK2bZxXsvP7Y1UjMpvBVAJZhHRNMJNKpq91jXhzow6cPGw1smvsBvRUuuH1?cluster=devnet).
+[`land_lift`](https://explorer.solana.com/tx/4SWJV8TNnMyZPViD8jniXf8JN6AcHfDuyVYAStVUiHXwTsmj4xyEwMBKhmTJu3CkSG56yoqChJCpSANWzyTZNtXG?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) then asked the VRF for a refill. 428 ms later the prize, $0.74 of dETH, was ours and the empty slot was full again. We [sold half of it](https://explorer.solana.com/tx/31YJzZj3pS4wSnqThDWuPZ4fjDF8iqMed63AKqztLuz3me7teW355vDoK3F4LbEFzVqjdx2H98e9e9ABpqDWp5L7?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) at the oracle price, and one signature [paid the rest to the wallet on Solana](https://explorer.solana.com/tx/22btMdofP8KUJGJ6PY9PusnPmvHoSWK2bZxXsvP7Y1UjMpvBVAJZhHRNMJNKpq91jXhzow6cPGw1smvsBvRUuuH1?cluster=devnet).
 
-**The rule fits in one line:** `grip += side × price change ÷ width`. The width shrinks from 0.12% to 0.006% over 20 seconds, so the claw grows more nervous the longer you hang. No step may be larger than the distance to the nearer end.
+**The rule fits in one line:** `grip += side × price change ÷ width`. The width shrinks from 0.12% to 0.006% over 20 seconds, so the claw grows more nervous the longer you hang. A late move counts for more than an early one, so the order matters too. In 0 of the 13 live lifts so far the result went against the total move from entry to end. No step may be larger than the distance to the nearer end.
 
 ## Is it fair?
 
-That last sentence is what makes it fair. A rise and a fall of the same size always move the grip by the same amount, so in a market with no trend **the grip you see is your chance to win**. We checked that three ways:
+That last sentence is what makes it fair. At any moment, a rise and a fall of the same size move the grip by the same amount, so in a market with no trend **the grip you see is your chance to win**. We checked that three ways:
 
 | Check | Result |
 |---|---|
 | Coin-flip prices, 80,000 lifts, in the program's own [unit tests](programs/claw-street/src/market.rs) | wins match the starting grip within 1.5 points |
 | Six hours of real prices, 26,352 lifts per row ([ODDS.md](docs/ODDS.md)) | a 50% start wins 50.0%, a 35% start 34.5% to 38.5%, an 80% start 74.3% to 81.7% |
-| Every lift on the live game so far, most of them our robots with a random market, side and aim ([audit](docs/AUDIT.md)) | 13 lifts, 61.2% average start, 46.2% won |
+| Every lift on the live game so far, most of them our robots with a random market, side and aim ([audit](docs/AUDIT.md)) | 13 lifts, 61.2% average start: 6 reached 100% (46.2%), 7 fell to 0%, 0 ran out of time |
 
 Real prices have small trends, so the match is close, not exact. Following the last ten seconds, or betting against them, won 49.6% to 50.4% from an even start in the same six hours.
 
@@ -85,7 +85,7 @@ Three ways to cheat a rule like this, and what stops them:
 - **Two skills, one number.** Aim buys a better start, reading the market does the rest. They add up on one meter.
 - **Prizes are positions.** A capsule is an amount of an asset. Its dollar value moves while it sits on the floor and after you win it.
 - **The market moves the whole machine.** Between turns, a 0.03% move in SOL tilts the floor, and every prize slides.
-- **Sealed capsules.** Four prizes are hidden inside a TEE, worth $0.35 to $20. Nobody can look inside one before it is won, and that includes us.
+- **Sealed capsules.** Four prizes are hidden inside a TEE, worth $0.35 to $20. While the cabinet is in play nobody can read one, and that includes our own key.
 - **Face-offs.** Waiting for the claw? Stake a play against another player on 20 seconds of price. The winner takes both.
 
 | | Up-or-down game | Online claw machine | **Claw Street** |
@@ -97,7 +97,7 @@ Three ways to cheat a rule like this, and what stops them:
 
 ## Technical depth
 
-- **A program that runs itself.** Each floor has three clocks on the rollup's scheduler: `tick_lift` and `tick_faceoffs` every second, `heartbeat` every five. A loss is settled inside the tick, with no player and no server involved. Anyone may send the same instructions, and the app does if the scheduler goes quiet.
+- **A program that runs itself.** Each floor has three clocks on the rollup's scheduler: `tick_lift` and `tick_faceoffs` every second, `heartbeat` every five. A loss is settled inside the tick, with no player and no server involved. A win needs one more transaction, `land_lift`, which asks the VRF for the refill. The player's page sends it, or anyone else's. Anyone may also send the clock instructions, and the app does if the scheduler goes quiet.
 - **Fair by construction.** The cap on each step makes the grip a fair game between 0% and 100%. All math is integer, and Rust, TypeScript and Python versions agree on every step ever played.
 - **It restocks itself.** The VRF callback that pays a winner also fills the empty slot, sized in dollars from the oracle. There is no restocking server.
 - **It checks the vault before it promises.** A capsule reaches the floor only when the vault already covers every prize won and every prize on display.
@@ -156,8 +156,9 @@ sequenceDiagram
     Oracle-->>Cabinet: new price
     Note over Cabinet: grip moves
   end
-  Note over Cabinet: 0%: capsule falls, turn passes on
-  Cabinet->>VRF: 100%: land_lift
+  Note over Cabinet: 0%: capsule falls inside the tick
+  You->>Cabinet: 100%: land_lift (anyone may send it)
+  Cabinet->>VRF: request randomness
   VRF-->>Cabinet: pay the winner, refill the slot
   You->>Cabinet: cash_out_and_settle, one signature
   Cabinet->>Solana: commit, undelegate, pay every prize
