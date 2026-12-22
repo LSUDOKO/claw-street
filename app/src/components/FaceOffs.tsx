@@ -38,7 +38,7 @@ export default function FaceOffs({ game }: { game: Game }) {
           </div>
           {[false, true].map((house) => (
             <div key={String(house)} className="grid grid-cols-[1fr_auto_auto] items-center gap-1.5">
-              <span className="text-xs leading-tight">{house ? "Against the house" : "Against a player"}<span className="block text-mute">{house ? "starts now; it wins moves under 0.01%" : `waits up to ${FACE.OPEN_SECS / 60} min for a rival`}</span></span>
+              <span className="text-xs leading-tight">{house ? "Against the house" : "Against a player"}<span className="block text-mute">{house ? "starts now; you win if it moves over 0.01% your way" : `waits up to ${FACE.OPEN_SECS / 60} min for a rival`}</span></span>
               {[1, -1].map((side) => <button key={side} className="btn !min-h-10 !px-3" disabled={!!busy || broke} aria-label={`${side > 0 ? "Long" : "Short"} ${SYMBOLS[asset]} against ${house ? "the house" : "a player"}`} onClick={() => void game.openFace(asset, side, house)}><span className={side > 0 ? "up" : "down"}>{dir(side)}</span></button>)}
             </div>
           ))}
@@ -55,18 +55,19 @@ function Duel({ f, me, now }: { f: FaceOff; me: string | null; now: number }) {
   const { quotes } = useMarket();
   const q = quotes[f.asset];
   const live = f.status === FACE.LIVE;
+  const priced = live && !!q;
   const ppm = live && q ? movePpm(f.entry, q.price) : 0;
   const name = (k: string, house: boolean) => (house ? "House" : k === me ? "You" : short(k));
   const [long, short_] = f.side > 0 ? [name(f.a, false), f.status === FACE.OPEN ? "?" : name(f.b, f.house)] : [f.status === FACE.OPEN ? "?" : name(f.b, f.house), name(f.a, false)];
   const left = Math.max(0, live ? f.at + FACE.SECS - now : f.at + (f.status === FACE.OPEN ? FACE.OPEN_SECS : FACE.DELAY) - now);
   return (
     <div className="rounded-xl bg-pit/60 px-3 py-2">
-      <p className="flex items-baseline justify-between text-xs font-bold"><span className="up">▲ {long}</span><span className={`display text-lg ${tone(ppm)}`}>{live ? `${signed(ppm / 1e4, 3)}%` : SYMBOLS[f.asset]}</span><span className="down">{short_} ▼</span></p>
+      <p className="flex items-baseline justify-between text-xs font-bold"><span className="up">▲ {long}</span><span className={`display text-lg ${tone(ppm)}`}>{priced ? `${signed(ppm / 1e4, 3)}%` : SYMBOLS[f.asset]}</span><span className="down">{short_} ▼</span></p>
       <div className="relative my-1.5 h-3 rounded-full bg-steel2" aria-hidden>
         <i className="absolute inset-y-0 left-1/2 w-0.5 bg-chalk/60" />
-        <i className="absolute top-1/2 size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-3 border-ink bg-jacket transition-[left] duration-300" style={{ left: `${50 - Math.max(-46, Math.min(46, ppm / 12))}%` }} />
+        {(priced || !live) && <i className="absolute top-1/2 size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-3 border-ink bg-jacket transition-[left] duration-300" style={{ left: `${50 - Math.max(-46, Math.min(46, ppm / 12))}%` }} />}
       </div>
-      <p className="flex justify-between text-xs text-mute"><span>{live ? `${SYMBOLS[f.asset]} from ${px(f.entry)}` : f.status === FACE.OPEN ? "Waiting for a rival" : "Both in. The next price starts it"}</span><b>{Math.ceil(left)} s</b></p>
+      <p className="flex justify-between text-xs text-mute"><span>{live ? `${SYMBOLS[f.asset]} from ${px(f.entry)}${priced ? "" : ", waiting for the live price"}` : f.status === FACE.OPEN ? "Waiting for a rival" : "Both in. The next price starts it"}</span><b>{Math.ceil(left)} s</b></p>
     </div>
   );
 }
