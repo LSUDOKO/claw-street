@@ -47,7 +47,7 @@ On the left, SOL rose 0.129% during the call, which added the full 15 points: ai
 |---|---|---|
 | <img src="assets/screenshots/phone-title.jpg" width="230" alt="Title screen with live prices and counters"> | <img src="assets/screenshots/phone-aiming.jpg" width="230" alt="Aiming at a capsule while a LONG SOL call is open"> | <img src="assets/screenshots/phone-result.jpg" width="230" alt="Held: aim plus market equals grip, with the roll"> |
 
-**On desktop: a SHORT SOL call is open, and the price move is adding 5.1 points of grip.** The order slip on the left shows aim + market = grip, and the wall behind the prizes is the live chart. The desktop shots were taken before a fix that made moves confirm several times faster.
+**On desktop: a SHORT SOL call is open, and the price move is adding 5.1 points of grip.** The order slip on the left shows aim + market = grip, and the wall behind the prizes is the live chart. This shot is from before a fix that made moves confirm several times faster; the [proof shot below](#see-it-work) is from after it.
 
 <img src="assets/screenshots/aiming.jpg" width="820" alt="Desktop view while aiming, with the order slip, the cabinet and the leaderboard">
 
@@ -57,7 +57,7 @@ On the left, SOL rose 0.129% during the call, which added the full 15 points: ai
 
 **Every action leaves a receipt.** The Proof tab lists your transactions with explorer links, and the browser recomputes the drop from chain data.
 
-<img src="assets/screenshots/proof.jpg" width="820" alt="The proof tab after cashing out">
+<img src="assets/screenshots/proof.jpg" width="820" alt="The proof tab on Floor 2, with moves averaging 182 ms">
 
 ## How a turn works
 
@@ -137,9 +137,9 @@ While you play, the drop button shows your live chance, and the line above the c
 - **Rules are data.** Aim odds, turn length and price are read from each cabinet's config account. The Pit was opened on the program already deployed, with no upgrade.
 - **One drop, three jobs.** `drop_claw` verifies three live oracle feeds, turns the price move into grip, and requests randomness in a single rollup transaction.
 - **The machine restocks itself.** The VRF callback that pays a winner also fills the empty slot, sized in dollars from the oracle prices taken at the drop. There is no restocking server.
-- **It cannot promise what it does not hold.** A capsule reaches the floor only when the vault already covers every prize won and every prize on display.
+- **It checks the vault before it promises.** A capsule reaches the floor only when the vault already covers every prize won and every prize on display.
 - **Private and provable together.** Sealed contents stay private, while each drop stays publicly readable with its price, boost and nonce. A drop result is accepted only when the VRF program itself is the caller, so forging one in a simulation reveals nothing.
-- **No server in the game loop.** The rollup's scheduler ends idle turns and tilts the floor. Anyone can call the same instruction.
+- **No server in the game loop.** The rollup's scheduler, set once per floor, ends idle turns and tilts the floor. Anyone can call the same instruction.
 - **Tested against real infrastructure.** 30 Rust unit tests, a TypeScript port checked with the same vectors, and [28 security checks on devnet](docs/INVARIANTS.md), plus a [test that attacks the sealed capsules](tests/forged_callback.ts) with forged signatures.
 
 ## What this shows about Solana
