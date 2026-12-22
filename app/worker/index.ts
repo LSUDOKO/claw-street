@@ -9,9 +9,9 @@ interface Env {
   DRIP_SECRET?: string;
   DRIP_LIMIT?: { limit(o: { key: string }): Promise<{ success: boolean }> };
 }
-const RPC = "https://api.devnet.solana.com";
+const RPC = "https://rpc.magicblock.app/devnet";
 const DRIP_LAMPORTS = 20_000_000;
-const MARKET = "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=solana,bitcoin,ethereum&sparkline=true&price_change_percentage=1h,24h";
+const MARKET = "https://pro-api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=solana,bitcoin,ethereum&sparkline=true&price_change_percentage=1h,24h";
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } });
 
@@ -20,7 +20,7 @@ async function market(env: Env, ctx: { waitUntil(p: Promise<unknown>): void }) {
   const key = new Request("https://claw-street.internal/market");
   const hit = await cache.match(key);
   if (hit) return hit;
-  const r = await fetch(MARKET, { headers: { accept: "application/json", "user-agent": "claw-street", ...(env.COINGECKO_API_KEY ? { "x-cg-demo-api-key": env.COINGECKO_API_KEY } : {}) } });
+  const r = await fetch(MARKET, { headers: { accept: "application/json", "user-agent": "claw-street", ...(env.COINGECKO_API_KEY ? { "x-cg-pro-api-key": env.COINGECKO_API_KEY } : {}) } });
   if (!r.ok) return json({ error: `CoinGecko answered ${r.status}` }, 502);
   const rows = (await r.json()) as Record<string, unknown>[];
   const keep = ["id", "symbol", "current_price", "price_change_percentage_24h", "price_change_percentage_1h_in_currency", "sparkline_in_7d"];
@@ -61,7 +61,8 @@ const worker = {
     try {
       if (pathname === "/api/market" && req.method === "GET") return await market(env, ctx);
       if (pathname === "/api/drip" && req.method === "POST") return await drip(req, env);
-    } catch {
+    } catch (e) {
+      console.error(pathname, e instanceof Error ? e.message : e);
       return json({ ok: false, error: "Upstream error. Try again." }, 502);
     }
     if (pathname.startsWith("/api/")) return json({ error: "Not found" }, 404);
