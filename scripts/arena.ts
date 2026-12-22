@@ -1,6 +1,6 @@
 // Face-off arena of one cabinet: create it, delegate it to the rollup, and schedule its tick. Safe to re-run.
 //   CABINET_ID=1 npx tsx scripts/arena.ts            # set up and schedule every second
-//   CABINET_ID=1 npx tsx scripts/arena.ts tick       # one tick from here (anyone can)
+//   CABINET_ID=1 npx tsx scripts/arena.ts tick       # one tick from here: it carries no price, and can only close what is overdue
 import anchor from "@coral-xyz/anchor";
 import { SystemProgram } from "@solana/web3.js";
 import { MAGIC_PROGRAM, PROGRAM_ID, allFeeds, arenaPda, base, configPda, erConn, loadKeypair, loadState, program, saveState, sendTx, sleep } from "./lib/common.ts";
@@ -10,7 +10,7 @@ const er = await erConn(signer), pe = program(er, signer), pg = program(base, si
 const config = configPda(), arena = arenaPda(), authority = signer.publicKey;
 
 if (process.argv[2] === "tick") {
-  console.log("tick", (await sendTx(er, [await pe.methods.tickFaceoffs().accountsPartial({ arena, ...allFeeds }).instruction()], [signer])).sig);
+  console.log("tick", (await sendTx(er, [await pe.methods.tickFaceoffs().accountsPartial({ config, arena, ...allFeeds }).instruction()], [signer])).sig);
   process.exit(0);
 }
 const st = loadState();

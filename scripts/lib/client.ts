@@ -132,6 +132,11 @@ export class Player {
     return this.rec("lift_claw", await sendTx(signer === this.session ? this.erS : this.er, [ix], [signer], { cu: 400_000 }), "er");
   }
   async liftState() { return this.pe.account.lift.fetch(liftPda()); }
+  /** Anyone may send this, but only the rollup's scheduler brings a price. */
+  async tickFaces() {
+    const ix = await this.pe.methods.tickFaceoffs().accountsPartial({ config: configPda(), arena: arenaPda(), ...allFeeds }).instruction();
+    return this.rec("tick_faceoffs", await sendTx(this.erS, [ix], [this.session]), "er");
+  }
   async tickLift() {
     const ix = await this.pe.methods.tickLift().accountsPartial({ config: configPda(), cabinet: cabinetPda(), lift: liftPda(), ...allFeeds }).instruction();
     return this.rec("tick_lift", await sendTx(this.erS, [ix], [this.session]), "er");
