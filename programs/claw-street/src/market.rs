@@ -114,6 +114,23 @@ mod tests {
     }
 
     #[test]
+    fn only_a_pinned_fresh_oracle_feed_gives_a_price() {
+        let mut data = vec![0u8; 134];
+        data[40] = 1;
+        data[73..81].copy_from_slice(&5_669_662_500i64.to_le_bytes());
+        data[93..101].copy_from_slice(&1_000i64.to_le_bytes());
+        let mut read = |key: Pubkey, owner: Pubkey, now: i64| {
+            let mut lamports = 1;
+            let mut d = data.clone();
+            read_price(&AccountInfo::new(&key, false, false, &mut lamports, &mut d, &owner, false), 1, now).ok()
+        };
+        assert_eq!(read(FEEDS[0], ORACLE_PROGRAM, 1_000 + MAX_PRICE_AGE_SECS), Some(5_669_662_500));
+        assert_eq!(read(FEEDS[0], ORACLE_PROGRAM, 1_001 + MAX_PRICE_AGE_SECS), None); // one second too old
+        assert_eq!(read(FEEDS[1], ORACLE_PROGRAM, 1_000), None); // another asset's feed
+        assert_eq!(read(FEEDS[0], crate::ID, 1_000), None); // right address, wrong owner
+    }
+
+    #[test]
     fn value_round_trips_without_creating_money() {
         for (m, p) in [(0, PRICE_ONE), (1, SOL), (2, BTC), (3, 145_556_595_515)] {
             for usd in [350_000u64, 950_000, 1_100_000, 20_000_000] {
