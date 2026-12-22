@@ -85,7 +85,7 @@ A slot moves through `open`, `matched`, `live` and `done`.
 
 - Both the rollup clock and the price's own publish time must have passed the deadline, so a price from before it is never used.
 - The tick is open to anyone, so a player can send one between the deadline and the scheduler's next tick, when the price at that instant suits them. That window is normally about a second. If the scheduler is late it can be longer, but never more than six seconds, because a later mark voids the match. The cure would be to average several prices, which this version does not do.
-- If the scheduler is more than 2.5 s late, any open page of the app sends the tick itself. On 22 December at 11:11 UTC all six schedules stopped within three seconds of each other, most likely because the rollup was restarted, and stayed off for 12 to 13 minutes until we scheduled them again. No face-off was running.
+- If the scheduler is more than 2.5 s late, the open page of any player sends the tick itself. On 22 December at 11:11 UTC all six schedules stopped within three seconds of each other, most likely because the rollup was restarted, and stayed off for 12 to 13 minutes until we scheduled them again. No face-off was running.
 - A mark more than 6 s late voids the match and returns both stakes. The same rule frees stakes when a feed goes down.
 - An offer nobody takes comes back after two minutes, or at once with `cancel_faceoff`.
 - A player can be in one face-off at a time. Winnings nobody collects hold their slot for an hour, then the slot can be reused and those plays are lost. The app collects its own player's winnings at once and delivers other players' after 30 seconds.

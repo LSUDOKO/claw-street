@@ -75,7 +75,7 @@ On the left, SOL rose 0.129% during the call, which added the full 15 points: ai
 
 Holding on longer gives your call more room to run, but the clock is 25 seconds and the market can turn. Aim is skill, reading the market is judgement, and the last roll comes from the VRF, not from us.
 
-**Does the market really matter in 25 seconds?** Yes, and it cuts both ways. Across all 68 calls in the audit, the price moved the grip by 7.1 points in the median drop, and by 5 points or more in 42 of them, out of a possible 15 ([audit](docs/AUDIT.md)). In round 37 it decided the result: the [roll was 82.5](https://explorer.solana.com/tx/4R8fFVyequFawe7RCyKQ2TirAGvpadFC8rYCeSpMWUHNzfmBqi52UAb238Kg5j3GnBoNNNXRUCbyNhBRKA9beoeC?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app), aim alone gave 80.0, and the call lifted grip to 87.1. The result card shows the grip you needed without your call and says so when the call won or cost you the grab. For a longer sample, see [three hours of price moves](docs/MOVES.md) from Binance.
+**Does the market really matter in 25 seconds?** Yes, and it cuts both ways. Across all 75 calls in the audit, the price moved the grip by 5.6 points in the median drop, and by 5 points or more in 44 of them, out of a possible 15 ([audit](docs/AUDIT.md)). In round 37 it decided the result: the [roll was 82.5](https://explorer.solana.com/tx/4R8fFVyequFawe7RCyKQ2TirAGvpadFC8rYCeSpMWUHNzfmBqi52UAb238Kg5j3GnBoNNNXRUCbyNhBRKA9beoeC?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app), aim alone gave 80.0, and the call lifted grip to 87.1. The result card shows the grip you needed without your call and says so when the call won or cost you the grab. For a longer sample, see [three hours of price moves](docs/MOVES.md) from Binance.
 
 ## What we measured
 
@@ -83,17 +83,19 @@ Every figure here comes from a saved run, and the command next to it runs it aga
 
 | Question | Result | Run it again |
 |---|---|---|
-| Do past games recompute from their on-chain inputs? | **70 of 70 drops, 13 of 13 face-offs and 17 of 17 trades** match, out of 24,198 transactions read. That is every game up to the moment of the scan ([audit](docs/AUDIT.md)) | `npm run audit` |
-| Would that audit notice a wrong number? | Yes. Change five numbers and it reports all five | `npm run audit -- --tamper` |
-| Does the clock run without us? | Yes, with one outage. 15,312 face-off ticks from the rollup's scheduler, never more than 2 seconds apart while it ran. On 22 December every schedule stopped for 12 to 13 minutes, and the app can now tick for itself | `npm run audit -- --scan` |
+| Do past games recompute from their on-chain inputs? | **77 of 77 drops, 18 of 18 face-offs and 17 of 17 trades** match, out of 29,146 transactions read. That is every game up to the moment of the scan ([audit](docs/AUDIT.md)) | `npm run audit` |
+| Does code that shares nothing with ours agree? | Yes. A second verifier in plain Python decodes the events by hand and gets the same results | `python3 scripts/verify.py` |
+| Could a game be missing from the list? | No. The program numbers its turns, drops and face-offs, and no number is missing | both verifiers |
+| Would the audit notice a wrong number? | Yes. Change five numbers and it reports all five | `npm run audit -- --tamper` |
+| Does the clock run without us? | Yes, with one outage. 19,325 face-off ticks from the rollup's scheduler, never more than 2 seconds apart while it ran. On 22 December every schedule stopped for 12 to 13 minutes, and the app can now tick for itself | `npm run audit -- --scan` |
 | Can anyone read a sealed prize? | No: no token, a stranger's token and our own key all get nothing, while the same request reads the cabinet ([30 checks](docs/INVARIANTS.md)) | **Proof** tab, *Try to read the sealed prizes* |
 | Can a forged signature reveal one? | No. [Five simulated attacks](docs/FORGED.md), with a control that shows the method can read public accounts | `npx tsx tests/forged_callback.ts` |
 | Can a player cheat a turn, a trade or a payout? | 30 of 30 security checks and 16 of 16 [face-off checks](docs/FACEOFFS.md) pass on devnet | `npm run test:devnet`, `npm run test:faceoff` |
-| How fast is a move? | 359 ms in the median, against 1,744 ms for an empty transfer on Solana devnet, timed the same way ([latency](docs/LATENCY.md)). Free, against 5,000 lamports | `npm run latency` |
+| How fast is a transaction on the rollup? | 359 ms in the median, against 1,744 ms for an empty transfer on Solana devnet, timed the same way on a heartbeat call ([latency](docs/LATENCY.md)). Free, against 5,000 lamports. The Proof tab shows the time of your own moves | `npm run latency` |
 | How fast is the roll? | 356 ms in the median of 17 timed rounds, 116 at best and 1,712 at worst ([rounds](docs/ROUNDS.md)) | `npm run round` |
 | Does reading the market pay? | With the same aim, a call that is always right lifts grabs from 67.6% to 76.0%, and in the Pit from 32.8% to 44.3% ([simulation](docs/EV.md)) | `npm run ev` |
 
-`npm test` fails if one of these figures stops matching its saved run. The audit reuses our own TypeScript port of the program's math, which the Rust tests check with the same vectors. It is not an outside audit, and nearly all of these games were played by us and our test browsers.
+`npm test` fails if one of these figures stops matching its saved run. These commands rewrite the saved runs, so use `git checkout docs` before `npm test` if you only wanted to look. We wrote both verifiers. Neither is an outside audit, and nearly all of these games were played by us and our test browsers.
 
 ## One round, transaction by transaction
 
@@ -123,9 +125,9 @@ Round 6 in the Pit, where the call made the difference:
 
 In the match on the right, we played both sides in two browsers on the public site. SOL fell 0.027%. The short player had 10 plays, 9 with one at stake, and 11 after winning.
 
-- **Nobody holds the clock.** The rollup's scheduler records both prices, once a second, and the program has no instruction to cancel it. In all 13 matches so far the entry was published 2 or 3 seconds after the match, and the exit followed 20 or 21 seconds later. A price more than six seconds late voids the match and returns both stakes. If the scheduler goes quiet, any open page sends the tick instead.
+- **Nobody holds the clock.** The rollup's scheduler records both prices, once a second, and the program has no instruction to cancel it. In all 18 matches so far the entry was published 2 or 3 seconds after the match, and the exit followed 20 or 21 seconds later. A price more than six seconds late voids the match and returns both stakes. If the scheduler goes quiet, the open page of any player sends the tick instead.
 - **Between players, it costs the vault nothing.** Both stakes are plays that were already paid for. The winner's two are the ones the players put in.
-- **Nobody around?** Take on the house. It wins ties and any move of 0.01% or less, and that is its whole edge. Over three hours of real prices, a side beat it [38% to 42% of the time](docs/MOVES.md#face-offs), averaged over long and short. (In our 8 real matches players won 7. That is luck, not the odds.)
+- **Nobody around?** Take on the house. It wins ties and any move of 0.01% or less, and that is its whole edge. Over three hours of real prices, a side beat it [38% to 42% of the time](docs/MOVES.md#face-offs), averaged over long and short. (In our 12 real matches players won 7. That is luck, not the odds.)
 
 [Joining a face-off](https://explorer.solana.com/tx/4imVR6kCfmMxhf8py1pLtuMobadyaDyRnRKDyPX93gDUDim3jFVZV39WFcBSqhHqEWwdV1RDir7iKTUfFTSKe5eM?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) and [collecting both plays](https://explorer.solana.com/tx/4YKMEs88s8SGwL3pRgxjnHZ9u4FkD785Q1eEQvFhTZNqMs5RW3ZnunEgYFz4jDVjtpoa8sftmedJqGA1n2fh8xrL?cluster=custom&customUrl=https%3A%2F%2Fdevnet-tee.magicblock.app) on chain, from the [16 devnet checks](docs/FACEOFFS.md).
 
@@ -227,7 +229,7 @@ All of these ran on devnet: [FORGED](docs/FORGED.md), [INVARIANTS](docs/INVARIAN
 
 | What the player feels | What makes it possible |
 |---|---|
-| The claw follows your hand, with no popups and no fees | Ephemeral Rollup transactions signed by a session key. The app draws each step at once, and the rollup confirms it in 359 ms in the median, network included ([timed](docs/LATENCY.md) against 1,744 ms on Solana devnet). The busiest turn so far took 123 moves |
+| The claw follows your hand, with no popups and no fees | Ephemeral Rollup transactions signed by a session key. The app draws each step at once, and a rollup transaction confirms in 359 ms in the median, network included ([timed](docs/LATENCY.md) against 1,744 ms on Solana devnet). The busiest turn so far took 123 moves |
 | Grip follows the live market | Pricing Oracle feeds read by the program inside the rollup |
 | A roll nobody can fake | VRF callback, back in 0.36 seconds in the median of [17 timed rounds](docs/ROUNDS.md) |
 | Capsules nobody can peek into while they are on the rollup | A private permission inside the TEE rollup |

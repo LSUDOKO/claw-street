@@ -13,7 +13,7 @@
 
 | Claim | Where | How to check |
 |---|---|---|
-| Every past game recomputes from public transactions | `scripts/audit.ts`, saved in [docs/AUDIT.md](docs/AUDIT.md) | `npm run audit`, no key needed, about a minute. `npm run audit -- --tamper` shows that it notices wrong numbers |
+| Every past game recomputes from public transactions | `scripts/audit.ts`, saved in [docs/AUDIT.md](docs/AUDIT.md) | `npm run audit`, or `python3 scripts/verify.py`, which shares no code with it. No key needed. `npm run audit -- --tamper` shows that it notices wrong numbers |
 | The market move becomes grip | `market.rs` `boost_bps`, `play.rs` `drop_core` | `DropInitiated` event in any drop: entry, exit, `move_ppm`, `boost_bps` |
 | Prices come from the on-chain oracle, pinned and fresh | `market.rs` `read_price` | `tests/invariants.ts`: wrong feed and look-alike account are refused. Staleness: unit tests in `market.rs` |
 | One call per turn, so a losing call cannot be reopened | `play.rs` `call_market` | `tests/invariants.ts`: `CallAlreadyOpen` |
