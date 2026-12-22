@@ -2,18 +2,20 @@
 //   npm run audit            fetches each saved game transaction from the rollup again and recomputes it (about a minute)
 //   npm run audit -- --scan  first walks the whole history of every account, so nothing can be left out, then
 //                            rewrites docs/AUDIT.md. The face-off clock adds a transaction every second, so this is slow.
-//   npm run audit -- --tamper  changes five numbers on purpose, to show that the checks notice
+//   npm run audit -- --tamper  changes six numbers on purpose, to show that the checks notice
 import anchor from "@coral-xyz/anchor";
 import fs from "fs";
 import path from "path";
-import { ER_URL, ROOT, arenaPda, cabinetPda, explorer, idl, sleep } from "./lib/common.ts";
+import { ER_URL, ROOT, arenaPda, cabinetPda, explorer, idl, liftPda, sleep } from "./lib/common.ts";
 import * as m from "./lib/math.ts";
 
 type Ev = { name: string; data: any };
 type Row = { sig: string; slot: number; t: number; err: boolean; hidden: boolean; payer: string; ev: Ev[] };
 const FLOORS = ["Floor 1", "Floor 2", "The Pit"], ASSET = ["", "SOL", "BTC", "ETH"];
 const DELAY = 2, SECS = 20, GRACE = 6, EDGE = 100, A_WINS = 1, B_WINS = 2, VOID = 3; // constants.rs
-const dir = path.join(ROOT, ".audit"), coder = new anchor.BorshCoder(idl);
+// The first program locked a price during the turn and rolled every drop. Those games are still replayed under that rule.
+const CALL_OPENED = { name: "CallOpened", type: { kind: "struct", fields: [{ name: "player", type: "pubkey" }, { name: "round", type: "u64" }, { name: "asset", type: "u8" }, { name: "side", type: "i8" }, { name: "entry", type: "u64" }] } };
+const dir = path.join(ROOT, ".audit"), coder = new anchor.BorshCoder({ ...idl, events: [...idl.events, { name: "CallOpened", discriminator: [80, 97, 83, 218, 46, 113, 128, 51] }], types: [...idl.types, CALL_OPENED] });
 fs.mkdirSync(dir, { recursive: true });
 
 const plain = (v: any): any => (v && typeof v === "object" ? ("toBase58" in v ? v.toBase58() : anchor.BN.isBN(v) ? v.toString() : Array.isArray(v) ? v.map(plain) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, plain(x)]))) : v);
@@ -40,6 +42,7 @@ async function row(signature: string): Promise<Row> {
 }
 const many = async (sigs: string[]) => { const out: Row[] = new Array(sigs.length); let next = 0; await Promise.all(Array.from({ length: 40 }, async () => { for (let i; (i = next++) < sigs.length;) out[i] = await row(sigs[i]); })); return out; };
 
+const known = new Map<string, Row>(); // a lift tick is in the history of its lift and of its cabinet
 /** Every transaction that touched `key`, oldest first, with its decoded events. Rows are kept in .audit/ between runs. */
 async function history(key: string, tag: string): Promise<Row[]> {
   const file = path.join(dir, `${tag}.jsonl`), have = new Map<string, Row>();
@@ -50,12 +53,14 @@ async function history(key: string, tag: string): Promise<Row[]> {
     if (!s.length) break; all.push(...s);
   }
   all.reverse();
+  for (const s of all) if (!have.has(s.signature) && known.has(s.signature)) have.set(s.signature, known.get(s.signature)!);
   const fresh = all.filter((s) => !have.has(s.signature));
   for (let i = 0; i < fresh.length; i += 400) {
     const part = fresh.slice(i, i + 400), rows = await many(part.map((s) => s.signature));
     rows.forEach((r, k) => { r.t ||= part[k].blockTime; r.slot ||= part[k].slot; have.set(r.sig, r); }); // hidden ones still show a time
     fs.appendFileSync(file, rows.map((r) => JSON.stringify(r) + "\n").join(""));
   }
+  for (const r of have.values()) known.set(r.sig, r);
   return all.map((s) => have.get(s.signature)!);
 }
 
@@ -64,8 +69,10 @@ const check = (what: string, ok: boolean, where: string) => { const c = checks.g
 
 const t0 = Date.now();
 const tags = [1, 2, 3].flatMap((id) => [[`cabinet${id}`, cabinetPda(id).toBase58()], [`arena${id}`, arenaPda(id).toBase58()]]);
+
 const saved = SCAN ? null : JSON.parse(fs.readFileSync(INDEX, "utf8"));
 const logs: Row[][] = await Promise.all(tags.map(([tag, key]) => (SCAN ? history(key, tag) : many(saved[tag]))));
+if (SCAN) for (const id of [1, 2, 3]) logs.push(await history(liftPda(id).toBase58(), `lift${id}`)); // only for its clock: every lift event is in the cabinet's history too
 if (!SCAN) check("Every saved game transaction is still public on the rollup", logs.flat().every((r) => !r.hidden), "index");
 const tampered: string[] = [];
 if (process.argv.includes("--tamper")) { // change one number in each kind of record: every change has to be caught
@@ -75,13 +82,14 @@ if (process.argv.includes("--tamper")) { // change one number in each kind of re
   const w = pick("FaceOffDone"); w.outcome = w.outcome === 1 ? 2 : 1;
   pick("FloorTilted").move_ppm += 1;
   pick("FaceOffPaid").plays += 1;
+  pick("LiftStep").grip += 1;
 }
-const drops: any[] = [], duels: any[] = [], trades: any[] = [], clocks: any[] = [];
+const drops: any[] = [], lifts: any[] = [], duels: any[] = [], trades: any[] = [], clocks: any[] = [];
 let moves = 0, tilts = 0; const total = new Set(logs.flat().map((r) => r.sig)).size;
 
 for (let f = 0; f < 3; f++) {
   const cab = logs[f * 2].filter((r) => !r.err), arena = logs[f * 2 + 1].filter((r) => !r.err);
-  let call: any = null, turn: any = null, claw: any = null, tiltRef: bigint | null = null, nonce = 0n;
+  let call: any = null, turn: any = null, claw: any = null, tiltRef: bigint | null = null, nonce = 0n, lift: any = null;
   for (const r of cab) for (const { name, data: d } of r.ev) {
     if (name === "TurnStarted") { turn = d; call = null; claw = null; }
     else if (name === "CallOpened") {
@@ -89,6 +97,22 @@ for (let f = 0; f < 3; f++) {
     } else if (name === "ClawMoved") {
       if (claw) check("Each claw step is at most 80 grid units each way", Math.abs(d.x - claw.x) <= m.MAX_STEP && Math.abs(d.z - claw.z) <= m.MAX_STEP, r.sig);
       claw = d; moves++;
+    } else if (name === "LiftStarted") {
+      if (claw) check("The claw drops where its last step left it", claw.player !== d.player || (claw.x === d.x && claw.z === d.z), r.sig);
+      if (turn?.round === d.round) check("The drop comes from the player whose turn it is, before the clock runs out", turn.player === d.player && r.t <= Number(turn.expires_at), r.sig);
+      check("No VRF request number is used twice", BigInt(d.nonce) > nonce, r.sig); nonce = BigInt(d.nonce);
+      check("A new lift starts only when the last one is settled", !lift || lift.over, r.sig);
+      lift = { floor: f, sig: r.sig, t: r.t, round: Number(d.round), nonce: Number(d.nonce), player: d.player, asset: d.asset, side: d.side, start: d.grip_bps, grip: d.grip_bps * 100, entry: null, price: 0n, steps: 0, by: new Set<string>(), prices: [] }; lifts.push(lift);
+    } else if (name === "LiftStep") {
+      if (!lift || Number(d.nonce) !== lift.nonce) { check("Every price step belongs to a lift that is running", false, r.sig); continue; }
+      const price = BigInt(d.price), at = Number(d.at);
+      if (lift.entry === null && price > 0n) {
+        check("A lift's entry price was published at least 2 seconds after the grab", at - lift.t >= DELAY - 1, r.sig);
+        check("The entry does not move the grip", d.grip === lift.grip, r.sig); Object.assign(lift, { entry: d.price, entryAt: at });
+      } else if (at > lift.at) check("The grip after every price recomputes from the grip before it", m.liftStep(lift.grip, lift.side, lift.price, price, at - lift.entryAt) === d.grip, r.sig);
+      else check("Without a new price the grip stands still", d.grip === lift.grip, r.sig);
+      check("A lift ends at 0%, at 100% or out of time, and nowhere else", d.status === m.LIFT.LOST ? d.grip === 0 : d.status === m.LIFT.OUT ? d.grip === m.LIFT_FULL || r.t - lift.t >= m.LIFT_MAX_SECS - 1 : d.grip > 0 && d.grip < m.LIFT_FULL, r.sig);
+      Object.assign(lift, { price, at, grip: d.grip, end: r.sig, over: d.status >= m.LIFT.OUT, status: d.status, endT: r.t }); lift.steps++; lift.by.add(r.payer); lift.prices.push([r.sig, d.price, at, d.grip]);
     } else if (name === "DropInitiated") {
       const ppm = d.call_asset ? m.movePpm(BigInt(d.entry), BigInt(d.exit)) : 0;
       check("The price move of a drop recomputes from its entry and exit", ppm === d.move_ppm, r.sig);
@@ -109,8 +133,8 @@ for (let f = 0; f < 3; f++) {
     }
   }
   // Nothing left out: the program numbers its turns, VRF requests and face-offs, so a hole in a series is a missing game.
-  for (const [what, rows, name, key] of [["turn", cab, "TurnStarted", "round"], ["drop", cab, "DropInitiated", "vrf_nonce"], ["face-off", arena, "FaceOffOpened", "id"]] as const) {
-    const seen = new Set(rows.flatMap((r) => r.ev.filter((e) => e.name === name).map((e) => Number(e.data[key])))), last = Math.max(0, ...seen);
+  for (const [what, rows, name, key] of [["turn", cab, "TurnStarted", "round"], ["drop or lift", cab, "DropInitiated", "vrf_nonce"], ["face-off", arena, "FaceOffOpened", "id"]] as const) {
+    const seen = new Set(rows.flatMap((r) => r.ev.flatMap((e) => (e.name === name ? [Number(e.data[key])] : e.name === "LiftStarted" && what === "drop or lift" ? [Number(e.data.nonce)] : [])))), last = Math.max(0, ...seen);
     for (let i = 1; i <= last; i++) check(`No ${what} is missing from the numbered series`, seen.has(i), `${FLOORS[f]} ${what} ${i}`);
   }
   const open = new Map<number, any>(), owed = new Map<string, number>(), owe = (k: string, n: number) => owed.set(k, (owed.get(k) ?? 0) + n);
@@ -133,7 +157,8 @@ for (let f = 0; f < 3; f++) {
       check("Every payout is exactly what that player was owed, once", Number(d.plays) === (owed.get(d.player) ?? 0), r.sig); owed.set(d.player, 0);
     }
   }
-  if (SCAN) for (const [what, rows, key] of [["Face-off clock, every second", arena, arenaPda(f + 1)], ["Heartbeat, every 5 seconds", cab, cabinetPda(f + 1)]] as const) {
+  const lift1 = SCAN ? logs[6 + f].filter((r) => !r.err) : [], liftTx = new Set(lift1.map((r) => r.sig));
+  if (SCAN) for (const [what, rows, key] of [["Face-off clock, every second", arena, arenaPda(f + 1)], ["Heartbeat, every 5 seconds", cab.filter((r) => !liftTx.has(r.sig)), cabinetPda(f + 1)], ["Lift clock, every second", lift1, liftPda(f + 1)]] as const) {
     const by = new Map<string, number>(); for (const r of rows) by.set(r.payer, (by.get(r.payer) ?? 0) + 1);
     const scheduler = [...by].sort((x, y) => y[1] - x[1])[0][0], ticks = rows.filter((r) => r.payer === scheduler).sort((x, y) => x.slot - y.slot);
     let gap = 0; const stops: any[] = []; // a silence over a minute is an outage and gets its own line
@@ -144,18 +169,32 @@ for (let f = 0; f < 3; f++) {
 
 const iso = (t: number) => new Date(t * 1000).toISOString().slice(0, 16).replace("T", " "), bad = [...checks.values()].reduce((n, c) => n + c.bad.length, 0), n = [...checks.values()].reduce((k, c) => k + c.n, 0);
 const real = drops.filter((d) => d.asset), abs = real.map((d) => Math.abs(d.boost)).sort((a, b) => a - b), settled = duels.filter((d) => d.outcome !== VOID), house = settled.filter((d) => d.house), hw = house.filter((d) => d.outcome === A_WINS).length;
+// How often a starting grip won. A lift that ran out of time counts as the grip it had left, which is what the VRF rolled against.
+const ended = lifts.filter((l) => l.over), rate = (l: any[]) => l.reduce((a, x) => a + x.grip / m.LIFT_FULL, 0) / l.length;
+const BANDS = [[0, 2500], [2500, 4500], [4500, 6500], [6500, 8001]].map(([lo, hi]) => ({ lo, hi, l: ended.filter((l) => l.start >= lo && l.start < hi) })).filter((b) => b.l.length);
+const secs = ended.map((l) => l.at - l.entryAt).sort((a, b) => a - b), out = ended.filter((l) => l.grip > 0 && l.grip < m.LIFT_FULL);
+const pct = (x: number) => `${(100 * x).toFixed(1)}%`, bandRow = (name: string, l: any[]) => { const want = l.reduce((a, x) => a + x.start / 1e4, 0) / l.length, sd = Math.sqrt(l.reduce((a, x) => a + (x.start / 1e4) * (1 - x.start / 1e4), 0)) / l.length; return `| ${name} | ${l.length} | ${pct(want)} | ${pct(rate(l))} | ${pct(sd)} |`; };
 if (SCAN) {
 fs.writeFileSync(INDEX, JSON.stringify(Object.fromEntries(tags.map(([tag], i) => [tag, logs[i].filter((r) => !r.err && r.ev.length).map((r) => r.sig)]))));
-const GAMES = new Set(["DropInitiated", "Traded", "FaceOffOpened", "FaceOffStarted", "FaceOffDone"]);
+const GAMES = new Set(["LiftStarted", "LiftStep", "DropInitiated", "Traded", "FaceOffOpened", "FaceOffStarted", "FaceOffDone"]);
 fs.writeFileSync(path.join(ROOT, "docs/evidence/games.json"), JSON.stringify(Object.fromEntries(tags.map(([tag], i) => [tag, logs[i].filter((r) => !r.err && r.ev.some((e) => GAMES.has(e.name))).map((r) => r.sig)])), null, 1)); // for scripts/verify.py
-fs.writeFileSync(EVIDENCE, JSON.stringify({ at: new Date().toISOString(), rollup: ER_URL, transactions: total, checks: Object.fromEntries([...checks].map(([k, c]) => [k, { checked: c.n, failed: c.bad }])), clocks, drops, duels, trades }, null, 1));
+fs.writeFileSync(EVIDENCE, JSON.stringify({ at: new Date().toISOString(), rollup: ER_URL, transactions: total, checks: Object.fromEntries([...checks].map(([k, c]) => [k, { checked: c.n, failed: c.bad }])), clocks, drops, lifts: ended.map(({ by, price, over, ...l }) => ({ ...l, exit: String(price), by: [...by] })), duels, trades }, null, 1));
 fs.writeFileSync(path.join(ROOT, "docs/AUDIT.md"), `# Every game, replayed
 
-\`npm run audit -- --scan\` reads the whole public rollup history of all three floors, with no key, and works every result out again. \`npm run audit\` fetches only the transactions that carry a game and checks those again, in about a minute. This is the full scan of ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC: **${total.toLocaleString("en")} transactions, ${drops.length} drops, ${duels.length} face-offs, ${trades.length} trades. ${n.toLocaleString("en")} checks, ${bad} failed.**
+\`npm run audit -- --scan\` reads the whole public rollup history of all three floors, with no key, and works every result out again. \`npm run audit\` fetches only the transactions that carry a game and checks those again, in about a minute. This is the full scan of ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC: **${total.toLocaleString("en")} transactions, ${ended.length} lifts with ${ended.reduce((a, l) => a + l.steps, 0).toLocaleString("en")} price steps, ${drops.length} drops from before the lift, ${duels.length} face-offs, ${trades.length} trades. ${n.toLocaleString("en")} checks, ${bad} failed.**
 
 | What is checked | Checked | Failed |
 |---|---|---|
 ${[...checks].map(([k, c]) => `| ${k} | ${c.n.toLocaleString("en")} | ${c.bad.length} |`).join("\n")}
+
+## What the lifts show
+
+| Starting grip | Lifts | Average start | Won | One standard error |
+|---|---|---|---|---|
+${BANDS.map((b) => bandRow(`${b.lo / 100}% to ${Math.min(80, b.hi / 100)}%`, b.l)).join("\n")}
+${bandRow("All", ended)}
+
+Half of the lifts were over within ${secs[secs.length >> 1]} seconds of their entry price. ${out.length} of ${ended.length} ran out of time and went to the VRF; they count here as the grip they had left. ${ended.filter((l) => [...l.by].length === 1).length} of ${ended.length} lifts got every price from one sender, the rollup's scheduler. Most were played by our own robots (\`npm run robots\`), which pick the market and the side at random.
 
 ## The clocks
 
@@ -169,7 +208,7 @@ ${clocks.some((c) => c.stops.length) ? `**Outages.** ${clocks.flatMap((c) => c.s
 
 ## What real play looks like
 
-- **The market is felt in every open call.** ${real.length} of ${drops.length} drops had a call open. The price moved the grip by ${((abs[(abs.length - 1) >> 1] + abs[abs.length >> 1]) / 200).toFixed(1)} points in the median drop, and ${abs.filter((b) => b >= 500).length} of ${real.length} moved it by 5 points or more, out of a possible 15.
+- **Before the lift.** In the first program the price only moved the grip and a roll decided. ${real.length} of those ${drops.length} drops had a trade open. The price moved the grip by ${((abs[(abs.length - 1) >> 1] + abs[abs.length >> 1]) / 200).toFixed(1)} points in the median drop, and ${abs.filter((b) => b >= 500).length} of ${real.length} moved it by 5 points or more, out of a possible 15.
 - **Face-offs.** ${settled.length} were decided by price and ${duels.length - settled.length} were returned. Players won ${hw} of ${house.length} against the house.
 
 | Face-off | Floor | Asset | Entry | Exit | Move | Winner | Settled |
@@ -178,16 +217,16 @@ ${settled.slice(-25).reverse().map((d) => `| ${d.id} | ${FLOORS[d.floor]} | ${AS
 
 ## What this does not prove
 
-- **The roll itself.** The transaction that delivers it opens the sealed prizes, so the TEE hides it. Its result is public on the cabinet until the next drop, and the Proof tab recomputes it then. MagicBlock's VRF program checks the randomness on chain.
-- **Independent players.** Nearly all of these games were played by us and our test browsers during the build.
+- **The landing.** The transaction that delivers a prize opens the sealed ones, so the TEE hides it. For a lift that reached 100% there is nothing left to decide by then. Its result is public on the cabinet until the next drop, and the Proof tab recomputes it then. MagicBlock's VRF program checks the randomness on chain.
+- **Independent players.** Nearly all of these games were played by us, our test browsers and our robots.
 - **The oracle.** The prices are what MagicBlock's feed said at that moment. The audit does not compare them with an exchange.
 
-A second verifier in plain Python, \`python3 scripts/verify.py\`, shares no code with this one and works the same results out again. To see the checks fail, run \`npm run audit -- --tamper\`: it changes five numbers in the fetched records and has to report each one.
+A second verifier in plain Python, \`python3 scripts/verify.py\`, shares no code with this one and works the same results out again. To see the checks fail, run \`npm run audit -- --tamper\`: it changes six numbers in the fetched records and has to report each one.
 
 Raw data: [\`evidence/audit.json\`](evidence/audit.json). The transactions themselves: [\`evidence/transactions.json\`](evidence/transactions.json).
 `);
 }
-console.log(`${total} transactions, ${drops.length} drops, ${duels.length} face-offs, ${trades.length} trades, ${moves} moves, ${tilts} tilts; ${n} checks, ${bad} failed; ${((Date.now() - t0) / 1000) | 0} s`);
+console.log(`${total} transactions, ${ended.length} lifts, ${drops.length} drops, ${duels.length} face-offs, ${trades.length} trades, ${moves} moves, ${tilts} tilts; ${n} checks, ${bad} failed; ${((Date.now() - t0) / 1000) | 0} s`);
 for (const [k, c] of checks) console.log(c.bad.length ? "FAIL" : "ok  ", c.n, k, c.bad.slice(0, 3).join(" "));
 if (tampered.length) {
   const caught = tampered.filter((sig) => [...checks.values()].some((c) => c.bad.includes(sig))).length;
